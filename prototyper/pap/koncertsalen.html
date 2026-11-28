@@ -716,6 +716,7 @@ function gnome(i,inst){const G=new THREE.Group(),SKIN='#f4c8a0';const o={G,i,ins
   pc(H,circ(0,1.6,1.9,1.9,32),{color:SKIN,kind:'water',t:.2},.2);
   /* øjnene sidder lige under hattens skygge og lå før i samme dybde som den, så de flimrede, når gnomen vippede (Kasper 23. nov.: "bassistens øjne flimrer"). Nu ligger de tydeligt foran skyggen; brynene ligger bag den */
   for(const sx of[-1,1]){pc(H,circ(sx*.92,2.3,.22,.28,14),{color:'#1a1238',t:.06},.64);pc(H,circ(sx*.92-.07,2.4,.08,.08,8),{color:'#ffffff',t:.04},.7);o.ud.push(pc(H,sm([[sx*.45,2.72],[sx*1.4,2.78],[sx*1.45,2.98],[sx*.45,2.92]],3),{color:'#f2ede6',t:.06},.38))}
+  /* spærrede øjne, når dragen kommer (Kasper 28. nov.) */o.chokOe=new THREE.Group();put(H,o.chokOe,0,0,0);o.chokOe.visible=false;for(const sx of[-1,1]){pc(o.chokOe,circ(sx*.95,2.3,.66,.7,18),{color:'#1a1238',t:.03},.655);pc(o.chokOe,circ(sx*.95,2.3,.58,.62,18),{color:'#ffffff',t:.04},.67);pc(o.chokOe,circ(sx*.95,2.25,.2,.2,12),{color:'#1a1238',t:.03},.73)}
   const beard=sm([[-2.3,1.4],[-2.6,-.4],[-1.8,-2.6],[-.8,-3.6],[0,-4],[.8,-3.6],[1.8,-2.6],[2.6,-.4],[2.3,1.4],[1.2,.7],[0,.9],[-1.2,.7]],8);
   pc(H,beard,{t:.2,s:40,paint:P=>{P.wash('#f6f2ea',beard,{top:'#ffffff',edge:.5});for(let k=0;k<12;k++){const x=R(-2,2);P.score(curve([[x*.6,.4],[x*.9,-1.6],[x,-3.4]],5),{w:.06,ink:.3,dark:'#b8b0a8'})}}},.35);
   pc(H,sm([[-1.9,1.2],[-.2,1.6],[0,1.3],[.2,1.6],[1.9,1.2],[1.2,.5],[0,.9],[-1.2,.5]],6),{color:'#ffffff',kind:'water',t:.12},.45);
@@ -727,7 +728,7 @@ function gnome(i,inst){const G=new THREE.Group(),SKIN='#f4c8a0';const o={G,i,ins
   /* instrumenter */
   /* hænderne sidder på instrumenterne: armene ligger foran instrumentet, og hver arm har en hvilestilling (hv), som spillet svinger omkring */
   /* armene sidder bag skægget (Kasper 23. nov.: "sidder deres arme udenpå skægget?"); kun hænderne kommer frem foran instrumentet */
-  const foran=()=>{o.armL.position.z=o.armR.position.z=.4},haand=(a,z)=>{pc(a,circ(0,-3.3,.62,.6,16),{color:SKIN,kind:'water',t:.16},z);pc(a,box(-.45,-3.42,.45,-3.36),{color:'#c89a78',t:.02},z+.09)},stil=(l,r,ls=1,rs=1)=>{o.hv={l,r};o.armL.rotation.z=l;o.armR.rotation.z=r;o.armL.scale.y=ls;o.armR.scale.y=rs};stil(0,0);
+  const foran=()=>{o.armL.position.z=o.armR.position.z=.4},haand=(a,z)=>{pc(a,circ(0,-3.3,.62,.6,16),{color:SKIN,kind:'water',t:.16},z);pc(a,box(-.45,-3.42,.45,-3.36),{color:'#c89a78',t:.02},z+.09)},stil=(l,r,ls=1,rs=1)=>{o.hv={l,r};o.hvS={l:ls,r:rs};o.armL.rotation.z=l;o.armR.rotation.z=r;o.armL.scale.y=ls;o.armR.scale.y=rs};stil(0,0);
   if(inst==='guitar'){const gt=new THREE.Group();o.ud.push(gt);put(G,gt,0,4.5,.7);gt.rotation.z=1;pieces(clip([circ(0,0,1.9,1.7,28),circ(0,2.2,1.4,1.3,24)],[],'union'),{color:'#c0782e',t:.25},gt,0,0,0);pc(gt,circ(0,1,.5,.5,16),{color:'#2a1408',t:.05},.15);pc(gt,box(-.3,3,.3,7.8),{color:'#5a3420',kind:'balsa',t:.2},.05);pc(gt,box(-.5,7.6,.5,8.6),{color:'#3a2010',t:.25},.05);pc(gt,box(-.7,-1.1,.7,-.75),{color:'#3a2010',t:.08},.16);for(const x of[-.2,-.07,.07,.2])pieces(thick([[[x,-.95],[x*.8,8.3]]],.025),{color:'#f0e8d0',t:.03},gt,0,0,.22);for(const sx of[-1,1])for(const y of[8,8.3])pc(gt,circ(sx*.6,y,.12,.12,8),{color:'#d8c890',t:.08},.1);
     foran();stil(-2,-.72);haand(o.armL,.75);haand(o.armR,.75)}
   if(inst==='mic'){/* mikrofonen i højre hånd, oppe ved munden; venstre arm slår ud i takt */
@@ -890,30 +891,22 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
       pc(f,sm([[-.9,5.2],[0,4.75],[.9,5.2],[.8,5.32],[0,4.95],[-.8,5.32]],5),{color:'#2a3a1a',t:.04},.34);
       pc(f,sm([[-.2,6.4],[.3,6.6],[.2,7.1],[-.3,7]],4),{color:'#ff4fa0',kind:'water',t:.06},.42);
       FR.fr.push({f,ben,i})}
-    /* --- Klassisk: et stort papdragehoved fires ned fra loftet, som om kroppen er gemt bag scenekanten; googly eyes og en fast papflamme, der klapper ud og vipper (Kasper 28. nov.) --- */
-    const DR={g:new THREE.Group(),oejne:[]};put(live,DR.g,7,0,-2);DR.g.visible=false;{const g=DR.g,G='#3f9a5a',GM='#2f7a4a',L='#f2d27a';
-      /* halsen går op og forsvinder bag scenekanten */
-      pc(g,sm([[1.5,26],[6.5,24],[8.5,34],[9,60],[2,60],[2.4,34]],6),{color:G,kind:'water',t:.25},-.3);
-      for(let i=0;i<6;i++){const y=31+i*4.6;pc(g,sm([[8.1,y],[10.4,y+1.6],[8.4,y+3]],2),{color:'#e0457a',t:.08},-.4)}
-      pc(g,sm([[2.6,27],[5.6,25.6],[6.4,32],[3,33]],5),{color:L,t:.06},-.2);
-      /* hovedet i profil mod venstre */
-      pc(g,sm([[6.5,24.2],[7.6,28.4],[6.2,31.6],[2.4,33],[-2.6,32.2],[-7.4,30.6],[-11.6,29.4],[-13.4,28],[-13.2,26.2],[-10.6,25.2],[-4,24.6],[1.5,23.4]],8),{color:G,kind:'water',t:.3},0);
-      pc(g,sm([[-12.8,26.3],[-10,25.3],[-3.5,24.7],[1.6,23.6],[5.6,24],[4.4,22.4],[-1.4,21.6],[-8,22.2],[-12.6,23.6]],6),{color:G,kind:'water',t:.28},-.05);
-      pc(g,sm([[-12.2,25.3],[-3.5,24.6],[-3.6,23.4],[-11.6,24.1]],3),{color:'#c0304a',t:.05},.32);
-      for(const x of[-11.4,-9.6,-7.8,-6])pc(g,sm([[x,25.3],[x+.45,24.2],[x+.9,25.3]],2),{color:'#ffffff',t:.04},.36);
-      for(const x of[-11.6,-9.8,-8])pc(g,sm([[x,24],[x+.45,24.9],[x+.9,24]],2),{color:'#ffffff',t:.04},.36);
-      pc(g,circ(-12.1,28.3,.55,.38,12),{color:'#1f5a3a',t:.04},.34);
-      for(const x of[-2.4,-.2,2])pc(g,circ(x,26.2,.9,.55,12),{color:GM,t:.04},.33);
-      for(const[x,r]of[[3.4,1.1],[5.6,1]])pc(g,sm([[x-r*.6,31],[x+r*1.4,35.6],[x+r*.9,30.6]],2),{color:'#f6e8c8',kind:'water',t:.1},-.1);
-      /* googly eyes oven på hovedet */
-      for(const[x,y,r,z]of[[-1.4,32.6,2.1,.5],[1.8,33,1.9,.2]]){const e=new THREE.Group();put(g,e,x,y,z);pc(e,circ(0,0,r,r,28),{color:'#ffffff',t:.2},0);pc(e,circ(0,0,r*1.06,r*1.06,28),{color:'#1a1238',t:.05},-.06);const p=new THREE.Group();put(e,p,0,0,.25);pc(p,circ(0,0,r*.5,r*.5,22),{color:'#111018',t:.05},0);pc(p,circ(-r*.15,r*.18,r*.13,r*.13,10),{color:'#ffffff',t:.02},.06);DR.oejne.push({p,r,vx:0,vy:0,x:0,y:-r*.4})}
-      /* papflammen sidder fast i munden på et hængsel og klapper ud */
-      DR.ild=new THREE.Group();put(g,DR.ild,-12.8,24.6,.2);
-      const fl=sm([[0,1.2],[-4,2.6],[-6.5,1.4],[-9.5,3.4],[-11,1.2],[-14,2.2],[-12.6,-.4],[-15.2,-1.6],[-12,-2.4],[-13.4,-4.6],[-9.8,-3.4],[-7.6,-5.4],[-5.6,-2.8],[-2.6,-3.4],[0,-1.2]],5);
-      pc(DR.ild,fl,{mat:ild('#ff8a2a','#ff5a1a'),t:.08},0);
-      pc(DR.ild,sm([[0,.8],[-3.6,1.6],[-6.4,.4],[-9.6,1.4],[-8.6,-1],[-10.6,-2.6],[-7,-2],[-4.6,-2.2],[0,-.8]],5),{mat:ild('#ffd04a','#ffa02a'),t:.06},.08);
-      pc(DR.ild,sm([[0,.4],[-3.4,.6],[-5.6,-.4],[-3.2,-1.2],[0,-.4]],4),{mat:ild('#fff4c0','#ffe08a'),t:.04},.14);
-      put(DR.ild,glowSprite('rgba(255,150,60,.5)',10),-7,0,.3);DR.ild.rotation.z=1.5;DR.ild.visible=false}
+    /* --- Klassisk: et udskåret papdragehoved på en pind, som nogen stikker skråt ind fra venstre hjørne; ilden er skåret i samme stykke pap, ét googly eye (Kasper 28. nov.: "amatørteater-agtigt") --- */
+    const DR={g:new THREE.Group(),oeje:null};put(live,DR.g,-60,70,1.5);DR.g.visible=false;{const g=DR.g,G='#4aa860',GM='#2f7a4a';
+      const pind=new THREE.Group();put(g,pind,-3,2,-.4);pind.rotation.z=.85;pc(pind,box(-.35,0,.35,40),{color:'#a8824a',kind:'balsa',t:.3},0);
+      pc(g,sm([[6.2,.6],[17,3.4],[13.6,1.2],[19,.4],[14.4,-1],[18,-3.6],[12,-2.4],[9.6,-4.2],[8.4,-2],[6.2,-1.2]],5),{mat:ild('#ff8a2a','#ff6a20'),t:.12},-.05);
+      pc(g,sm([[6.4,.3],[12.4,1.4],[10.6,.2],[14,-.6],[10.2,-1.4],[11.4,-2.8],[8,-1.6],[6.4,-.9]],4),{mat:ild('#ffd84a','#ffb03a'),t:.08},.05);
+      pc(g,sm([[-6.6,-1],[-5.8,3],[-3,4.6],[1,4.2],[4,2.8],[6.6,1.6],[7.4,.6],[6.8,-.2],[3.2,-.4],[6.6,-1.4],[6.4,-2.6],[2,-3.4],[-3,-3.6],[-6,-2.8]],8),{color:G,kind:'water',t:.28},0);
+      pc(g,sm([[3.2,-.35],[6.7,-.15],[6.6,-1.3]],2),{color:'#c0304a',t:.04},.15);
+      for(const x of[3.8,4.9,5.9])pc(g,sm([[x,-.25],[x+.4,-1],[x+.8,-.25]],2),{color:'#ffffff',t:.03},.18);
+      for(const[x,y]of[[-3.6,.2],[-1.8,-1.2],[-.2,-2.2],[-4.4,-1.8],[1.6,-2.4],[-2.4,-2.8]])pc(g,circ(x,y,.7,.5,12),{color:GM,t:.03},.16);
+      pc(g,circ(6.5,1.5,.28,.18,8),{color:'#1f5a3a',t:.03},.16);
+      for(const[x,h]of[[-4.6,3.4],[-2.4,4.2]])pc(g,sm([[x-.7,3.6],[x-2.2,3.6+h],[x+.6,4.2]],2),{color:'#f6e8c8',kind:'water',t:.12},-.08);
+      for(let i=0;i<4;i++){const y=2.6-i*1.7;pc(g,sm([[-6,y],[-8.2,y-.6],[-6.2,y-1.4]],2),{color:'#e0457a',t:.08},-.1)}
+      const e=new THREE.Group();put(g,e,-.4,1.7,.35);pc(e,circ(0,0,1.55,1.55,28),{color:'#ffffff',t:.18},0);pc(e,circ(0,0,1.65,1.65,28),{color:'#1a1238',t:.04},-.05);
+      const p=new THREE.Group();put(e,p,0,-.6,.22);pc(p,circ(0,0,.72,.72,20),{color:'#111018',t:.04},0);DR.oeje={p,r:1.55,x:0,y:-.6,vx:0,vy:0};
+      put(g,glowSprite('rgba(255,150,60,.45)',9),12,0,.3)}
+    DR.ind=[-60,70];DR.ud=[-17,30];
     /* --- Rock: flammesøjler af pap ved scenekanten på de store slag, og trommestikkerne flyver op på slutakkorden --- */
     const SOEJ=[];for(const x of[-25,-12,12,25]){const g=new THREE.Group();put(live,g,x,OPEN.y0,5);pc(g,box(-1.3,0,1.3,.9),{color:'#2a2a32',t:.4},0);const fl=new THREE.Group();put(g,fl,0,.8,.1);
       pc(fl,flamme(11,3.4),{mat:ild('#ff7a2a','#ff4a10'),t:.05},0);pc(fl,flamme(8,2.2),{mat:ild('#ffc04a','#ff8a2a'),t:.04},.06);pc(fl,flamme(5,1.2),{mat:ild('#fff2b0','#ffd07a'),t:.03},.1);put(fl,glowSprite('rgba(255,140,40,.6)',12),0,5,.3);fl.scale.set(1,.01,1);fl.visible=false;SOEJ.push({g,fl,ph:Math.random()*9})}
@@ -921,18 +914,18 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
     const STIK={fly:[],laand:false};for(let k=0;k<2;k++){const g=new THREE.Group();const st=new THREE.Mesh(new THREE.BoxGeometry(.18,2.8,.18),paperMat('#e8d0a0','balsa'));g.add(st);const sp=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),paperMat('#f4e2c0','balsa'));sp.position.y=1.4;g.add(sp);live.add(g);g.visible=false;STIK.fly.push({g,x:0,y:0,z:0,vx:0,vy:0,vz:0,vr:0,r:0,ned:false})}
     const tromme=()=>BAND.find(o=>o.inst==='trommer');
     const stikIHaand=vis=>{const o=tromme();if(o&&o.stik)for(const h of o.stik)h.visible=vis};
-    return {tick(dt,beat){
+    return {chok:0,tick(dt,beat){
       /* frøerne */
       {const on=aktiv('koncert.hawaii','hawaii',101.5,142.5);FR.g.visible=on;if(on){const u=(ur.t-102)/(141-102);FR.g.position.x=-62+u*(62+34);const alle=ur.t>121.8&&ur.t<125.5;
         for(const q of FR.fr){const ph=beat+(q.i%2?Math.PI:0),sp=Math.max(0,Math.sin(ph)),sp2=Math.max(0,-Math.sin(ph));
           if(alle){const a=Math.max(0,Math.sin(beat));q.ben[0].rotation.z=-1.9*a;q.ben[1].rotation.z=.15*a}else{q.ben[0].rotation.z=-1.7*sp;q.ben[1].rotation.z=1.7*sp2}
           q.f.position.y=.35*Math.abs(Math.sin(beat));q.f.rotation.z=.08*Math.sin(ph)}}}
-      /* dragen */
-      {const t=ur.t,on=aktiv('koncert.klassisk','klassisk',75.5,84.5);DR.g.visible=on;if(on){const e=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)},ned=e((t-76)/1.3),op=e((t-82.6)/1.1),y=34*(1-ned)+34*op,vy0=DR.y??y;DR.y=y;
-        DR.g.position.y=y;const sving=.035*Math.sin(t*2.1)+(ned<1||op>0?.02*Math.sin(t*9):0);DR.g.rotation.z=sving;
-        const ud=t>77.5&&t<82.7,mal=ud?0:1.5;DR.ild.visible=ud||DR.ild.rotation.z<1.45;DR.ild.rotation.z+=(mal-DR.ild.rotation.z)*Math.min(1,dt*(ud?14:8));if(ud)DR.ild.rotation.z+=.1*Math.sin(t*7);
-        /* googly eyes: pupillen falder ned og slingrer, når hovedet bevæger sig */
-        const ay=(y-vy0)/Math.max(dt,.001);for(const o of DR.oejne){const lim=o.r*.48;o.vx+=(-o.x*6-sving*40)*dt+(Math.random()-.5)*(ud?8:2)*dt;o.vy+=(-9+ay*.4)*dt;o.vx*=.94;o.vy*=.94;o.x+=o.vx*dt*6;o.y+=o.vy*dt*6;const d=Math.hypot(o.x,o.y);if(d>lim){o.x*=lim/d;o.y*=lim/d;o.vx*=-.3;o.vy*=-.3}o.p.position.x=o.x;o.p.position.y=o.y}}else DR.y=null}
+      /* dragen: glider skråt ind fra venstre hjørne på en pind, ryster lidt som holdt i hånden; gnomerne strækker armene op og spærrer øjnene op ved første AV */
+      {const t=ur.t,on=aktiv('koncert.klassisk','klassisk',75.5,84.5);DR.g.visible=on;this.chok=0;if(on){const e=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)},u=e((t-76)/1.2)-e((t-82.8)/1.2),[x0,y0]=DR.ind,[x1,y1]=DR.ud;
+        const hx=x1+(x0-x1)*(1-u),hy=y1+(y0-y1)*(1-u),ryst=u>.98?1:.4,px=DR.g.position.x,py=DR.g.position.y;
+        DR.g.position.set(hx+.25*Math.sin(t*5.3)*ryst,hy+.3*Math.sin(t*4.1+1)*ryst,1.5);DR.g.rotation.z=-.12+.05*Math.sin(t*3.7)*ryst+(u<1?.08*(1-u):0);
+        const o=DR.oeje,ax=(DR.g.position.x-px)/Math.max(dt,.001),ay=(DR.g.position.y-py)/Math.max(dt,.001),lim=o.r*.5;o.vx+=(-ax*.05-o.x*2)*dt;o.vy+=(-9-ay*.05)*dt;o.vx*=.95;o.vy*=.95;o.x+=o.vx*dt*5;o.y+=o.vy*dt*5;const d=Math.hypot(o.x,o.y);if(d>lim){o.x*=lim/d;o.y*=lim/d;o.vx*=-.4;o.vy*=-.4}o.p.position.x=o.x;o.p.position.y=o.y;
+        const c=t-77.5;this.chok=c<0||c>2.6?0:Math.min(1,c/.15,(2.6-c)/.4)}}
       /* flammesøjlerne */
       {const on=cur==='rock'&&ur.id==='koncert.rock';for(const s of SOEJ){let a=0;if(on)for(const t0 of ROCKSLAG){const u=ur.t-t0;if(u>0&&u<1.3)a=Math.max(a,u<.15?u/.15:u>1?(1.3-u)/.3:1)}
         s.fl.visible=a>.01;s.fl.scale.set(1+.1*Math.sin(t*19+s.ph),Math.max(.01,a*(1+.08*Math.sin(t*13+s.ph))),1)}}
@@ -955,7 +948,7 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
       o.G.position.set(o.x,OPEN.y0+.15+o.fy+hop,o.z);o.G.scale.set(o.sc*(o.dir<0?-1:1),o.sc,o.sc);o.G.rotation.z=walking?.06*Math.sin((o.wp||0)*.55)*o.dir:0;{const u=bukT-o.i*.08,b=u>0&&u<1.7?Math.sin(Math.PI*u/1.7):0;o.G.rotation.x=walking?0:.6*b;o.head.rotation.x=walking?0:.3*b}
       o.sh.position.set(o.x,OPEN.y0+.22+o.fy,o.z+.3);o.sh.material.opacity=1-hop*.25;
       o.head.rotation.z=.08*Math.sin(beat*.5+o.i)*spil;if(o.mode==='rap'&&o.i===1){o.head.rotation.z+=.4*hylH;o.head.position.y=7.4+.6*hylH}else o.head.position.y=7.4;o.hatG.rotation.z=.06*Math.sin(beat*.5+o.i+1)*spil;
-      if(!walking){const hv=o.hv,k=spil;if(o.mode==='guitar'){o.armR.rotation.z=hv.r+.16*Math.sin(beat*2)*k;o.armL.rotation.z=hv.l+.03*Math.sin(beat)*k}if(o.mode==='mic')o.armL.rotation.z=hv.l+.3*Math.sin(beat*.5)*k;if(o.mode==='rap'){o.armL.rotation.z=hv.l-.35*Math.abs(Math.sin(beat))*k;if(o.i===1)o.armL.rotation.z=mix(o.armL.rotation.z,-2.68,hylH)}if(o.mode==='dj'){o.armL.rotation.z=hv.l+.13*Math.sin(beat*2)*k;o.armR.rotation.z=hv.r+.1*Math.sin(beat*.5)*k}if(o.mode==='trommer'){o.armL.rotation.z=hv.l-.32*Math.max(0,Math.sin(beat))*k;o.armR.rotation.z=hv.r+.32*Math.max(0,Math.sin(beat+Math.PI))*k}if(o.mode==='bas'){o.armR.rotation.z=hv.r+.1*Math.sin(beat*2)*k;o.armL.rotation.z=hv.l+.03*Math.sin(beat*.5)*k}}
+      if(!walking){const hv=o.hv,k=spil;if(o.mode==='guitar'){o.armR.rotation.z=hv.r+.16*Math.sin(beat*2)*k;o.armL.rotation.z=hv.l+.03*Math.sin(beat)*k}if(o.mode==='mic')o.armL.rotation.z=hv.l+.3*Math.sin(beat*.5)*k;if(o.mode==='rap'){o.armL.rotation.z=hv.l-.35*Math.abs(Math.sin(beat))*k;if(o.i===1)o.armL.rotation.z=mix(o.armL.rotation.z,-2.68,hylH)}if(o.mode==='dj'){o.armL.rotation.z=hv.l+.13*Math.sin(beat*2)*k;o.armR.rotation.z=hv.r+.1*Math.sin(beat*.5)*k}if(o.mode==='trommer'){o.armL.rotation.z=hv.l-.32*Math.max(0,Math.sin(beat))*k;o.armR.rotation.z=hv.r+.32*Math.max(0,Math.sin(beat+Math.PI))*k}if(o.mode==='bas'){o.armR.rotation.z=hv.r+.1*Math.sin(beat*2)*k;o.armL.rotation.z=hv.l+.03*Math.sin(beat*.5)*k}}if(o.chokOe){const c=walking?0:EVT.chok;o.chokOe.visible=c>.3;if(c>0){o.armL.rotation.z=mix(o.armL.rotation.z,-2.75,c);o.armR.rotation.z=mix(o.armR.rotation.z,2.75,c)}const sy=1+.3*c;if(c>0||o.chokS){o.chokS=c>0;o.armL.scale.y=(o.hvS?.l??1)*sy;o.armR.scale.y=(o.hvS?.r??1)*sy}}
       const m=MARK[o.i],on=Math.hypot(o.x-m.x,o.z-m.z)<1.5?1:0,sp=SPOT[o.i];sp.userData.a=(sp.userData.a??1)+(on-(sp.userData.a??1))*Math.min(1,dt*4);sp.material.opacity=.35*sp.userData.a}
     for(const gl of GL){if(gl.blink!==undefined){const k=.6+.4*Math.sin(t*2+gl.blink);gl.spr.scale.set(2.2*k,2.2*k,1)}else{const k=gl.f?(.92+.08*Math.sin(t*9+gl.ph)*Math.sin(t*5.3)):(.95+.05*Math.sin(t*3+gl.ph));gl.spr.scale.set(gl.base*k,gl.base*k,1)}}
     SPOT.forEach((sp,i)=>{sp.rotation.z=.08*Math.sin(t*.7+i*1.3)});
