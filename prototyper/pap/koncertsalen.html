@@ -919,32 +919,61 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
     /* --- Rock: flammesøjler af pap ved scenekanten på de store slag, og trommestikkerne flyver op på slutakkorden --- */
     const SOEJ=[];for(const x of[-25,-12,12,25]){const g=new THREE.Group();put(live,g,x,OPEN.y0,5);pc(g,box(-1.3,0,1.3,.9),{color:'#2a2a32',t:.4},0);const fl=new THREE.Group();put(g,fl,0,.8,.1);
       pc(fl,flamme(11,3.4),{mat:ild('#ff7a2a','#ff4a10'),t:.05},0);pc(fl,flamme(8,2.2),{mat:ild('#ffc04a','#ff8a2a'),t:.04},.06);pc(fl,flamme(5,1.2),{mat:ild('#fff2b0','#ffd07a'),t:.03},.1);put(fl,glowSprite('rgba(255,140,40,.6)',12),0,5,.3);fl.scale.set(1,.01,1);fl.visible=false;SOEJ.push({g,fl,ph:Math.random()*9})}
-    const ROCKSLAG=[74.7,115.3,188.2,203.7];
+    const ROCKSLAG=()=>['f1','f2','f3','f4'].map(k=>TT('koncert.rock',k));
     const STIK={fly:[],laand:false};for(let k=0;k<2;k++){const g=new THREE.Group();const st=new THREE.Mesh(new THREE.BoxGeometry(.18,2.8,.18),paperMat('#e8d0a0','balsa'));g.add(st);const sp=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),paperMat('#f4e2c0','balsa'));sp.position.y=1.4;g.add(sp);live.add(g);g.visible=false;STIK.fly.push({g,x:0,y:0,z:0,vx:0,vy:0,vz:0,vr:0,r:0,ned:false})}
     const tromme=()=>BAND.find(o=>o.inst==='trommer');
     const stikIHaand=vis=>{const o=tromme();if(o&&o.stik)for(const h of o.stik)h.visible=vis};
     return {chok:0,tick(dt,beat){
       /* frøerne */
-      {const on=aktiv('koncert.hawaii','hawaii',101.5,142.5);FR.g.visible=on;if(on){const u=(ur.t-102)/(141-102);FR.g.position.x=-62+u*(62+34);const alle=ur.t>121.8&&ur.t<125.5;
+      {const H='koncert.hawaii',ti=TT(H,'ind'),tu=TT(H,'ude'),ta=TT(H,'alle'),on=aktiv(H,'hawaii',ti-.5,tu+1.5);FR.g.visible=on;if(on){const u=(ur.t-ti)/Math.max(1,tu-ti);FR.g.position.x=-62+u*(62+34);const alle=ur.t>ta&&ur.t<ta+3.7;
         for(const q of FR.fr){const ph=beat+(q.i%2?Math.PI:0),sp=Math.max(0,Math.sin(ph)),sp2=Math.max(0,-Math.sin(ph));
           if(alle){const a=Math.max(0,Math.sin(beat));q.ben[0].rotation.z=-1.9*a;q.ben[1].rotation.z=.15*a}else{q.ben[0].rotation.z=-1.7*sp;q.ben[1].rotation.z=1.7*sp2}
           q.f.position.y=.35*Math.abs(Math.sin(beat));q.f.rotation.z=.08*Math.sin(ph)}}}
       /* dragen: halsen skubbes skråt ind fra venstre hjørne langs sin egen retning, ryster lidt som holdt i hånden; gnomerne strækker armene op og spærrer øjnene op ved første AV */
-      {const t=ur.t,on=aktiv('koncert.klassisk','klassisk',75.5,84.5);DR.g.visible=on;this.chok=0;if(on){const e=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)},u=e((t-76)/1.2)-e((t-82.8)/1.2),ryst=u>.98?1:.4,kx=DR.k.position.x,ky=DR.k.position.y;
+      {const t=ur.t,KI=TT('koncert.klassisk','ind'),KU=TT('koncert.klassisk','ud'),on=aktiv('koncert.klassisk','klassisk',KI-.5,KU+1.7);DR.g.visible=on;this.chok=0;if(on){const e=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)},u=e((t-KI)/1.2)-e((t-KU)/1.2),ryst=u>.98?1:.4,kx=DR.k.position.x,ky=DR.k.position.y;
         DR.k.position.set(-46*(1-u)+.3*Math.sin(t*5.3)*ryst,.3*Math.sin(t*4.1+1)*ryst,0);DR.k.rotation.z=.04*Math.sin(t*3.7)*ryst;
         const o=DR.oeje,ax=(DR.k.position.x-kx)/Math.max(dt,.001),ay=(DR.k.position.y-ky)/Math.max(dt,.001),lim=o.r*.5;o.vx+=(-ax*.05-o.x*2)*dt;o.vy+=(-9-ay*.05)*dt;o.vx*=.95;o.vy*=.95;o.x+=o.vx*dt*5;o.y+=o.vy*dt*5;const d=Math.hypot(o.x,o.y);if(d>lim){o.x*=lim/d;o.y*=lim/d;o.vx*=-.4;o.vy*=-.4}
         const ca=Math.cos(-DR.ANG),sa=Math.sin(-DR.ANG);o.p.position.x=o.x*ca-o.y*sa;o.p.position.y=o.x*sa+o.y*ca;
-        const c=t-77.5;this.chok=c<0||c>2.6?0:Math.min(1,c/.15,(2.6-c)/.4)}}
+        const c=t-TT('koncert.klassisk','av');this.chok=c<0||c>2.6?0:Math.min(1,c/.15,(2.6-c)/.4)}}
       /* flammesøjlerne */
-      {const on=cur==='rock'&&ur.id==='koncert.rock';for(const s of SOEJ){let a=0;if(on)for(const t0 of ROCKSLAG){const u=ur.t-t0;if(u>0&&u<1.3)a=Math.max(a,u<.15?u/.15:u>1?(1.3-u)/.3:1)}
+      {const on=cur==='rock'&&ur.id==='koncert.rock';for(const s of SOEJ){let a=0;if(on)for(const t0 of ROCKSLAG()){const u=ur.t-t0;if(u>0&&u<1.3)a=Math.max(a,u<.15?u/.15:u>1?(1.3-u)/.3:1)}
         s.fl.visible=a>.01;s.fl.scale.set(1+.1*Math.sin(t*19+s.ph),Math.max(.01,a*(1+.08*Math.sin(t*13+s.ph))),1)}}
       /* trommestikkerne */
-      {const o=tromme(),on=cur==='rock'&&ur.id==='koncert.rock'&&ur.t>203.7;if(on&&!STIK.laand&&o){STIK.laand=true;stikIHaand(false);STIK.fly.forEach((f,k)=>{f.x=o.x+(k?1.6:-1.6);f.z=o.z+.6;f.y=OPEN.y0+floorY(o.x,o.z)+7.2;f.vx=(k?1:-1)*R(1.5,3);f.vz=R(5,7);f.vy=R(15,18);f.vr=(k?-1:1)*R(9,13);f.r=0;f.ned=false;f.g.visible=true})}
+      {const o=tromme(),on=cur==='rock'&&ur.id==='koncert.rock'&&ur.t>TT('koncert.rock','slut');if(on&&!STIK.laand&&o){STIK.laand=true;stikIHaand(false);STIK.fly.forEach((f,k)=>{f.x=o.x+(k?1.6:-1.6);f.z=o.z+.6;f.y=OPEN.y0+floorY(o.x,o.z)+7.2;f.vx=(k?1:-1)*R(1.5,3);f.vz=R(5,7);f.vy=R(15,18);f.vr=(k?-1:1)*R(9,13);f.r=0;f.ned=false;f.g.visible=true})}
         if(!on&&STIK.laand){STIK.laand=false;stikIHaand(true);for(const f of STIK.fly)f.g.visible=false}
         if(STIK.laand)for(const f of STIK.fly){if(!f.ned){f.vy-=30*dt;f.x+=f.vx*dt;f.z+=f.vz*dt;f.y+=f.vy*dt;f.r+=f.vr*dt;const gulv=OPEN.y0+floorY(f.x,f.z)+.2;if(f.y<gulv&&f.vy<0){f.y=gulv;if(f.vy<-6){f.vy*=-.3;f.vr*=.4;f.vx*=.5;f.vz*=.3}else{f.ned=true;f.r=Math.PI/2}}}f.g.position.set(f.x,f.y,f.z);f.g.rotation.z=f.r}}
     }}})();
+  /* ---------- markeringsværktøj (kun i testudgaven): sæt, ret og prøv sangenes tider, og gem dem med noterne (Kasper 28. nov.) ---------- */
+  {const kn=document.getElementById('tidKn'),bx=document.getElementById('tidP');const kan=kn&&bx&&((typeof LOG!=='undefined'&&LOG.on)||location.protocol==='file:');
+    if(kan){kn.hidden=false;let aaben=false,sidst='';const gamle={};
+      const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1).replace('.',',')};
+      const gem=()=>{try{localStorage.setItem('magiske-mig-pap.tider',JSON.stringify(TIDR))}catch(_){}};
+      const saet=(id,k,v)=>{(gamle[id]=gamle[id]||{});if(!(k in gamle[id]))gamle[id][k]=TT(id,k);(TIDR[id]=TIDR[id]||{})[k]=Math.max(0,Math.round(v*10)/10);gem();tegn(true)};
+      const fortryd=(id,k)=>{if(gamle[id]&&k in gamle[id]){TIDR[id][k]=gamle[id][k];delete gamle[id][k];gem();tegn(true)}};
+      const navn=id=>{const k=id.split('.')[1];return STY[k]?STY[k].n:k};
+      const tegn=(tving)=>{const id=ur.id&&TID0[ur.id]?ur.id:null,nu=ur.t;const hd=bx.querySelector('.tidH');if(hd)hd.textContent=id?`${navn(id)} · ${fmt(nu||0)}`:'Ønsk en sang, så kan du sætte dens tider';
+        const nøgle=id||'';if(!tving&&nøgle===sidst)return;sidst=nøgle;const L=bx.querySelector('.tidL');L.textContent='';if(!id)return;
+        for(const[k,lbl]of TID0[id]){const r=document.createElement('div');r.className='tidR';const v=TT(id,k),ret=gamle[id]&&k in gamle[id];
+          const t_=document.createElement('div');t_.className='tidN';t_.textContent=lbl;const tv=document.createElement('b');tv.textContent=fmt(v)+(ret?' ✎':'');t_.appendChild(tv);r.appendChild(t_);
+          const k_=document.createElement('div');k_.className='tidK';const b=(txt,fn,cls)=>{const e=document.createElement('button');e.type='button';e.textContent=txt;if(cls)e.className=cls;e.addEventListener('click',ev=>{ev.stopPropagation();fn()});k_.appendChild(e)};
+          b('Nu',()=>{if(ur.id===id)saet(id,k,ur.t)},'nu');b('−0,1',()=>saet(id,k,TT(id,k)-.1));b('+0,1',()=>saet(id,k,TT(id,k)+.1));b('Prøv',()=>{if(ur.id===id&&L_&&L_.spol){L_.spol(Math.max(0,TT(id,k)-3));ur.t=Math.max(0,TT(id,k)-3)}});if(ret)b('Fortryd',()=>fortryd(id,k));
+          r.appendChild(k_);L.appendChild(r)}};
+      bx.innerHTML='<div class="tidH"></div><div class="tidL"></div><div class="tidB"><button type="button" class="tidGem">Gem tiderne</button><button type="button" class="tidLuk">Luk</button></div>';
+      bx.querySelector('.tidLuk').addEventListener('click',()=>{aaben=false;bx.hidden=true});
+      bx.querySelector('.tidGem').addEventListener('click',()=>{const alle={};for(const id in TID0){alle[id]={};for(const[k]of TID0[id])alle[id][k]=TT(id,k)}
+        try{LOG.row('note',{type:'tider',tekst:'Koncerttider fra markeringsværktøjet',tider:alle,rettet:TIDR,sted:'koncert'},'koncert');LOG.flush()}catch(_){}
+        const g=bx.querySelector('.tidGem');g.textContent='Gemt ✓';setTimeout(()=>{g.textContent='Gem tiderne'},1600)});
+      kn.addEventListener('click',()=>{aaben=!aaben;bx.hidden=!aaben;if(aaben)tegn(true)});
+      const iv=setInterval(()=>{if(!levende()||!document.body.contains(bx)){clearInterval(iv);return}if(aaben)tegn(false)},120)}}
   /* Ulven hyler (AHUUU): sekunder i sangen, hvor han smider hovedet tilbage og strækker armen op */
-  const HYL={'koncert.hiphop':[[.2,3.4],[191.1,192.5],[194.5,196.6]]};let hylH=0;
+  /* alle tidspunkter for sangenes events samlet ét sted; markeringsværktøjet kan rette dem, og rettelserne huskes på enheden, til de er lagt fast her (Kasper 28. nov.) */
+  const TID0={'koncert.klassisk':[['ind','Dragen kommer ind',76],['av','Første AV: armene op',77.5],['ud','Dragen går ud',82.8]],
+    'koncert.hawaii':[['ind','Frøerne danser ind',102],['alle','Alle frøer sparker',121.8],['ude','Frøerne er ude',141]],
+    'koncert.rock':[['f1','Flamme 1',74.7],['f2','Flamme 2',115.3],['f3','Flamme 3',188.2],['f4','Flamme 4',203.7],['slut','Stikkerne flyver',203.7]],
+    'koncert.hiphop':[['h1','Ulvehyl 1',.2],['h2','Ulvehyl 2',191.1],['h3','Ulvehyl 3',194.5]]};
+  let TIDR={};try{TIDR=JSON.parse(localStorage.getItem('magiske-mig-pap.tider')||'{}')||{}}catch(_){TIDR={}}
+  const TT=(id,k)=>{const r=TIDR[id]&&TIDR[id][k];if(typeof r==='number')return r;const e=(TID0[id]||[]).find(x=>x[0]===k);return e?e[2]:0};
+  const HYLD=[3.2,1.4,2.1],HYL={get 'koncert.hiphop'(){return['h1','h2','h3'].map((k,i)=>{const a=TT('koncert.hiphop',k);return[a,a+HYLD[i]]})}};let hylH=0;
   const ur={id:null,t:0,dt:0};
   const slagFase=()=>{const L_=typeof LYD!=='undefined'?LYD:null,m0=L_&&L_.musikTid&&L_.musikTid();if(!m0||!m0.id){ur.id=null;return null}
     const lat=L_.forsinkelse?L_.forsinkelse():0,mt=m0.t-lat;if(ur.id!==m0.id||Math.abs(mt-ur.t)>.35){ur.id=m0.id;ur.t=mt}else{ur.t+=ur.dt;ur.t+=(mt-ur.t)*Math.min(1,ur.dt*1.5)}const m={id:m0.id,t:ur.t};const key=m.id.replace('koncert.','').replace(/^lounge(\d)$/,'lounge-$1'),a=SLAG[key];
