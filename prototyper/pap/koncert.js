@@ -190,7 +190,7 @@ function gnome(i,inst){const G=new THREE.Group(),SKIN='#f4c8a0';const o={G,i,ins
   o.acc.briller=new THREE.Group();put(H,o.acc.briller,0,0,.7);for(const sx of[-1,1])pc(o.acc.briller,sm([[sx*.25,1.98],[sx*1.55,1.98],[sx*1.45,2.62],[sx*.35,2.62]],3),{color:'#0a0a12',t:.06},0);pc(o.acc.briller,box(-.3,2.4,.3,2.55),{color:'#0a0a12',t:.05},0);
   o.acc.krans=new THREE.Group();put(G,o.acc.krans,0,0,.3);for(let k=0;k<13;k++){const a=(-112+224*k/12)*Math.PI/180,x=2.75*Math.sin(a),y=6.5-3.7*Math.cos(a);pieces(clip([0,1,2,3,4].map(j=>circ(x+Math.cos(j*1.256)*.27,y+Math.sin(j*1.256)*.27,.26,.26,10)),[],'union'),{color:['#ff6a9a','#ffd23a','#ff8a3a'][k%3],t:.05},o.acc.krans,0,0,k*.004);pc(o.acc.krans,circ(x,y,.13,.13,8),{color:'#fff6d0',t:.03},.06+k*.004)}
   o.acc.glimmer=new THREE.Group();put(G,o.acc.glimmer,0,0,.3);for(let k=0;k<7;k++)pc(o.acc.glimmer,starPts(R(-2,2),R(3,6.8),.35,.15,R(1)),{mat:gold(),t:.04},0);
-  o.acc.butterfly=new THREE.Group();put(H,o.acc.butterfly,0,-3.9,.6);pc(o.acc.butterfly,sm([[0,0],[-1,.55],[-1,-.55]],3),{color:'#0a0a12',t:.06},0);pc(o.acc.butterfly,sm([[0,0],[1,.55],[1,-.55]],3),{color:'#0a0a12',t:.06},0);
+  o.acc.butterfly=new THREE.Group();put(H,o.acc.butterfly,0,-3.9,.6);pc(o.acc.butterfly,sm([[0,0],[-1,.55],[-1,-.55]],3),{color:'#0a0a12',t:.06},0);pc(o.acc.butterfly,sm([[0,0],[1,.55],[1,-.55]],3),{color:'#0a0a12',t:.06},0);if(inst==='guitar')o.acc.butterfly.position.z=.2;/* butterflyen sad foran guitaren (Kasper 28. nov.); nu ligger den bag den */
   o.acc['halstørklæde']=new THREE.Group();put(G,o.acc['halstørklæde'],0,0,.3);pc(o.acc['halstørklæde'],sm([[-2.3,7.1],[2.3,7.1],[0,2.6]],3),{color:'#c03a2a',t:.06},0);
   o.acc.nitter=new THREE.Group();put(G,o.acc.nitter,0,0,.3);for(const sx of[-1,1]){for(let k=0;k<3;k++)pc(o.acc.nitter,toCCW([[sx*(1.5+k*.55),7.05],[sx*(2+k*.55),7.05],[sx*(1.9+k*.6),8.1-k*.15]]),{color:'#c8ccd8',kind:'card',t:.08},0)}for(let x=-2.2;x<=2.21;x+=.88)pc(o.acc.nitter,circ(x,4.4,.2,.2,8),{color:'#c8ccd8',kind:'card',t:.06},0);
   o.acc.krave=new THREE.Group();put(G,o.acc.krave,0,0,.3);for(const sx of[-1,1])pc(o.acc.krave,toCCW([[sx*.2,7.25],[sx*3.1,7.5],[sx*1.9,5.3]]),{color:'#ffffff',kind:'water',t:.06},0);
@@ -326,22 +326,31 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
       pc(f,sm([[-.9,5.2],[0,4.75],[.9,5.2],[.8,5.32],[0,4.95],[-.8,5.32]],5),{color:'#2a3a1a',t:.04},.34);
       pc(f,sm([[-.2,6.4],[.3,6.6],[.2,7.1],[-.3,7]],4),{color:'#ff4fa0',kind:'water',t:.06},.42);
       FR.fr.push({f,ben,i})}
-    /* --- Klassisk: et udskåret papdragehoved på en pind, som nogen stikker skråt ind fra venstre hjørne; ilden er skåret i samme stykke pap, ét googly eye (Kasper 28. nov.: "amatørteater-agtigt") --- */
-    const DR={g:new THREE.Group(),oeje:null};put(live,DR.g,-60,70,1.5);DR.g.visible=false;{const g=DR.g,G='#4aa860',GM='#2f7a4a';
-      const pind=new THREE.Group();put(g,pind,-3,2,-.4);pind.rotation.z=.85;pc(pind,box(-.35,0,.35,40),{color:'#a8824a',kind:'balsa',t:.3},0);
-      pc(g,sm([[6.2,.6],[17,3.4],[13.6,1.2],[19,.4],[14.4,-1],[18,-3.6],[12,-2.4],[9.6,-4.2],[8.4,-2],[6.2,-1.2]],5),{mat:ild('#ff8a2a','#ff6a20'),t:.12},-.05);
-      pc(g,sm([[6.4,.3],[12.4,1.4],[10.6,.2],[14,-.6],[10.2,-1.4],[11.4,-2.8],[8,-1.6],[6.4,-.9]],4),{mat:ild('#ffd84a','#ffb03a'),t:.08},.05);
-      pc(g,sm([[-6.6,-1],[-5.8,3],[-3,4.6],[1,4.2],[4,2.8],[6.6,1.6],[7.4,.6],[6.8,-.2],[3.2,-.4],[6.6,-1.4],[6.4,-2.6],[2,-3.4],[-3,-3.6],[-6,-2.8]],8),{color:G,kind:'water',t:.28},0);
-      pc(g,sm([[3.2,-.35],[6.7,-.15],[6.6,-1.3]],2),{color:'#c0304a',t:.04},.15);
-      for(const x of[3.8,4.9,5.9])pc(g,sm([[x,-.25],[x+.4,-1],[x+.8,-.25]],2),{color:'#ffffff',t:.03},.18);
-      for(const[x,y]of[[-3.6,.2],[-1.8,-1.2],[-.2,-2.2],[-4.4,-1.8],[1.6,-2.4],[-2.4,-2.8]])pc(g,circ(x,y,.7,.5,12),{color:GM,t:.03},.16);
-      pc(g,circ(6.5,1.5,.28,.18,8),{color:'#1f5a3a',t:.03},.16);
-      for(const[x,h]of[[-4.6,3.4],[-2.4,4.2]])pc(g,sm([[x-.7,3.6],[x-2.2,3.6+h],[x+.6,4.2]],2),{color:'#f6e8c8',kind:'water',t:.12},-.08);
-      for(let i=0;i<4;i++){const y=2.6-i*1.7;pc(g,sm([[-6,y],[-8.2,y-.6],[-6.2,y-1.4]],2),{color:'#e0457a',t:.08},-.1)}
-      const e=new THREE.Group();put(g,e,-.4,1.7,.35);pc(e,circ(0,0,1.55,1.55,28),{color:'#ffffff',t:.18},0);pc(e,circ(0,0,1.65,1.65,28),{color:'#1a1238',t:.04},-.05);
+    /* --- Klassisk: et papdragehoved på en lang hals, der stikkes skråt ind fra venstre hjørne (kroppen er gemt bag scenekanten). Hovedet sidder i forlængelse af halsen og peger skråt ned; ilden er skåret i samme pap og går ind mellem figurerne: bag sangeren, foran trommerne (Kasper 28. nov., skitse A) --- */
+    const DR={g:new THREE.Group(),k:new THREE.Group(),oeje:null,ANG:-.66,POS:[-14,25,-1.5]};put(live,DR.g,DR.POS[0],DR.POS[1],DR.POS[2]);DR.g.add(DR.k);DR.g.rotation.z=DR.ANG;DR.g.visible=false;{const k=DR.k,G='#4aa860',GM='#2f7a4a',S=1.25;
+      const sk=new THREE.Group();k.add(sk);sk.scale.setScalar(S);
+      /* halsen: et langt papbånd bagud, med pigge på oversiden og lys bug */
+      pc(sk,sm([[-48,3.6],[-5,3.2],[-4,-3],[-48,-3.6]],3),{color:G,kind:'water',t:.25},-.1);
+      pc(sk,sm([[-48,-1.2],[-5,-1],[-4.4,-2.8],[-48,-3.4]],3),{color:'#f2d27a',t:.05},-.02);
+      for(let i=0;i<10;i++){const x=-7.4-i*3.6,h=i<3?3.4:2.6;pc(sk,sm([[x-1.5,3],[x-.4,3+h],[x+1.3,3]],2),{color:i%2?'#e0457a':'#c8306a',kind:'water',t:.1},-.14)}
+      /* nakkekammen: takket hud bag hovedet, og små takker ned ad snuden (Kasper 28. nov.: "lidt mere dragedetalje") */
+      pc(sk,sm([[-5.2,-2.6],[-9.2,-3.6],[-7,-1.4],[-10.2,-.6],[-7.2,.6],[-10,2.2],[-6.8,2.6],[-8.6,4.6],[-5.4,3.4]],4),{color:'#2f7a4a',kind:'water',t:.14},-.06);
+      for(const[x,y]of[[-9.2,-3.6],[-10.2,-.6],[-10,2.2],[-8.6,4.6]])pc(sk,circ(x+.5,y*.92,.38,.38,10),{color:'#e0457a',t:.04},-.02);
+      for(const[x,y,h]of[[-1,4.4,1.6],[1.2,4.1,1.3],[3.2,3.2,1],[5,2.2,.8]])pc(sk,sm([[x-.7,y-.2],[x+.1,y+h],[x+.7,y-.4]],2),{color:'#e0457a',kind:'water',t:.08},-.04);
+      pc(sk,sm([[-2.2,-3.4],[-3.4,-5.6],[-.8,-3.6]],2),{color:'#f6e8c8',kind:'water',t:.08},-.04);
+      /* ilden: skåret i samme pap, sidder fast foran munden */
+      pc(sk,sm([[6.2,.6],[17,3.4],[13.6,1.2],[19,.4],[14.4,-1],[18,-3.6],[12,-2.4],[9.6,-4.2],[8.4,-2],[6.2,-1.2]],5),{mat:ild('#ff8a2a','#ff6a20'),t:.12},-.05);
+      pc(sk,sm([[6.4,.3],[12.4,1.4],[10.6,.2],[14,-.6],[10.2,-1.4],[11.4,-2.8],[8,-1.6],[6.4,-.9]],4),{mat:ild('#ffd84a','#ffb03a'),t:.08},.05);
+      /* hovedet */
+      pc(sk,sm([[-6.6,-1],[-5.8,3],[-3,4.6],[1,4.2],[4,2.8],[6.6,1.6],[7.4,.6],[6.8,-.2],[3.2,-.4],[6.6,-1.4],[6.4,-2.6],[2,-3.4],[-3,-3.6],[-6,-2.8]],8),{color:G,kind:'water',t:.28},0);
+      pc(sk,sm([[3.2,-.35],[6.7,-.15],[6.6,-1.3]],2),{color:'#c0304a',t:.04},.15);
+      for(const x of[3.8,4.9,5.9])pc(sk,sm([[x,-.25],[x+.4,-1],[x+.8,-.25]],2),{color:'#ffffff',t:.03},.18);
+      for(const[x,y]of[[-3.6,.2],[-1.8,-1.2],[-.2,-2.2],[-4.4,-1.8],[1.6,-2.4],[-2.4,-2.8]])pc(sk,circ(x,y,.7,.5,12),{color:GM,t:.03},.16);
+      pc(sk,circ(6.5,1.5,.28,.18,8),{color:'#1f5a3a',t:.03},.16);
+      for(const[x,h]of[[-4.6,3.4],[-2.4,4.2]])pc(sk,sm([[x-.7,3.6],[x-2.2,3.6+h],[x+.6,4.2]],2),{color:'#f6e8c8',kind:'water',t:.12},-.08);
+      const e=new THREE.Group();put(sk,e,-.4,1.7,.35);pc(e,circ(0,0,1.55,1.55,28),{color:'#ffffff',t:.18},0);pc(e,circ(0,0,1.65,1.65,28),{color:'#1a1238',t:.04},-.05);
       const p=new THREE.Group();put(e,p,0,-.6,.22);pc(p,circ(0,0,.72,.72,20),{color:'#111018',t:.04},0);DR.oeje={p,r:1.55,x:0,y:-.6,vx:0,vy:0};
-      put(g,glowSprite('rgba(255,150,60,.45)',9),12,0,.3)}
-    DR.ind=[-60,70];DR.ud=[-17,30];
+      put(sk,glowSprite('rgba(255,150,60,.45)',9),12,0,.3)}
     /* --- Rock: flammesøjler af pap ved scenekanten på de store slag, og trommestikkerne flyver op på slutakkorden --- */
     const SOEJ=[];for(const x of[-25,-12,12,25]){const g=new THREE.Group();put(live,g,x,OPEN.y0,5);pc(g,box(-1.3,0,1.3,.9),{color:'#2a2a32',t:.4},0);const fl=new THREE.Group();put(g,fl,0,.8,.1);
       pc(fl,flamme(11,3.4),{mat:ild('#ff7a2a','#ff4a10'),t:.05},0);pc(fl,flamme(8,2.2),{mat:ild('#ffc04a','#ff8a2a'),t:.04},.06);pc(fl,flamme(5,1.2),{mat:ild('#fff2b0','#ffd07a'),t:.03},.1);put(fl,glowSprite('rgba(255,140,40,.6)',12),0,5,.3);fl.scale.set(1,.01,1);fl.visible=false;SOEJ.push({g,fl,ph:Math.random()*9})}
@@ -355,11 +364,11 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
         for(const q of FR.fr){const ph=beat+(q.i%2?Math.PI:0),sp=Math.max(0,Math.sin(ph)),sp2=Math.max(0,-Math.sin(ph));
           if(alle){const a=Math.max(0,Math.sin(beat));q.ben[0].rotation.z=-1.9*a;q.ben[1].rotation.z=.15*a}else{q.ben[0].rotation.z=-1.7*sp;q.ben[1].rotation.z=1.7*sp2}
           q.f.position.y=.35*Math.abs(Math.sin(beat));q.f.rotation.z=.08*Math.sin(ph)}}}
-      /* dragen: glider skråt ind fra venstre hjørne på en pind, ryster lidt som holdt i hånden; gnomerne strækker armene op og spærrer øjnene op ved første AV */
-      {const t=ur.t,on=aktiv('koncert.klassisk','klassisk',75.5,84.5);DR.g.visible=on;this.chok=0;if(on){const e=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)},u=e((t-76)/1.2)-e((t-82.8)/1.2),[x0,y0]=DR.ind,[x1,y1]=DR.ud;
-        const hx=x1+(x0-x1)*(1-u),hy=y1+(y0-y1)*(1-u),ryst=u>.98?1:.4,px=DR.g.position.x,py=DR.g.position.y;
-        DR.g.position.set(hx+.25*Math.sin(t*5.3)*ryst,hy+.3*Math.sin(t*4.1+1)*ryst,1.5);DR.g.rotation.z=-.12+.05*Math.sin(t*3.7)*ryst+(u<1?.08*(1-u):0);
-        const o=DR.oeje,ax=(DR.g.position.x-px)/Math.max(dt,.001),ay=(DR.g.position.y-py)/Math.max(dt,.001),lim=o.r*.5;o.vx+=(-ax*.05-o.x*2)*dt;o.vy+=(-9-ay*.05)*dt;o.vx*=.95;o.vy*=.95;o.x+=o.vx*dt*5;o.y+=o.vy*dt*5;const d=Math.hypot(o.x,o.y);if(d>lim){o.x*=lim/d;o.y*=lim/d;o.vx*=-.4;o.vy*=-.4}o.p.position.x=o.x;o.p.position.y=o.y;
+      /* dragen: halsen skubbes skråt ind fra venstre hjørne langs sin egen retning, ryster lidt som holdt i hånden; gnomerne strækker armene op og spærrer øjnene op ved første AV */
+      {const t=ur.t,on=aktiv('koncert.klassisk','klassisk',75.5,84.5);DR.g.visible=on;this.chok=0;if(on){const e=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)},u=e((t-76)/1.2)-e((t-82.8)/1.2),ryst=u>.98?1:.4,kx=DR.k.position.x,ky=DR.k.position.y;
+        DR.k.position.set(-46*(1-u)+.3*Math.sin(t*5.3)*ryst,.3*Math.sin(t*4.1+1)*ryst,0);DR.k.rotation.z=.04*Math.sin(t*3.7)*ryst;
+        const o=DR.oeje,ax=(DR.k.position.x-kx)/Math.max(dt,.001),ay=(DR.k.position.y-ky)/Math.max(dt,.001),lim=o.r*.5;o.vx+=(-ax*.05-o.x*2)*dt;o.vy+=(-9-ay*.05)*dt;o.vx*=.95;o.vy*=.95;o.x+=o.vx*dt*5;o.y+=o.vy*dt*5;const d=Math.hypot(o.x,o.y);if(d>lim){o.x*=lim/d;o.y*=lim/d;o.vx*=-.4;o.vy*=-.4}
+        const ca=Math.cos(-DR.ANG),sa=Math.sin(-DR.ANG);o.p.position.x=o.x*ca-o.y*sa;o.p.position.y=o.x*sa+o.y*ca;
         const c=t-77.5;this.chok=c<0||c>2.6?0:Math.min(1,c/.15,(2.6-c)/.4)}}
       /* flammesøjlerne */
       {const on=cur==='rock'&&ur.id==='koncert.rock';for(const s of SOEJ){let a=0;if(on)for(const t0 of ROCKSLAG){const u=ur.t-t0;if(u>0&&u<1.3)a=Math.max(a,u<.15?u/.15:u>1?(1.3-u)/.3:1)}
