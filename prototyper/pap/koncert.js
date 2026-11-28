@@ -352,8 +352,17 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
       const p=new THREE.Group();put(e,p,0,-.6,.22);pc(p,circ(0,0,.72,.72,20),{color:'#111018',t:.04},0);DR.oeje={p,r:1.55,x:0,y:-.6,vx:0,vy:0};
       put(sk,glowSprite('rgba(255,150,60,.45)',9),12,0,.3)}
     /* --- Rock: flammesøjler af pap ved scenekanten på de store slag, og trommestikkerne flyver op på slutakkorden --- */
-    const SOEJ=[];for(const x of[-25,-12,12,25]){const g=new THREE.Group();put(live,g,x,OPEN.y0,5);pc(g,box(-1.3,0,1.3,.9),{color:'#2a2a32',t:.4},0);const fl=new THREE.Group();put(g,fl,0,.8,.1);
-      pc(fl,flamme(11,3.4),{mat:ild('#ff7a2a','#ff4a10'),t:.05},0);pc(fl,flamme(8,2.2),{mat:ild('#ffc04a','#ff8a2a'),t:.04},.06);pc(fl,flamme(5,1.2),{mat:ild('#fff2b0','#ffd07a'),t:.03},.1);put(fl,glowSprite('rgba(255,140,40,.6)',12),0,5,.3);fl.scale.set(1,.01,1);fl.visible=false;SOEJ.push({g,fl,ph:Math.random()*9})}
+    /* rullende ildkugler af pap (Kasper 29. nov., skitse A): en takket papsøjle skyder op, og øverst folder en sky af krøllede papkugler sig ud, ruller opad og falder sammen */
+    const ildK=(c,g)=>paperMat(c,'tissue',{glow:g,gi:.7});const SOEJ=[];for(const x of[-25,-12,12,25]){const g=new THREE.Group();put(live,g,x,OPEN.y0,5);pc(g,box(-1.4,0,1.4,.9),{color:'#2a2a32',t:.4},0);
+      const fl=new THREE.Group();put(g,fl,0,.8,.1);const sj=sm([[-1.5,0],[1.5,0],[1.3,2.5],[1.9,4.5],[1.2,6.5],[1.6,8.6],[.9,10],[-.9,10],[-1.5,8.2],[-1.1,6.2],[-1.8,4.2],[-1.2,2.3]],4);
+      pc(fl,sj,{mat:ildK('#ff8a2a','#ff5a1a'),t:.06,edge:'#8a2a08'},0);pc(fl,sm([[-.8,0],[.8,0],[.6,3],[1,5.5],[.4,8.5],[-.4,8.5],[-.9,5.2],[-.6,2.8]],4),{mat:ildK('#ffd84a','#ffb03a'),t:.04},.08);
+      const ku=new THREE.Group();put(g,ku,0,11,.2);const kl=[];
+      for(let k=0;k<13;k++){const a=Math.random()*6.283,d=Math.random()*2.4,r=1.5+Math.random()*1.1,c=new THREE.Group();put(ku,c,Math.cos(a)*d,Math.sin(a)*d*.8,.02*k);pc(c,circ(0,0,r,r,16),{mat:ildK('#ff7a1a','#ff4a10'),t:.05,edge:'#8a2a08'},0);kl.push({c,a,d,sp:(Math.random()-.5)*1.6})}
+      for(let k=0;k<8;k++){const a=Math.random()*6.283,d=Math.random()*1.6,r=.8+Math.random()*.7,c=new THREE.Group();put(ku,c,Math.cos(a)*d,Math.sin(a)*d*.8,.4+.02*k);pc(c,circ(0,0,r,r,14),{mat:ildK('#ffc63a','#ff9a2a'),t:.04,edge:'#b05a10'},0);kl.push({c,a,d,sp:(Math.random()-.5)*2})}
+      for(let k=0;k<4;k++){const c=new THREE.Group();put(ku,c,(Math.random()-.5)*1.4,(Math.random()-.5)*1.2,.7);pc(c,circ(0,0,.5,.5,12),{mat:ildK('#fff2b0','#ffe08a'),t:.03},0);kl.push({c,a:0,d:0,sp:0})}
+      put(ku,glowSprite('rgba(255,140,40,.3)',13),0,0,.9);fl.visible=ku.visible=false;SOEJ.push({g,fl,ku,kl,ph:Math.random()*9})}
+    /* hvilke søjler der blusser op ved hvert slag: ved de tre hurtige skiftes yderste og inderste, og så alle */
+    const HVEM={f3:[0,3],f4:[1,2]};
     const ROCKSLAG=()=>['f1','f2','f3','f4','f5','f6','f7','f8'].map(k=>TT('koncert.rock',k));
     const STIK={fly:[],laand:false};for(let k=0;k<2;k++){const g=new THREE.Group();const st=new THREE.Mesh(new THREE.BoxGeometry(.18,2.8,.18),paperMat('#e8d0a0','balsa'));g.add(st);const sp=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),paperMat('#f4e2c0','balsa'));sp.position.y=1.4;g.add(sp);live.add(g);g.visible=false;STIK.fly.push({g,x:0,y:0,z:0,vx:0,vy:0,vz:0,vr:0,r:0,ned:false})}
     const tromme=()=>BAND.find(o=>o.inst==='trommer');
@@ -377,8 +386,11 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
         const ca=Math.cos(-DR.ANG),sa=Math.sin(-DR.ANG);o.p.position.x=o.x*ca-o.y*sa;o.p.position.y=o.x*sa+o.y*ca;
         const KA=TT('koncert.klassisk','av');/* armene og øjnene bliver oppe, til dragen trækker sig ud (Kasper 28. nov.) */this.chok=t<KA?0:t<KU?Math.min(1,(t-KA)/.15):Math.max(0,1-(t-KU)/.4)}}
       /* flammesøjlerne */
-      {const on=cur==='rock'&&ur.id==='koncert.rock';for(const s of SOEJ){let a=0;if(on)for(const t0 of ROCKSLAG()){const u=ur.t-t0;if(u>0&&u<1.3)a=Math.max(a,u<.15?u/.15:u>1?(1.3-u)/.3:1)}
-        s.fl.visible=a>.01;s.fl.scale.set(1+.1*Math.sin(t*19+s.ph),Math.max(.01,a*(1+.08*Math.sin(t*13+s.ph))),1)}}
+      {const on=cur==='rock'&&ur.id==='koncert.rock',K=['f1','f2','f3','f4','f5','f6','f7','f8'];SOEJ.forEach((s,n)=>{let u=-1;if(on)for(const k of K){const v=ur.t-TT('koncert.rock',k);if(v>0&&v<1.4&&(!HVEM[k]||HVEM[k].includes(n)))u=Math.max(u,v)}
+        if(u<0){s.fl.visible=s.ku.visible=false;return}const e=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+        const op=e(u/.2),ned=e((u-.55)/.5);s.fl.visible=true;s.fl.scale.set(1+.08*Math.sin(t*19+s.ph),Math.max(.01,op*(1-ned)),1);
+        const ud=e((u-.12)/.35),fald=e((u-.85)/.5),sk=Math.max(.01,(.25+.95*ud)*(1-fald));s.ku.visible=u>.1;s.ku.scale.setScalar(sk);s.ku.position.y=11*op+2.6*ud+2*e((u-.5)/.9);
+        for(const q of s.kl){q.c.rotation.z+=q.sp*dt*2;const r=1+.25*ud;q.c.position.x=Math.cos(q.a+u*q.sp)*q.d*r;q.c.position.y=Math.sin(q.a+u*q.sp)*q.d*.8*r}})}
       /* trommestikkerne */
       {const o=tromme(),on=cur==='rock'&&ur.id==='koncert.rock'&&ur.t>TT('koncert.rock','slut');if(on&&!STIK.laand&&o){STIK.laand=true;stikIHaand(false);STIK.fly.forEach((f,k)=>{f.x=o.x+(k?1.6:-1.6);f.z=o.z+.6;f.y=OPEN.y0+floorY(o.x,o.z)+7.2;f.vx=(k?1:-1)*R(1.5,3);f.vz=R(5,7);f.vy=R(15,18);f.vr=(k?-1:1)*R(9,13);f.r=0;f.ned=false;f.g.visible=true})}
         if(!on&&STIK.laand){STIK.laand=false;stikIHaand(true);for(const f of STIK.fly)f.g.visible=false}
