@@ -106,6 +106,11 @@ body[data-rum=garderobe] #opts .sw button[aria-pressed=true]{box-shadow:0 0 0 3p
 #tidP button{font:700 14px var(--font);padding:7px 10px;border:0;border-radius:9px;background:#b88d5b;color:#2a1d12;box-shadow:0 3px 0 #76552f;cursor:pointer}
 #tidP button.nu{background:#ffd23a}
 #tidP .tidB{margin-top:10px}
+#tidP .tidR.ny{background:rgba(255,210,58,.07);border-radius:8px;padding:7px 6px}
+#tidP .tidR.ny input{flex:1;min-width:0;font:600 15px var(--font);padding:5px 8px;border:0;border-radius:7px;background:#efe3c8;color:#2a1d12}
+#tidP button.slet{background:#d9826a}
+#tidP button.nyt{margin-top:8px;width:100%;background:#ffd23a}
+#tidPil{position:fixed;z-index:6;left:50%;top:30%;transform:translateX(-50%);padding:10px 16px;border-radius:12px;background:#ffd23a;color:#2a1d12;font:800 20px var(--font);box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:none}
 @media (max-height:520px){#songs button{font-size:14px;padding:6px 9px}#songs span{display:none}}
 .valg{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;max-width:calc(100vw - 24px);padding:6px 8px;border-radius:14px;background:rgba(30,14,20,.72);box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .valg span{font:700 16px var(--font);color:#efe3c8;padding:0 6px}
@@ -1921,7 +1926,7 @@ function buildLive(){
   /* byens beboere */
   for(let i=0;i<FOLK.length;i++){const o=makeFolk(i);live.add(o.root);walkers.push({o,sp:o.sp,kind:'npc'})}}
 
-const PAPVER='pap-0.68';
+const PAPVER='pap-0.69';
 /* ---------- kvaliteten (Kasper 23. nov.: tabletten kører for langsomt) ----------
    En enhed med lidt hukommelse (tabletten har 4 GB) tegner kortet og rummene i almindelig skarphed (1 punkt pr. punkt) i stedet for 1,5.
    Hvert rum måler sig selv og går et niveau ned, hvis det kører langsommere end ca. 36 billeder i sekundet. Niveauet huskes pr. rum på enheden,
@@ -3063,26 +3068,37 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
     }}})();
   /* ---------- markeringsværktøj (kun i testudgaven): sæt, ret og prøv sangenes tider, og gem dem med noterne (Kasper 28. nov.) ---------- */
   {const kn=document.getElementById('tidKn'),bx=document.getElementById('tidP');const kan=kn&&bx&&((typeof LOG!=='undefined'&&LOG.on)||location.protocol==='file:');
-    if(kan){kn.hidden=false;let aaben=false,sidst='';const gamle={};
+    if(kan){kn.hidden=false;let aaben=false,sidst='',forrigeT=null;const gamle={};let NYE={};try{NYE=JSON.parse(localStorage.getItem('magiske-mig-pap.nyemark')||'{}')||{}}catch(_){NYE={}}
+      const gemNye=()=>{try{localStorage.setItem('magiske-mig-pap.nyemark',JSON.stringify(NYE))}catch(_){}};
+      const pil=document.createElement('div');pil.id='tidPil';pil.hidden=true;bx.parentNode.appendChild(pil);let pilT=null;const visPil=txt=>{pil.textContent='▼ '+(txt||'her');pil.hidden=false;clearTimeout(pilT);pilT=setTimeout(()=>{pil.hidden=true},1300)};
       const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1).replace('.',',')};
       const gem=()=>{try{localStorage.setItem('magiske-mig-pap.tider',JSON.stringify(TIDR))}catch(_){}};
       const saet=(id,k,v)=>{(gamle[id]=gamle[id]||{});if(!(k in gamle[id]))gamle[id][k]=TT(id,k);(TIDR[id]=TIDR[id]||{})[k]=Math.max(0,Math.round(v*10)/10);gem();tegn(true)};
       const fortryd=(id,k)=>{if(gamle[id]&&k in gamle[id]){TIDR[id][k]=gamle[id][k];delete gamle[id][k];gem();tegn(true)}};
       const navn=id=>{const k=id.split('.')[1];return STY[k]?STY[k].n:k};
-      const tegn=(tving)=>{const id=ur.id&&TID0[ur.id]?ur.id:null,nu=ur.t;const hd=bx.querySelector('.tidH');if(hd)hd.textContent=id?`${navn(id)} · ${fmt(nu||0)}`:'Ønsk en sang, så kan du sætte dens tider';
+      const tegn=(tving)=>{const id=ur.id&&/^koncert\./.test(ur.id)&&!HYGGE.includes(ur.id)?ur.id:null,nu=ur.t;const hd=bx.querySelector('.tidH');if(hd)hd.textContent=id?`${navn(id)} · ${fmt(nu||0)}`:'Ønsk en sang, så kan du sætte dens tider';
         const nøgle=id||'';if(!tving&&nøgle===sidst)return;sidst=nøgle;const L=bx.querySelector('.tidL');L.textContent='';if(!id)return;
-        for(const[k,lbl]of TID0[id]){const r=document.createElement('div');r.className='tidR';const v=TT(id,k),ret=gamle[id]&&k in gamle[id];
+        for(const[k,lbl]of (TID0[id]||[])){const r=document.createElement('div');r.className='tidR';const v=TT(id,k),ret=gamle[id]&&k in gamle[id];
           const t_=document.createElement('div');t_.className='tidN';t_.textContent=lbl;const tv=document.createElement('b');tv.textContent=fmt(v)+(ret?' ✎':'');t_.appendChild(tv);r.appendChild(t_);
           const k_=document.createElement('div');k_.className='tidK';const b=(txt,fn,cls)=>{const e=document.createElement('button');e.type='button';e.textContent=txt;if(cls)e.className=cls;e.addEventListener('click',ev=>{ev.stopPropagation();fn()});k_.appendChild(e)};
           b('Nu',()=>{if(ur.id===id)saet(id,k,ur.t)},'nu');b('−0,1',()=>saet(id,k,TT(id,k)-.1));b('+0,1',()=>saet(id,k,TT(id,k)+.1));b('Prøv',()=>{if(ur.id===id&&L_&&L_.spol){L_.spol(Math.max(0,TT(id,k)-3));ur.t=Math.max(0,TT(id,k)-3)}});if(ret)b('Fortryd',()=>fortryd(id,k));
-          r.appendChild(k_);L.appendChild(r)}};
+          r.appendChild(k_);L.appendChild(r)}
+        /* Kaspers egne, nye markeringer: et sted i sangen og hvad der skal ske dér */
+        (NYE[id]||[]).forEach((m,i)=>{const r=document.createElement('div');r.className='tidR ny';const t_=document.createElement('div');t_.className='tidN';
+          const inp=document.createElement('input');inp.type='text';inp.maxLength=80;inp.placeholder='Hvad skal der ske?';inp.value=m.txt||'';inp.addEventListener('input',()=>{m.txt=inp.value;gemNye()});inp.addEventListener('keydown',ev=>ev.stopPropagation());
+          const tv=document.createElement('b');tv.textContent=fmt(m.t);t_.appendChild(inp);t_.appendChild(tv);r.appendChild(t_);
+          const k_=document.createElement('div');k_.className='tidK';const b=(txt,fn,cls)=>{const e=document.createElement('button');e.type='button';e.textContent=txt;if(cls)e.className=cls;e.addEventListener('click',ev=>{ev.stopPropagation();fn()});k_.appendChild(e)};
+          const flyt=d=>{m.t=Math.max(0,Math.round((m.t+d)*10)/10);gemNye();tv.textContent=fmt(m.t)};
+          b('Nu',()=>{if(ur.id===id){m.t=Math.round(ur.t*10)/10;gemNye();tv.textContent=fmt(m.t)}},'nu');b('−0,1',()=>flyt(-.1));b('+0,1',()=>flyt(.1));b('Prøv',()=>{if(ur.id===id&&L_&&L_.spol){L_.spol(Math.max(0,m.t-3));ur.t=Math.max(0,m.t-3);forrigeT=null}});b('✕',()=>{NYE[id].splice(i,1);gemNye();tegn(true)},'slet');
+          r.appendChild(k_);L.appendChild(r)});
+        const nb=document.createElement('button');nb.type='button';nb.className='nyt';nb.textContent='+ Nyt sted';nb.addEventListener('click',ev=>{ev.stopPropagation();if(ur.id!==id)return;(NYE[id]=NYE[id]||[]).push({t:Math.round(ur.t*10)/10,txt:''});gemNye();tegn(true);const ii=bx.querySelectorAll('.tidR.ny input');if(ii.length)ii[ii.length-1].focus()});L.appendChild(nb)};
       bx.innerHTML='<div class="tidH"></div><div class="tidL"></div><div class="tidB"><button type="button" class="tidGem">Gem tiderne</button><button type="button" class="tidLuk">Luk</button></div>';
       bx.querySelector('.tidLuk').addEventListener('click',()=>{aaben=false;bx.hidden=true});
       bx.querySelector('.tidGem').addEventListener('click',()=>{const alle={};for(const id in TID0){alle[id]={};for(const[k]of TID0[id])alle[id][k]=TT(id,k)}
-        try{LOG.row('note',{type:'tider',tekst:'Koncerttider fra markeringsværktøjet',tider:alle,rettet:TIDR,sted:'koncert'},'koncert');LOG.flush()}catch(_){}
+        try{LOG.row('note',{type:'tider',tekst:'Koncerttider fra markeringsværktøjet',tider:alle,rettet:TIDR,nye:NYE,sted:'koncert'},'koncert');LOG.flush()}catch(_){}
         const g=bx.querySelector('.tidGem');g.textContent='Gemt ✓';setTimeout(()=>{g.textContent='Gem tiderne'},1600)});
       kn.addEventListener('click',()=>{aaben=!aaben;bx.hidden=!aaben;if(aaben)tegn(true)});
-      const iv=setInterval(()=>{if(!levende()||!document.body.contains(bx)){clearInterval(iv);return}if(aaben)tegn(false)},120)}}
+      const iv=setInterval(()=>{if(!levende()||!document.body.contains(bx)){clearInterval(iv);return}if(aaben)tegn(false);/* en lille pil på scenen, når sangen passerer en ny markering */const id=ur.id;if(id&&NYE[id]&&ur.t!=null){if(forrigeT!=null&&ur.t>forrigeT&&ur.t-forrigeT<1)for(const m of NYE[id])if(m.t>forrigeT&&m.t<=ur.t)visPil(m.txt);forrigeT=ur.t}else forrigeT=null},120)}}
   /* Ulven hyler (AHUUU): sekunder i sangen, hvor han smider hovedet tilbage og strækker armen op */
   /* alle tidspunkter for sangenes events samlet ét sted; markeringsværktøjet kan rette dem, og rettelserne huskes på enheden, til de er lagt fast her (Kasper 28. nov.) */
   const TID0={'koncert.klassisk':[['ind','Dragen kommer ind',76],['av','Første AV: armene op',77.5],['ud','Dragen går ud',82.8]],
