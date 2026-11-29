@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:512,height:512}});await p.goto('file://'+__dirname+'/ikon.html');await p.waitForTimeout(600);await p.screenshot({path:__dirname+'/app/icon-512.png'});
+await p.evaluate(()=>{document.getElementById('alt').style.transform='scale(.78)';document.body.style.background='#22183a';const bg=document.querySelector('.bg');document.body.prepend(bg);bg.style.zIndex=-1});await p.screenshot({path:__dirname+'/app/icon-maskable.png'});await b.close()})();

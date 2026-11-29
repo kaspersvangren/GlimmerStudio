@@ -71,7 +71,7 @@ ROOMS.dyrepark=function(ctx){
         for(let i=0;i<4;i++){const s=glowSprite('rgba(255,255,255,.55)',4);s.material.blending=THREE.NormalBlending;lv.add(s);roeg.push({s,t:i/4})}
         heks=makeFigure(Object.assign({},ctx.look));heks.G.scale.setScalar(.8);heks.G.position.set(0,.35,6);lv.add(heks.G);W0.sh=Rm.blob(0,6,13,5,.4);W0.x=W0.tx=-12;
         kat=makeCat(ctx.dyr);kat.G.scale.setScalar(.5);kat.G.position.set(-20,.35,8);lv.add(kat.G);
-        ctx.say('Velkommen i Dyreparken! Tryk på Dyrekøkkenet eller Ungestalden.')}],
+        ctx.en('dyrepark','Velkommen i Dyreparken! Tryk på Dyrekøkkenet eller Ungestalden.')}],
     tick:(t,dt)=>{const d=W0.tx-W0.x,mv=Math.abs(d)>.3&&!gaar;if(mv){const st=Math.sign(d)*Math.min(Math.abs(d),24*dt);W0.x+=st;W0.face=Math.sign(d);W0.ph+=Math.abs(st)/3.4*Math.PI}
       W0.amp+=((mv?1:0)-W0.amp)*Math.min(1,dt*8);heks.G.position.x=W0.x;heks.G.scale.x=.8*W0.face;heks.G.position.y=.35+Math.abs(Math.sin(W0.ph))*.5*W0.amp;heks.tick(t,{ph:W0.ph,amp:W0.amp});W0.sh.position.x=W0.x;
       const kx=W0.x-W0.face*8,kd=kx-kat.G.position.x,km=Math.abs(kd)>.6;if(km&&(!kat.hopper||kat.luft))kat.G.position.x+=Math.sign(kd)*Math.min(Math.abs(kd),26*(kat.hopper?1.7:1)*dt);kat.G.scale.x=.5*(km?Math.sign(kd):W0.face);kat.tick(t,{ph:t*13,amp:km?1:0});

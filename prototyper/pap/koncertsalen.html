@@ -962,7 +962,7 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
         if(STIK.laand)for(const f of STIK.fly){if(!f.ned){f.vy-=30*dt;f.x+=f.vx*dt;f.z+=f.vz*dt;f.y+=f.vy*dt;f.r+=f.vr*dt;const gulv=OPEN.y0+floorY(f.x,f.z)+.2;if(f.y<gulv&&f.vy<0){f.y=gulv;if(f.vy<-6){f.vy*=-.3;f.vr*=.4;f.vx*=.5;f.vz*=.3}else{f.ned=true;f.r=Math.PI/2}}}f.g.position.set(f.x,f.y,f.z);f.g.rotation.z=f.r}}
     }}})();
   /* ---------- markeringsværktøj (kun i testudgaven): sæt, ret og prøv sangenes tider, og gem dem med noterne (Kasper 28. nov.) ---------- */
-  {const kn=document.getElementById('tidKn'),bx=document.getElementById('tidP');const kan=kn&&bx&&((typeof LOG!=='undefined'&&LOG.on)||location.protocol==='file:');
+  {const kn=document.getElementById('tidKn'),bx=document.getElementById('tidP');const kan=kn&&bx&&!window.UDGIVET&&((typeof LOG!=='undefined'&&LOG.on)||location.protocol==='file:');
     if(kan){kn.hidden=false;let aaben=false,sidst='',forrigeT=null;const gamle={};let NYE={};try{NYE=JSON.parse(localStorage.getItem('magiske-mig-pap.nyemark')||'{}')||{}}catch(_){NYE={}}
       let ryddet=false;const rydNye=()=>{if(ryddet)return;ryddet=true;/* markeringer, der nu er bygget som events, fjernes af sig selv (køres først, når alt er sat op) */for(const id in NYE){const ts=(TID0[id]||[]).map(x=>x[2]);NYE[id]=(NYE[id]||[]).filter(m=>!ts.some(v=>Math.abs(v-m.t)<.06));if(!NYE[id].length)delete NYE[id]}try{localStorage.setItem('magiske-mig-pap.nyemark',JSON.stringify(NYE))}catch(_){}};
       const gemNye=()=>{try{localStorage.setItem('magiske-mig-pap.nyemark',JSON.stringify(NYE))}catch(_){}};

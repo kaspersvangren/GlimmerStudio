@@ -58,7 +58,7 @@ ROOMS.eliksir=function(ctx){
     bt.needsUpdate=true}
   const NYT={4:'Nu skal der røres den rigtige vej, og gryden skal varmes. Og sandet løber i timeglasset! Pust kun til ilden, når opskriften siger det.',7:'Fem trin nu, og sandet løber hurtigere.',10:'Nu falmer kridtet fra oven. Tryk på tavlen, hvis du vil kigge igen: du har to kig.',13:'De sidste tre! Kridtet falmer hurtigt, og du har kun ét kig.'};
   const start=()=>{SPIL.data.elRun=(SPIL.data.elRun||0)+(run.n===1?1:0);pot=makeRecipe(POTIONS[(run.n-1)%ANTAL],run.n,SPIL.data.elRun);busy=false;kog=0;tgt.set('#3e6a5a');stirAcc=0;drawBoard();
-    ctx.say(run.n===1?`Hvor langt kan du komme? Vi begynder med ${pot.name}. To fejl, så koger gryden over!`:NYT[run.n]||`Nr. ${run.n}: ${pot.name}.`)};
+    run.n===1?(ctx.en('eliksir',`Hvor langt kan du komme? Vi begynder med ${pot.name}. To fejl, så koger gryden over!`)||ctx.say(`Vi begynder med ${pot.name}.`)):ctx.say(NYT[run.n]||`Nr. ${run.n}: ${pot.name}.`)};
   /* uret (og kridtet) går i gang ved det første tryk, eller efter seks sekunder */
   const igang=()=>{if(pot&&pot.t===null&&!busy)pot.t=0};
   const fejl=txt=>{igang();pot.fejl++;LYD.fil('eliksir.fejl',()=>LYD.puf());Rm.burst(CX,19,8,8,'rgba(90,90,100,.9)',4);drawBoard();if(pot.fejl>=2)kogOver('To fejl');else ctx.say(txt+(pot.fejl===1?' Pas på: én fejl mere, så koger den over!':''))};

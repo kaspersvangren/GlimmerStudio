@@ -20,3 +20,28 @@ open(os.path.join(D,'testspil.html'),'w').write(HOVED+'<script>window.SPRING_FOR
 import re
 open(os.path.join(D,'udgave.txt'),'w').write(re.search(r"PAPVER='([^']+)'",r('spil0.js')).group(1))
 print(len(s))
+# ---- udgivelsen (app): samme spil, men uden note- og tiderknap, med lyd fra lyd/ ved siden af, og som app med offline-gemning ----
+import json,hashlib
+LYDM=os.environ.get('LYDMAPPE','/home/claude/glimmerstudio/lyd')
+VER=re.search(r"PAPVER='([^']+)'",r('spil0.js')).group(1)
+A=os.path.join(D,'app');os.makedirs(A,exist_ok=True)
+lyde={}
+if os.path.isdir(LYDM):
+  for f in sorted(os.listdir(LYDM)):
+    m=re.match(r'(.+)-(\d+)\.(mp3|wav)$',f)
+    if f.endswith(('.mp3','.wav')) and (f in s or (m and ("'"+m.group(1)+"'") in s)):
+      lyde[f]=hashlib.md5(open(os.path.join(LYDM,f),'rb').read()).hexdigest()[:8]
+LIBS=sorted(set(re.findall(r'https://cdn\.jsdelivr\.net/npm/[^"\'\s)]+',s)))
+APPHOVED=('<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+ '<title>Magiske Mig</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1C1634">'
+ '<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Magiske Mig">'
+ '<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif;background:#1C1634}img{max-width:100%}[hidden]{display:none!important}</style>'
+ '<script>window.UDGIVET=1;window.__lydmappe="lyd/";'
+ 'if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(r=>{const c=navigator.connection;if(r.active&&!(c&&(c.saveData||c.type==="cellular")))setTimeout(()=>r.active.postMessage("hent-lyd"),20000)}).catch(()=>{})});'
+ '</script></head><body>')
+open(os.path.join(A,'index.html'),'w').write(APPHOVED+s+'</body></html>')
+open(os.path.join(A,'udgave.txt'),'w').write(VER)
+open(os.path.join(A,'manifest.webmanifest'),'w').write(json.dumps({"name":"Magiske Mig","short_name":"Magiske Mig","description":"En magisk by af pap med skole, arkade, dyrepark og koncertsal","lang":"da","start_url":"./","scope":"./","display":"fullscreen","display_override":["fullscreen","standalone"],"orientation":"landscape","background_color":"#1C1634","theme_color":"#1C1634",
+ "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},ensure_ascii=False,indent=1))
+open(os.path.join(A,'sw.js'),'w').write(open(os.path.join(D,'sw-skabelon.js')).read().replace('__VER__',VER).replace('__LIBS__',json.dumps(LIBS)).replace('__LYD__',json.dumps(lyde,separators=(',',':'))))
+print('app:',VER,len(lyde),'lyde')

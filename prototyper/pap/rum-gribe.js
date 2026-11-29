@@ -130,7 +130,7 @@ ROOMS.gribe=function(ctx){
         /* klappen foran præmien: hængslet foroven med to splitben */
         klap=new THREE.Group();klap.position.set(DX,5.4,8.3);lv.add(klap);plate(klap,'gribeklap3','PRÆMIE',FONT.arkade,7.4,6.4,{bg:KRAFT,fg:'#7a3a1a',size:1.2,x:0,y:-6.4,z:.1});P2(klap,starPts(0,-5.3,.7,.32,0),{color:'#7a3a1a',kind:'card',t:.04},.32);for(const sx of[-1,1])brad(klap,sx*3.3,-.6,.34,.28);
         fyld();tegn();
-        ctx.say(SPIL.stj<1?'Et forsøg koster 1 stjerne. Tjen stjerner i Skolen, og kom tilbage.':'Et forsøg koster 1 stjerne. Hold pilene nede for at køre kloen, og tryk på den røde knap for at gribe.')}],
+        SPIL.stj<1?ctx.say('Et forsøg koster 1 stjerne. Tjen stjerner i Skolen, og kom tilbage.'):ctx.en('gribe','Et forsøg koster 1 stjerne. Hold pilene nede for at køre kloen, og tryk på den røde knap for at gribe.')}],
     tick:(t,dt)=>{if(!S)return;const ph=S.phase;
       if(ph==='flyt'){S.tid+=dt;const sec=Math.ceil(Math.max(0,LIMIT-S.tid));if(sec!==S.sec){S.sec=sec;tegnUr()}if(S.tid>=LIMIT)grib();else if(!LYD.hold('gribe.motor',!!S.dir)&&S.dir){S.hum+=dt;if(S.hum>.16){S.hum=0;LYD.brum()}}}
       S.pt+=dt;
