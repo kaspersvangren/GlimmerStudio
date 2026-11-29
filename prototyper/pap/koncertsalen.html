@@ -777,6 +777,14 @@ function gnome(i,inst){const G=new THREE.Group(),SKIN='#f4c8a0';const o={G,i,ins
   {const g=hd('country'),c=STY.country.hats[i],cd=hexOf(shade(c,-.3)),cr=sm([[-1.5,3.3],[1.5,3.3],[1.75,5.2],[.7,5.75],[0,5.25],[-.7,5.75],[-1.75,5.2]],5),br=sm([[-3.7,3.75],[-2.4,3.05],[0,2.9],[2.4,3.05],[3.7,3.75],[3.4,4.25],[1.7,3.6],[0,3.48],[-1.7,3.6],[-3.4,4.25]],6);
     pc(g,cr,{t:.2,s:30,ed:cd,paint:P=>{P.wash(c,cr,{top:hexOf(shade(c,.2)),edge:.6,clouds:4});P.pen(curve([[0,5.2],[0,4.5]],3),cd,.1,.6)}},.3);pc(g,box(-1.56,3.42,1.56,3.88),{color:cd,kind:'water',t:.06},.42);pc(g,starPts(0,3.65,.3,.13),{mat:gold(),t:.05},.48);
     pc(g,br,{t:.16,s:30,ed:cd,paint:P=>{P.wash(c,br,{top:hexOf(shade(c,.2)),edge:.6,clouds:4})}},.5);if(i===0)for(const q of thick([[[.5,.85],[2.7,.35]]],.07))pc(g,q,{color:'#e8c86a',t:.05},.64)}
+  /* Snehvide-parykken: guitaristen tager den på midt i country-sangen (Kasper 29. nov.): sort hår til skuldrene med krøller i spidserne og en rød sløjfe */
+  if(i===0){const g=new THREE.Group();put(H,g,0,0,0);g.visible=false;o.paryk=g;const HS='#17131d',HL='#3e3550';
+    const bag=clip([circ(0,2.3,2.75,2.75,34),box(-3.05,-1.1,-1.5,2.6),box(1.5,-1.1,3.05,2.6),circ(-2.3,-1.15,.95,.75,16),circ(2.3,-1.15,.95,.75,16)],[],'union')[0].outer;
+    pc(g,bag,{t:.14,s:30,ed:'#000000',paint:P=>{P.wash(HS,bag,{top:'#2a2436',edge:.6,clouds:3});for(const sx of[-1,1]){for(let y=-.6;y<2.4;y+=.7)P.pen(curve([[sx*2.9,y],[sx*2.2,y+.25],[sx*1.8,y-.1]],4),HL,.08,.6);const sp=[];for(let j=0;j<=14;j++){const a=j/14*TAU*1.3,r=.6*(1-j/17);sp.push([sx*2.3+Math.cos(a)*r*sx,-1.15+Math.sin(a)*r*.8])}P.pen(sp,HL,.08,.8)}}},-.14);
+    const pande=sm([[-2.35,2.85],[-2.2,3.9],[-1.2,4.7],[0,4.95],[1.2,4.7],[2.2,3.9],[2.35,2.85],[1.55,3.3],[.75,3.05],[0,3.45],[-.9,3.05],[-1.7,3.35]],6);
+    pc(g,pande,{t:.12,s:30,ed:'#000000',paint:P=>{P.wash(HS,pande,{top:'#2e2840',edge:.6,clouds:2});P.pen(curve([[-.2,4.85],[-.9,4.2],[-1.6,3.5]],4),HL,.08,.7);P.pen(curve([[.3,4.85],[1.1,4.2],[1.7,3.6]],4),HL,.08,.7)}},.47);
+    const sl=new THREE.Group();put(g,sl,.9,4.75,.56);sl.rotation.z=-.25;for(const sx of[-1,1])pc(sl,sm([[0,0],[sx*1.5,.85],[sx*1.65,-.1],[sx*1.4,-.8]],4),{color:'#d8262a',kind:'water',t:.08},0);pc(sl,circ(0,0,.42,.36,12),{color:'#b01a20',kind:'water',t:.06},.06);
+    o.parykSl=sl}
   {const g=hd('klassisk'),PW='#f4f1fa',PG='#b8b2c8',top=sm([[-2.25,2.95],[-2.2,4.4],[-1.1,5.3],[0,5.5],[1.1,5.3],[2.2,4.4],[2.25,2.95],[1.2,3.25],[0,3.08],[-1.2,3.25]],6);
     pc(g,top,{t:.16,s:30,ed:PG,paint:P=>{P.wash(PW,top,{top:'#ffffff',edge:.6,clouds:3});for(let x=-1.6;x<=1.61;x+=.8)P.pen(curve([[x,3.3],[x*1.05,4.3],[x*.8,5.2]],5),PG,.07,.6)}},.46);
     for(const sx of[-1,1])[[2.35,2.55],[2.6,1.45],[2.45,.35]].forEach(([x,y],k)=>{const q=circ(sx*x,y,.78,.72,18);pc(g,q,{t:.14,s:40,ed:PG,paint:P=>{P.wash(PW,q,{top:'#ffffff',edge:.6,clouds:2});const sp=[];for(let j=0;j<=14;j++){const a=j/14*TAU*1.4,r=.55*(1-j/16);sp.push([sx*x+Math.cos(a)*r,y+Math.sin(a)*r])}P.pen(sp,PG,.07,.7)}},.52+k*.01)});
@@ -932,13 +940,64 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
     const STIK={fly:[],laand:false};for(let k=0;k<2;k++){const g=new THREE.Group();const st=new THREE.Mesh(new THREE.BoxGeometry(.18,2.8,.18),paperMat('#e8d0a0','balsa'));g.add(st);const sp=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),paperMat('#f4e2c0','balsa'));sp.position.y=1.4;g.add(sp);live.add(g);g.visible=false;STIK.fly.push({g,x:0,y:0,z:0,vx:0,vy:0,vz:0,vr:0,r:0,ned:false})}
     const tromme=()=>BAND.find(o=>o.inst==='trommer');
     const stikIHaand=vis=>{const o=tromme();if(o&&o.stik)for(const h of o.stik)h.visible=vis};
+
+    /* --- Country: æbleheksen fra Snehvide (Kasper 29. nov.): en krumbøjet papheks i sort kappe med en kurv røde æbler humper ind fra højre, rækker kurven frem, bandet ryster på hovedet, og hun stamper surt og skynder sig ud --- */
+    const HX={g:new THREE.Group(),arm:null,sur:null,x:40,vend:1};put(live,HX.g,40,OPEN.y0,5.2);HX.g.visible=false;{const g=new THREE.Group();HX.g.add(g);HX.k=g;g.scale.setScalar(.95);const K='#2b2236',KL='#3d3150',HUD='#c6d19c',HUDM='#a9b67c';
+      const kappe=sm([[-3,0],[3.8,0],[3.6,2.6],[3.1,5.6],[2.2,8],[.8,9.6],[-.6,9.9],[-1.8,9],[-2.5,7.2],[-2.6,4.4],[-3.2,2]],6);
+      pc(g,kappe,{t:.24,s:30,ed:'#120c18',paint:P=>{P.wash(K,kappe,{top:KL,edge:.6,clouds:4});for(const x of[-1.2,.4,1.9])P.pen(curve([[x,8],[x+.4,4],[x+.2,.2]],4),'#1a1222',.12,.7)}},0);
+      const haette=sm([[-3.6,9.6],[-3.2,11.8],[-1.6,13.1],[.4,13],[1.8,11.6],[2,9.6],[.6,8.6],[-2.2,8.4]],6);
+      pc(g,haette,{t:.2,s:30,ed:'#120c18',paint:P=>{P.wash(KL,haette,{top:'#4e4064',edge:.6,clouds:3})}},.05);
+      for(let k=0;k<6;k++)pc(g,sm([[-2.6+k*.32,11.3],[-2.4+k*.32,11.3],[-2.7+k*.5,8.2-k*.15],[-2.9+k*.5,8.3-k*.15]],2),{color:'#ecebe4',t:.03},.1);
+      const ans=circ(-2.2,10.2,1.65,1.75,26);pc(g,ans,{t:.16,s:30,ed:'#5a6a3a',paint:P=>{P.wash(HUD,ans,{top:'#d8e2b0',edge:.6,clouds:2});P.pen(curve([[-3,9.2],[-2.4,9.4],[-1.7,9.1]],3),'#6a7a4a',.07,.7)}},.2);
+      const naese=sm([[-3.1,10.6],[-4.6,9.9],[-5.6,8.7],[-5.2,8.5],[-4.1,9.2],[-3.2,9.6]],4);pc(g,naese,{t:.12,s:30,ed:'#5a6a3a',paint:P=>{P.wash(HUDM,naese,{top:HUD,edge:.6})}},.28);
+      pc(g,circ(-4.5,9.55,.22,.22,10),{color:'#6a5a2a',t:.03},.34);
+      pc(g,circ(-2.7,10.75,.42,.42,14),{color:'#ffffff',t:.04},.3);pc(g,circ(-2.85,10.7,.2,.2,10),{color:'#1a1238',t:.03},.34);
+      pc(g,sm([[-3.3,11.25],[-2.2,11.35],[-2.2,11.15],[-3.3,11.05]],2),{color:'#ecebe4',t:.03},.33);
+      pc(g,sm([[-3.3,9],[-2.3,8.85],[-2.35,9.05],[-3.25,9.2]],2),{color:'#4a2a2a',t:.03},.3);pc(g,box(-2.95,8.7,-2.75,9.02),{color:'#f2ecd0',t:.02},.34);
+      /* armen med kurven: drejer om skulderen */
+      const a=new THREE.Group();put(g,a,-.4,7.2,.5);HX.arm=a;pc(a,sm([[-.9,.6],[.7,.4],[-2.6,-2.8],[-3.8,-2.3]],4),{color:K,kind:'water',t:.16},0);pc(a,circ(-3.4,-2.75,.55,.5,14),{color:HUD,kind:'water',t:.1},.1);
+      const kv=new THREE.Group();put(a,kv,-3.6,-3.2,.2);HX.kv=kv;
+      pc(kv,sm([[-2.1,0],[-1.8,1.6],[0,2.6],[1.8,1.6],[2.1,0],[1.7,0],[1.4,1.3],[0,2.1],[-1.4,1.3],[-1.7,0]],5),{color:'#8a5a22',kind:'card',t:.06},-.05);
+      for(const[x,y]of[[-1.2,.55],[.1,.75],[1.25,.5],[-.6,1.25],[.75,1.25]]){pc(kv,circ(x,y,.68,.64,18),{color:'#d42228',kind:'water',t:.1},.1+y*.02);pc(kv,circ(x-.2,y+.22,.18,.14,8),{color:'#ff9a8a',t:.03},.16+y*.02);pc(kv,box(x-.05,y+.55,x+.05,y+.9),{color:'#4a2a10',t:.02},.14)}
+      const kurv=sm([[-2.2,.3],[2.2,.3],[1.7,-1.9],[-1.7,-1.9]],3);pc(kv,kurv,{t:.14,s:30,ed:'#5a3a12',paint:P=>{P.wash('#b47a36',kurv,{top:'#cc9450',edge:.5});for(let y=-1.6;y<.2;y+=.45)P.pen([[-2.1+(.2-y)*.2,y],[2.1-(.2-y)*.2,y]],'#7a4e1c',.07,.8);for(let x=-1.6;x<1.7;x+=.55)P.pen([[x,.25],[x*.8,-1.85]],'#8a5a24',.05,.5)}},.3);
+      /* sur: en lille sort kruse-sky over hovedet, når hun stamper */
+      const sur=new THREE.Group();put(g,sur,-1.4,14.2,.4);sur.visible=false;HX.sur=sur;pc(sur,sm([[-1.6,0],[-1,.9],[-.4,0],[.2,.9],[.8,0],[1.4,.9],[1.9,.1],[1.4,-.3],[.8,.4],[.2,-.4],[-.4,.4],[-1,-.4]],2),{color:'#1a1222',t:.04},0)}
+    /* --- Disko: kun forsangeren bevæger sig, så drysser chips i pap ned over ham, til han er begravet, og til sidst stikker hovedet op af bunken (Kasper 29. nov.) --- */
+    const chip=(r)=>{const p=[];for(let k=0;k<10;k++){const a=k/10*TAU,rr=r*(1+.12*Math.sin(a*3+1.3));p.push([Math.cos(a)*rr,Math.sin(a)*rr*.66])}return sm(p,3)};
+    const chipMat=k=>({t:.05,s:20,ed:'#a8641a',paint:P=>{P.wash(['#f5c64a','#f0b840','#f8d060'][k%3],null,{top:'#fde08a',edge:.5});P.pen(curve([[-.5,-.05],[0,.18],[.5,-.05]],3),'#d0902a',.07,.7)}});
+    const CH={g:new THREE.Group(),bunke:new THREE.Group(),fald:[],x:3,z:5.1};put(live,CH.g,CH.x,OPEN.y0,CH.z);CH.g.visible=false;CH.g.add(CH.bunke);{const b=CH.bunke;
+      const hoej=sm([[-6.6,0],[-6,3.6],[-5,7.6],[-3.8,10.8],[-2.2,12.6],[0,13.2],[2.2,12.6],[3.8,10.8],[5,7.6],[6,3.6],[6.6,0]],8);pc(b,hoej,{t:.2,s:30,ed:'#a8641a',paint:P=>{P.wash('#e8b43e',hoej,{top:'#f6cc5a',edge:.6,clouds:5});for(let k=0;k<60;k++){const x=R(-5.6,5.6),y=R(.3,12*(1-Math.abs(x)/6.4));P.pen(curve([[x-.5,y],[x,y+.2],[x+.5,y]],3),'#c8862a',.06,.6)}}},0);
+      for(let k=0;k<56;k++){const tt=Math.random(),u=R(-1,1),y=12.6*tt*(1-Math.pow(Math.abs(u),2.4))+.4,x=u*6*(1-tt*.4),c=new THREE.Group();put(b,c,x,Math.min(12.6,y),.3+k*.012);c.rotation.z=R(0,3.1);pc(c,chip(R(.7,1.05)),chipMat(k),0)}}
+    for(let k=0;k<24;k++){const c=new THREE.Group();CH.g.add(c);pc(c,chip(R(.75,1)),chipMat(k),0);c.visible=false;CH.fald.push({c,x:0,y:0,vy:0,vr:0,z:R(-.4,.8),ph:k/14})}
     /* hvem står stille lige nu (0 = Rødhætte/guitar, 1 = forsanger/Ulven, 2 = trommer/Jægeren, 3 = bas/Bedstemor), og guitarsoloen (Kasper 28. nov.) */
     const iv=(id,a,b)=>ur.t>=TT(id,a)&&ur.t<TT(id,b);
-    const stille=i=>{if(ur.t==null)return 0;if(ur.id==='koncert.rock'&&cur==='rock')return iv('koncert.rock','kun','alle')&&i!==1?1:0;
+    const stille=i=>{if(ur.t==null)return 0;if(ur.id==='koncert.rock'&&cur==='rock')return iv('koncert.rock','kun','alle')&&i!==1?1:0;if(ur.id==='koncert.disko'&&cur==='disko')return iv('koncert.disko','kun','alle')&&i!==1?1:0;
       if(ur.id==='koncert.hiphop'&&cur==='hiphop'){const H='koncert.hiphop';if(iv(H,'rh','rhs'))return i!==0?1:0;if(iv(H,'bm','bms'))return i!==3?1:0;if(iv(H,'jg','jgs'))return i!==2?1:0;
         const B=['b1','b2','b3','b4','b5','b6','b7','b8','b9'];for(let n=0;n<8;n++)if(iv(H,B[n],B[n+1]))return(n%2===0?i===1:i===0)?1:0}return 0};
     const solo=i=>i===0&&ur.id==='koncert.rock'&&cur==='rock'&&ur.t!=null&&iv('koncert.rock','solo','soloslut')?1:0;
-    return {chok:0,stille,solo,tick(dt,beat){
+    /* hovedrysten: hele bandet siger nej tak til heksen; guitaristen siger nej til at tage parykken af. Forsangeren peger på parykken lige før */
+    const C_='koncert.country',iC=()=>cur==='country'&&ur.id===C_&&ur.t!=null;
+    const ryst=i=>{if(!iC())return 0;const t=ur.t,a=TT(C_,'nej'),b=TT(C_,'ryst');const w=(t0,d)=>t>t0&&t<t0+d?Math.sin(Math.PI*(t-t0)/d):0;return Math.max(w(a,1.5),i===0?w(b,1.7):0)};
+    const peg=i=>{if(i!==1||!iC())return 0;const t=ur.t,a=TT(C_,'peg'),b=TT(C_,'ryst')+.9;if(t<a||t>b+.4)return 0;return Math.min(1,(t-a)/.3,(b+.4-t)/.4)};
+    /* forsangeren løftes op af chipsbunken: kun hovedet stikker op */
+    let loftV=0;const loft=i=>i===1?loftV:0;
+    return {chok:0,stille,solo,ryst,peg,loft,tick(dt,beat){
+      /* æbleheksen */
+      {const t=ur.t,on=iC()&&t>TT(C_,'ind')-.3&&t<TT(C_,'ud')+3.2;HX.g.visible=on;if(on){const ti=TT(C_,'ind'),tl=TT(C_,'loft'),tn=TT(C_,'nej'),tu=TT(C_,'ud'),e=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+        const ind=e((t-ti)/3),stamp=t>tu&&t<tu+.8,ud=e((t-tu-.8)/1.6),x=40-29*ind+36*ud,gaar=(t>ti&&t<ti+3)||(t>tu+.8&&t<tu+2.4);
+        HX.g.position.x=x;HX.k.scale.x=.95*(t>tu+.75?-1:1);HX.k.position.y=gaar?.45*Math.abs(Math.sin(t*(t>tu?11:6))):stamp?.6*Math.abs(Math.sin((t-tu)*Math.PI*5)):0;HX.k.rotation.z=gaar?.05*Math.sin(t*(t>tu?11:6)):0;
+        const op=e((t-tl)/.5)*(1-e((t-tn-1.1)/.6));HX.arm.rotation.z=-.85*op+.05*Math.sin(t*3);HX.kv.rotation.z=-HX.arm.rotation.z;HX.sur.visible=t>tu-.1&&t<tu+2;if(HX.sur.visible)HX.sur.rotation.z=.25*Math.sin(t*20)}}
+      /* Snehvide-parykken: hatten flyver af, parykken popper på */
+      {const o=BAND.find(b=>b.paryk);if(o){const tp=TT(C_,'paryk'),on=iC()&&ur.t>tp,hat=o.hoved.country;if(on){const u=ur.t-tp;o.paryk.visible=u>.25;const pk=Math.min(1,Math.max(0,(u-.25)/.35));o.paryk.scale.setScalar(.4+.6*pk+.12*Math.sin(Math.min(1,pk)*Math.PI));
+          hat.visible=u<.7;if(hat.visible){hat.position.set(-3*u,7*u,0);hat.rotation.z=2.4*u}const r=ryst(0);if(o.parykSl)o.parykSl.rotation.z=-.25+.5*r*Math.sin(t*15);o.pr=1}
+        else if(o.pr){o.pr=0;o.paryk.visible=false;hat.position.set(0,0,0);hat.rotation.z=0;hat.visible=cur==='country'}}}
+      /* chipsene */
+      {const D_='koncert.disko',on=cur==='disko'&&ur.id===D_&&ur.t!=null&&ur.t>TT(D_,'chips');CH.g.visible=on;loftV=0;if(on){const t=ur.t,c0=TT(D_,'chips'),c1=TT(D_,'begravet'),th=TT(D_,'hoved'),u=Math.min(1,(t-c0)/Math.max(1,c1-c0)),g=1-Math.pow(1-u,1.4);
+        const sk=1.22*(.08+.92*g);CH.bunke.scale.setScalar(Math.max(.05,sk));const top=13.2*sk;
+        for(const f of CH.fald){const regn=t<c1+.6;if(!f.c.visible){if(!regn)continue;if(Math.random()<dt*1.3){f.c.visible=true;f.x=R(-5,5);f.y=R(30,36);f.vy=-R(4,9);f.vr=R(-5,5)}continue}
+          f.vy-=14*dt;f.y+=f.vy*dt;f.x+=Math.sin(f.y*.4+f.ph*9)*dt*1.5;f.c.rotation.z+=f.vr*dt;f.c.position.set(f.x,f.y,f.z+.9);if(f.y<top*(1-Math.pow(Math.min(1,Math.abs(f.x)/(6.6*sk/.92+.01)),2.4))+.3)f.c.visible=false}
+        const lu=t-th;if(lu>0){const p=Math.min(1,lu/.3);loftV=9.8*p+1.2*Math.sin(Math.min(1,lu/.5)*Math.PI)*(1-p*.5)}}else for(const f of CH.fald)f.c.visible=false}
+
       /* frøerne */
       {const H='koncert.hawaii',ti=TT(H,'ind'),tu=TT(H,'ude'),ta=TT(H,'alle'),on=aktiv(H,'hawaii',ti-.5,tu+1.5);FR.g.visible=on;if(on){const u=(ur.t-ti)/Math.max(1,tu-ti);FR.g.position.x=-62+u*(62+34);const alle=ur.t>ta&&ur.t<ta+3.7;
         for(const q of FR.fr){const ph=beat+(q.i%2?Math.PI:0),sp=Math.max(0,Math.sin(ph)),sp2=Math.max(0,-Math.sin(ph));
@@ -997,7 +1056,9 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
       const iv=setInterval(()=>{if(!levende()||!document.body.contains(bx)){clearInterval(iv);return}rydNye();if(aaben)tegn(false);/* en lille pil på scenen, når sangen passerer en ny markering */const id=ur.id;if(id&&NYE[id]&&ur.t!=null){if(forrigeT!=null&&ur.t>forrigeT&&ur.t-forrigeT<1)for(const m of NYE[id])if(m.t>forrigeT&&m.t<=ur.t)visPil(m.txt);forrigeT=ur.t}else forrigeT=null},120)}}
   /* Ulven hyler (AHUUU): sekunder i sangen, hvor han smider hovedet tilbage og strækker armen op */
   /* alle tidspunkter for sangenes events samlet ét sted; markeringsværktøjet kan rette dem, og rettelserne huskes på enheden, til de er lagt fast her (Kasper 28. nov.) */
-  const TID0={'koncert.klassisk':[['ind','Dragen kommer ind',78],['av','Første AV: armene op',79.6],['ud','Dragen går ud',84.4]],
+  const TID0={'koncert.country':[['ind','Æbleheksen kommer ind',74.2],['loft','Hun løfter kurven',78.6],['nej','Bandet ryster på hovedet',81.4],['ud','Hun bliver sur og haster ud',83.1],['paryk','Guitaristen tager parykken på',102.8],['peg','Forsangeren peger på parykken',169.6],['ryst','Guitaristen ryster på hovedet',170.8]],
+    'koncert.disko':[['kun','Kun forsangeren',84.1],['alle','Alle igen',88.1],['chips','Chipsene begynder at falde',88.3],['begravet','Helt begravet',118.8],['hoved','Hovedet stikker op',122.4]],
+    'koncert.klassisk':[['ind','Dragen kommer ind',78],['av','Første AV: armene op',79.6],['ud','Dragen går ud',84.4]],
     'koncert.hawaii':[['ind','Frøerne danser ind',102],['alle','Alle frøer sparker',121.8],['ude','Frøerne er ude',141]],
     'koncert.rock':[['f1','Flammer',46],['f2','Flammer',75.6],['solo','Guitarsolo starter',82.5],['soloslut','Guitarsolo slut',88.3],['f3','Flammer',101.9],['f4','Flammer',102.8],['f5','Flammer',103.6],['kun','Kun forsangeren',109.1],['alle','Resten af bandet med igen',112.9],['f6','Flammer',125.7],['f7','Flammer',188.1],['f8','Flammer',194.6],['slut','Stikkerne flyver',203.7]],
     'koncert.hiphop':[['h1','Ulvehyl 1',.2],['rh','Kun Rødhætte',35.8],['rhs','Alle igen',38.9],['bm','Kun Bedstemor',67.9],['bms','Alle igen',70.7],
@@ -1015,10 +1076,10 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
       if(walking){const[tx_,tz_]=o.q[0],dx=tx_-o.x,dz=tz_-o.z,d=Math.hypot(dx,dz),st=Math.min(d,13*dt);if(d<.05)o.q.shift();else{o.x+=dx/d*st;o.z+=dz/d*st;if(Math.abs(dx)>.2)o.dir=dx>0?1:-1;o.wp=(o.wp||0)+st}}
       else o.dir+=(1-o.dir)*Math.min(1,dt*8);
       const hop=walking?Math.abs(Math.sin((o.wp||0)*.55))*1.1:Math.abs(Math.sin(beat+o.i*.15))*.35*sp_*(1+1.6*o.solo);o.fy=(o.fy===undefined?floorY(o.x,o.z):o.fy+(floorY(o.x,o.z)-o.fy)*Math.min(1,dt*10));
-      o.G.position.set(o.x,OPEN.y0+.15+o.fy+hop,o.z);o.G.scale.set(o.sc*(o.dir<0?-1:1),o.sc,o.sc);o.G.rotation.z=walking?.06*Math.sin((o.wp||0)*.55)*o.dir:0;{const u=bukT-o.i*.08,b=u>0&&u<1.7?Math.sin(Math.PI*u/1.7):0;o.G.rotation.x=walking?0:.6*b;o.head.rotation.x=walking?0:.3*b}
+      o.G.position.set(o.x,OPEN.y0+.15+o.fy+hop+EVT.loft(o.i),o.z);o.G.scale.set(o.sc*(o.dir<0?-1:1),o.sc,o.sc);o.G.rotation.z=walking?.06*Math.sin((o.wp||0)*.55)*o.dir:0;{const u=bukT-o.i*.08,b=u>0&&u<1.7?Math.sin(Math.PI*u/1.7):0;o.G.rotation.x=walking?0:.6*b;o.head.rotation.x=walking?0:.3*b}
       o.sh.position.set(o.x,OPEN.y0+.22+o.fy,o.z+.3);o.sh.material.opacity=1-hop*.25;
-      o.head.rotation.z=.08*Math.sin(beat*.5+o.i)*sp_;if(o.mode==='rap'&&o.i===1){o.head.rotation.z+=.4*hylH;o.head.position.y=7.4+.6*hylH}else o.head.position.y=7.4;o.hatG.rotation.z=.06*Math.sin(beat*.5+o.i+1)*sp_;
-      if(!walking){const hv=o.hv,k=sp_*(1+1.2*o.solo);if(o.mode==='guitar'){o.armR.rotation.z=hv.r+.16*Math.sin(beat*2)*k;o.armL.rotation.z=hv.l+.03*Math.sin(beat)*k}if(o.mode==='mic')o.armL.rotation.z=hv.l+.3*Math.sin(beat*.5)*k;if(o.mode==='rap'){o.armL.rotation.z=hv.l-.35*Math.abs(Math.sin(beat))*k;if(o.i===1)o.armL.rotation.z=mix(o.armL.rotation.z,-2.68,hylH)}if(o.mode==='dj'){o.armL.rotation.z=hv.l+.13*Math.sin(beat*2)*k;o.armR.rotation.z=hv.r+.1*Math.sin(beat*.5)*k}if(o.mode==='trommer'){o.armL.rotation.z=hv.l-.32*Math.max(0,Math.sin(beat))*k;o.armR.rotation.z=hv.r+.32*Math.max(0,Math.sin(beat+Math.PI))*k}if(o.mode==='bas'){o.armR.rotation.z=hv.r+.1*Math.sin(beat*2)*k;o.armL.rotation.z=hv.l+.03*Math.sin(beat*.5)*k}}if(o.chokOe){const c=walking?0:EVT.chok;o.chokOe.visible=c>.3;if(c>0){o.armL.rotation.z=mix(o.armL.rotation.z,-2.75,c);o.armR.rotation.z=mix(o.armR.rotation.z,2.75,c)}const sy=1+.3*c;if(c>0||o.chokS){o.chokS=c>0;o.armL.scale.y=(o.hvS?.l??1)*sy;o.armR.scale.y=(o.hvS?.r??1)*sy}}
+      o.head.rotation.z=.08*Math.sin(beat*.5+o.i)*sp_;if(o.mode==='rap'&&o.i===1){o.head.rotation.z+=.4*hylH;o.head.position.y=7.4+.6*hylH}else o.head.position.y=7.4;o.hatG.rotation.z=.06*Math.sin(beat*.5+o.i+1)*sp_;{const ry=EVT.ryst(o.i);if(ry>0)o.head.rotation.z+=.3*ry*Math.sin(t*15);const pg=EVT.peg(o.i);if(pg>0)o.head.rotation.z+=.22*pg}
+      if(!walking){const hv=o.hv,k=sp_*(1+1.2*o.solo);if(o.mode==='guitar'){o.armR.rotation.z=hv.r+.16*Math.sin(beat*2)*k;o.armL.rotation.z=hv.l+.03*Math.sin(beat)*k}if(o.mode==='mic'){o.armL.rotation.z=hv.l+.3*Math.sin(beat*.5)*k;const pg=EVT.peg(o.i);if(pg>0)o.armL.rotation.z=mix(o.armL.rotation.z,-1.75+.12*Math.sin(t*9),pg)}if(o.mode==='rap'){o.armL.rotation.z=hv.l-.35*Math.abs(Math.sin(beat))*k;if(o.i===1)o.armL.rotation.z=mix(o.armL.rotation.z,-2.68,hylH)}if(o.mode==='dj'){o.armL.rotation.z=hv.l+.13*Math.sin(beat*2)*k;o.armR.rotation.z=hv.r+.1*Math.sin(beat*.5)*k}if(o.mode==='trommer'){o.armL.rotation.z=hv.l-.32*Math.max(0,Math.sin(beat))*k;o.armR.rotation.z=hv.r+.32*Math.max(0,Math.sin(beat+Math.PI))*k}if(o.mode==='bas'){o.armR.rotation.z=hv.r+.1*Math.sin(beat*2)*k;o.armL.rotation.z=hv.l+.03*Math.sin(beat*.5)*k}}if(o.chokOe){const c=walking?0:EVT.chok;o.chokOe.visible=c>.3;if(c>0){o.armL.rotation.z=mix(o.armL.rotation.z,-2.75,c);o.armR.rotation.z=mix(o.armR.rotation.z,2.75,c)}const sy=1+.3*c;if(c>0||o.chokS){o.chokS=c>0;o.armL.scale.y=(o.hvS?.l??1)*sy;o.armR.scale.y=(o.hvS?.r??1)*sy}}
       /* guitarsolo: træder frem, headbanger og hopper */if(o.solo>.01&&!walking){o.G.position.z+=2.6*o.solo;o.head.rotation.x+=.5*Math.abs(Math.sin(beat*2))*o.solo;o.G.rotation.z+=.1*Math.sin(beat)*o.solo;o.armR.rotation.z+=.25*Math.sin(beat*4)*o.solo}
       const m=MARK[o.i],on=Math.hypot(o.x-m.x,o.z-m.z)<1.5?1:0,sp=SPOT[o.i];sp.userData.a=(sp.userData.a??1)+(on-(sp.userData.a??1))*Math.min(1,dt*4);sp.material.opacity=.35*sp.userData.a}
     for(const gl of GL){if(gl.blink!==undefined){const k=.6+.4*Math.sin(t*2+gl.blink);gl.spr.scale.set(2.2*k,2.2*k,1)}else{const k=gl.f?(.92+.08*Math.sin(t*9+gl.ph)*Math.sin(t*5.3)):(.95+.05*Math.sin(t*3+gl.ph));gl.spr.scale.set(gl.base*k,gl.base*k,1)}}
