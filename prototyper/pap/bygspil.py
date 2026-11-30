@@ -16,9 +16,9 @@ s=r('spil-shell.html').replace('</style>',r('forside.css')+'</style>',1).replace
 HOVED='<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>'
 open(os.path.join(D,'spillet-claude.html'),'w').write(s)
 # autotesten (kun testudgaven): #autotest gemmer spillerens bøger væk, før spillet læser dem, og starter frisk. Uden #autotest lægges gemte bøger tilbage, hvis der ligger nogen
-AUTOSTART=('<script>(()=>{const B="mm-autotest-backup",P="magiske-mig-pap",m=location.hash.match(/^#autotest(\\d*)$/);try{'
+AUTOSTART=('<script>(()=>{const B="mm-autotest-backup",P="magiske-mig-pap",m=location.hash.match(/^#(?:autotest|(stress))(\\d*)$/);try{'
   'if(m){if(!localStorage.getItem(B)){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(P))o[k]=localStorage.getItem(k)}localStorage.setItem(B,JSON.stringify(o))}'
-  'for(const k of Object.keys(localStorage))if(k.startsWith(P)&&k!==P+".kval")localStorage.removeItem(k);window.AUTOTEST={runder:m[1]===""?1:+m[1]};window.SPRING_FORSIDE=1}'
+  'for(const k of Object.keys(localStorage))if(k.startsWith(P)&&k!==P+".kval")localStorage.removeItem(k);window.AUTOTEST={runder:m[2]===""?1:+m[2],stress:!!m[1]};window.SPRING_FORSIDE=1}'
   'else{const g=localStorage.getItem(B);if(g){for(const k of Object.keys(localStorage))if(k.startsWith(P)&&k!==P+".kval")localStorage.removeItem(k);const o=JSON.parse(g);for(const k in o)if(k!==P+".kval")localStorage.setItem(k,o[k]);localStorage.removeItem(B)}}}catch(e){}})()</script>')
 AT='<script>'+r('autotest.js')+'</script>'
 open(os.path.join(D,'spillet.html'),'w').write(HOVED+AUTOSTART+s+AT+'</body></html>')

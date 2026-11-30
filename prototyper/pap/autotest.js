@@ -10,6 +10,9 @@
   const $=s=>document.querySelector(s);
   const S=()=>window.__spil,T=()=>S().room&&S().room.ctx&&S().room.ctx.test;
   const LOGr=(d)=>{try{window.__log&&window.__log.row('autotest',d)}catch(_){}};
+  /* to små faste prøver: ren regning, og at male på et lærred. Bliver begge langsomme hen ad vejen, er tabletten blevet varm og skruer ned; bliver kun lærredet langsomt, er det hukommelsen */
+  const proeve=()=>{try{let t0=performance.now(),x=0;for(let i=0;i<1500000;i++)x+=Math.sqrt(i%977);const js=performance.now()-t0;t0=performance.now();const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');for(let i=0;i<300;i++){g.fillStyle='hsl('+(i*7%360)+',60%,50%)';g.beginPath();g.arc((i*37)%256,(i*91)%256,20,0,6.3);g.fill()}g.getImageData(0,0,1,1);const lr=performance.now()-t0;c.width=c.height=0;return{js:+js.toFixed(1),lr:+lr.toFixed(1)}}catch(_){return null}};
+  const lydtal=()=>{try{const s=window.__lyd.status();return{udpakket:s.udpakket,sprunget:s.sprunget,hentet:s.hentet.length}}catch(_){return null}};
 
   /* ---- målinger: billedtider for hvert trin ---- */
   let fr=[],last=0;const raf=t=>{if(stop&&!A.koerer)return;requestAnimationFrame(raf);if(document.hidden){last=0;return}if(last)fr.push(t-last);last=t};requestAnimationFrame(raf);
@@ -39,7 +42,7 @@
   const ude=()=>!S().room&&$('#door').classList.contains('gone');
   let trin=null,trinT0=0,trinNr=0,runde=0,faerdige=0;const fejlTrin=[];
   const begyndTrin=navn=>{trin=navn;trinT0=performance.now();trinNr++;fr=[];vis(`Runde ${runde}${A.runder?'/'+A.runder:''} · ${navn}`)};
-  const slutTrin=(ekstra={})=>{LOGr(Object.assign({trin,runde,nr:trinNr,varede:+((performance.now()-trinT0)/1000).toFixed(1)},opsummer(),{gl:gl(),heapMB:heap()},ekstra));try{window.__log.nu()}catch(_){}};
+  const slutTrin=(ekstra={})=>{LOGr(Object.assign({trin,runde,nr:trinNr,varede:+((performance.now()-trinT0)/1000).toFixed(1)},opsummer(),{gl:gl(),heapMB:heap(),proeve:proeve(),lyd:lydtal()},window.__billedTid&&window.__billedTid.n?{billeder:window.__billedTid}:{},ekstra));try{window.__billedTid=null}catch(_){}try{window.__log.nu()}catch(_){}};
   /* gå ind et sted og mål, hvor lang tid det tager at åbne */
   const ind=async(id,fn,ms=90000)=>{const t0=performance.now();fn();await until(()=>inde(id),ms);return Math.round(performance.now()-t0)};
   const hjem=async()=>{knap('#hjem');await sleep(400)};
@@ -91,16 +94,18 @@
       begyndTrin('Koncertsalen ud');await hjem();await until(ude);return{gaa_ms:g}}],
     /* ind og ud af de samme steder to gange: kommer grafikken i hukommelsen tilbage til det samme, eller hober den sig op? */
     ['Ind og ud',async()=>{const liste=[];const STED=[['vaerelse','kollegie',null],['eliksir','skole','eliksir'],['kost','skole','kost'],['fald','skole','fald'],['boblepop','arkade','boblepop'],['tryl','arkade','tryl'],['dyrekoekken','dyr','dyrekoekken'],['koncert','koncert',null]];
-      for(let n=0;n<2;n++)for(const[id,hus,rum]of STED){if(stop)break;try{const m1=await ind(rum?(hus==='skole'?'gang':hus==='dyr'?'dyrepark':'arkade'):id,()=>S().enter(hus)),m2=rum?await ind(id,()=>S().enter(rum)):null;await sleep(5000);const tu=performance.now();await tilByen();const m3=Math.round(performance.now()-tu);await sleep(4000);const g=gl();liste.push(`${n+1}:${id}:${g?g.geo+'/'+g.tex:'-'}`);LOGr({trin:'Ind og ud: '+id,runde,besoeg:n+1,ind_ms:m1,rum_ms:m2,ud_ms:m3,gl:g,heapMB:heap()});try{window.__log.nu()}catch(_){}}catch(e){liste.push(`${n+1}:${id}:fejl`);try{await tilByen()}catch(_){}}}
+      for(let n=0;n<2;n++)for(const[id,hus,rum]of STED){if(stop)break;try{const m1=await ind(rum?(hus==='skole'?'gang':hus==='dyr'?'dyrepark':'arkade'):id,()=>S().enter(hus)),m2=rum?await ind(id,()=>S().enter(rum)):null;await sleep(5000);const tu=performance.now();await tilByen();const m3=Math.round(performance.now()-tu);await sleep(4000);const g=gl();liste.push(`${n+1}:${id}:${g?g.geo+'/'+g.tex:'-'}`);LOGr({trin:'Ind og ud: '+id,runde,besoeg:n+1,ind_ms:m1,rum_ms:m2,ud_ms:m3,gl:g,heapMB:heap(),proeve:proeve(),lyd:lydtal()});try{window.__log.nu()}catch(_){}}catch(e){liste.push(`${n+1}:${id}:fejl`);try{await tilByen()}catch(_){}}}
       return{byen_efter:liste}}],
     ['Kortet til sidst',async()=>{for(const p of[[-12.1,-10.6],[58.8,-2.4],[-30.5,-1.1],[10,19.6]]){try{window.__kort.goTo(p[0],p[1])}catch(_){}await sleep(5000)}return{}}]
   ];
 
+  /* #stress: kun det hårde trin (ind og ud af otte steder to gange), så man har svaret på fem minutter i stedet for tyve */
+  if(A.stress)for(let k=TRIN.length-1;k>=0;k--)if(TRIN[k][0]!=='Ind og ud'&&TRIN[k][0]!=='Kortet til sidst')TRIN.splice(k,1);
   /* hvor langt den er nået, gemmes, så et nedbrud kan logges og testen fortsætte fra næste trin */
-  const SK='mm-autotest-status',gemStatus=(r,i)=>{try{localStorage.setItem(SK,JSON.stringify({runde:r,i,runder:A.runder,t:Date.now(),ver:window.__papver}))}catch(_){}};
+  const SK='mm-autotest-status',gemStatus=(r,i)=>{try{localStorage.setItem(SK,JSON.stringify({runde:r,i,runder:A.runder,t:Date.now(),ver:window.__papver,stress:!!A.stress}))}catch(_){}};
   let fra=null;try{fra=JSON.parse(localStorage.getItem(SK)||'null')}catch(_){}
   /* kun en note fra samme udgave og fra den sidste time tæller som et nedbrud: 0.80 sprang hele turen over på grund af en gammel note fra 0.79 */
-  if(fra&&fra.runder===A.runder&&fra.ver===window.__papver&&Date.now()-fra.t<3600e3){const navn=(TRIN[fra.i]||[])[0]||'?';vis(`Autotesten gik ned under "${navn}" (runde ${fra.runde}). Tryk for at fortsætte fra næste trin.`);kn.textContent='Fortsæt autotest';A.fra=fra}else{try{localStorage.removeItem(SK)}catch(_){}}
+  if(fra&&fra.runder===A.runder&&!!fra.stress===!!A.stress&&fra.ver===window.__papver&&Date.now()-fra.t<3600e3){const navn=(TRIN[fra.i]||[])[0]||'?';vis(`Autotesten gik ned under "${navn}" (runde ${fra.runde}). Tryk for at fortsætte fra næste trin.`);kn.textContent='Fortsæt autotest';A.fra=fra}else{try{localStorage.removeItem(SK)}catch(_){}}
   const enhed=()=>{let gpu=null;try{const g=window.__renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');gpu=g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)}catch(_){}
     return{ua:navigator.userAgent,gpu,skaerm:`${innerWidth}x${innerHeight}`,dpr:devicePixelRatio,kerner:navigator.hardwareConcurrency||null,hukommelseGB:navigator.deviceMemory||null,fuldskaerm:!!document.fullscreenElement}};
 
@@ -110,7 +115,7 @@
   kn.onclick=async()=>{if(A.koerer){stop=true;kn.disabled=true;kn.textContent='Stopper …';return}
     A.koerer=true;kn.textContent='Stop';try{await document.documentElement.requestFullscreen()}catch(_){}let wl=null;const vaagen=async()=>{try{wl=await navigator.wakeLock.request('screen')}catch(_){}};vaagen();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&A.koerer)vaagen()});
     try{window.__lyd&&window.__lyd.op&&window.__lyd.op()}catch(_){}
-    await sleep(1500);LOGr(Object.assign({trin:A.fra?'genstart efter nedbrud':'start',runder:A.runder,nedbrud:A.fra?{runde:A.fra.runde,trin:(TRIN[A.fra.i]||[])[0]}:undefined},enhed(),{gl:gl(),heapMB:heap()}));try{window.__log.nu()}catch(_){}
+    await sleep(1500);LOGr(Object.assign({trin:A.fra?'genstart efter nedbrud':'start',stress:A.stress||undefined,proeve:proeve(),runder:A.runder,nedbrud:A.fra?{runde:A.fra.runde,trin:(TRIN[A.fra.i]||[])[0]}:undefined},enhed(),{gl:gl(),heapMB:heap()}));try{window.__log.nu()}catch(_){}
     const flushT=setInterval(()=>{try{window.__log.nu()}catch(_){}},10000);
     let grund='færdig';const r0=A.fra?A.fra.runde:1,i0=A.fra?A.fra.i+1:0;
     try{for(runde=r0;A.runder===0||runde<=A.runder;runde++){for(let ti=(runde===r0?i0:0);ti<TRIN.length;ti++){const[navn,fn]=TRIN[ti];if(stop)throw new Error('stoppet');gemStatus(runde,ti);begyndTrin(navn);let ekstra={};try{ekstra=await fn()||{}}catch(e){ekstra={fejl:String(e.message||e).slice(0,200)};fejlTrin.push(`${runde}: ${navn}: ${ekstra.fejl}`);if(stop)throw e;try{await tilByen()}catch(_){}}slutTrin(ekstra)}

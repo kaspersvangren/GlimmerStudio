@@ -1,4 +1,4 @@
-<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><script>(()=>{const B="mm-autotest-backup",P="magiske-mig-pap",m=location.hash.match(/^#autotest(\d*)$/);try{if(m){if(!localStorage.getItem(B)){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(P))o[k]=localStorage.getItem(k)}localStorage.setItem(B,JSON.stringify(o))}for(const k of Object.keys(localStorage))if(k.startsWith(P)&&k!==P+".kval")localStorage.removeItem(k);window.AUTOTEST={runder:m[1]===""?1:+m[1]};window.SPRING_FORSIDE=1}else{const g=localStorage.getItem(B);if(g){for(const k of Object.keys(localStorage))if(k.startsWith(P)&&k!==P+".kval")localStorage.removeItem(k);const o=JSON.parse(g);for(const k in o)if(k!==P+".kval")localStorage.setItem(k,o[k]);localStorage.removeItem(B)}}}catch(e){}})()</script><title>Magiske Mig i pap</title>
+<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><script>(()=>{const B="mm-autotest-backup",P="magiske-mig-pap",m=location.hash.match(/^#(?:autotest|(stress))(\d*)$/);try{if(m){if(!localStorage.getItem(B)){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(P))o[k]=localStorage.getItem(k)}localStorage.setItem(B,JSON.stringify(o))}for(const k of Object.keys(localStorage))if(k.startsWith(P)&&k!==P+".kval")localStorage.removeItem(k);window.AUTOTEST={runder:m[2]===""?1:+m[2],stress:!!m[1]};window.SPRING_FORSIDE=1}else{const g=localStorage.getItem(B);if(g){for(const k of Object.keys(localStorage))if(k.startsWith(P)&&k!==P+".kval")localStorage.removeItem(k);const o=JSON.parse(g);for(const k in o)if(k!==P+".kval")localStorage.setItem(k,o[k]);localStorage.removeItem(B)}}}catch(e){}})()</script><title>Magiske Mig i pap</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Monoton&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:ital,wght@1,900&text=RockDiskoHawaiKlassiCuntryp&display=swap" rel="stylesheet">
@@ -689,9 +689,11 @@ class Painter2 extends Painter{
 
 /* ---- et stykke: præcist udskåret, evt. med huller, af en bestemt papirtype ----
    shape: punkter eller {outer,holes}. paint: maler forsiden på akvarelpapir (ellers bruges det fælles papir). */
+/* et malet stykkes lærreder bruges kun af det ene stykke: de mærkes, så de kan tømmes med det samme, når rummet forlades (se rydRumGeo i spil.js) */
+const ENG=t=>{t.userData.eng=true;return t};
 function piece(shape,{color='#ffffff',kind='card',t=.2,edge,paint,s=24,cap=1024,base,front,both=false,mat,fladt=false}={}){
   const outer=shape.outer||shape,holes=shape.holes||[];let fm,uv;
-  if(paint){const P=new Painter2(outer,s,{cap,base:base||kind});paint(P);fm=new THREE.MeshStandardMaterial(fladt?{map:tx(P.c,true),roughness:.9}:{map:tx(P.c,true),bumpMap:tx(P.b,false),bumpScale:PAPER[base||kind].bs,roughness:.9});fm.userData.own=true;uv=(x,y)=>[(x-P.minx)/P.W,(y-P.miny)/P.H]}
+  if(paint){const P=new Painter2(outer,s,{cap,base:base||kind});paint(P);fm=new THREE.MeshStandardMaterial(fladt?{map:ENG(tx(P.c,true)),roughness:.9}:{map:ENG(tx(P.c,true)),bumpMap:ENG(tx(P.b,false)),bumpScale:PAPER[base||kind].bs,roughness:.9});fm.userData.own=true;uv=(x,y)=>[(x-P.minx)/P.W,(y-P.miny)/P.H]}
   else{makePapers();fm=mat||paperMat(color,kind);const k=PAPER[kind].k;uv=(x,y)=>[x*k,y*k]}
   const bm=both?fm:paperMat(paint?'#f2ece0':color,paint?'water':kind),em=paperMat(edge||coreOf(paint?'#f2ece0':color,paint?'water':kind),'card');
   const m=new THREE.Mesh(slabGeo(outer,holes,t,uv),[fm,bm,em]);m.castShadow=m.receiveShadow=true;return m}
@@ -1947,7 +1949,7 @@ function buildLive(){
   /* byens beboere */
   for(let i=0;i<FOLK.length;i++){const o=makeFolk(i);live.add(o.root);walkers.push({o,sp:o.sp,kind:'npc'})}}
 
-const PAPVER='pap-0.81';
+const PAPVER='pap-0.82';
 /* ---------- kvaliteten (Kasper 23. nov.: tabletten kører for langsomt) ----------
    En enhed med lidt hukommelse (tabletten har 4 GB) tegner kortet og rummene i almindelig skarphed (1 punkt pr. punkt) i stedet for 1,5.
    Hvert rum måler sig selv og går et niveau ned, hvis det kører langsommere end ca. 36 billeder i sekundet. Niveauet huskes pr. rum på enheden,
@@ -2053,9 +2055,12 @@ const LYD=(()=>{let ac=null,til=true;try{til=localStorage.getItem('magiske-mig-p
     kost:{src:'broomstick-dash.mp3',loop:[13.56734,40.2358],xf:.01},fald:{src:'cloud-glide.mp3',loop:[64,138.03796],xf:1},invader:{src:'pixel-star-chase.mp3',loop:[26.7,65.86335]},skjold:{src:'orbital-ashes.mp3',loop:[71.6,100.8465]},gribe:{src:'moonbyte-drift.mp3',loop:[31.27969,106.37303],xf:.01},
     stemning:{src:'arkade-stemning.mp3',loop:[3,153],xf:3,vol:.5},'stemning.koncert':{src:'arkade-stemning.mp3',loop:[3,153],xf:3,vol:.32},'koncert.lounge1':{src:'koncert-lounge-1.mp3',loop:[0,217.5],vol:.62},'koncert.lounge2':{src:'koncert-lounge-2.mp3',loop:[0,213.8],vol:.62},'koncert.lounge3':{src:'koncert-lounge-3.mp3',loop:[0,201.9],vol:.62},'koncert.lounge4':{src:'koncert-lounge-4.mp3',loop:[0,207.5],vol:.62},
     'koncert.rock':{src:'koncert-rock.mp3',en:1},/* Kaspers "Benhård, Stenhård" (25. nov.) */'koncert.hiphop':{src:'koncert-hiphop.mp3',en:1},'koncert.country':{src:'koncert-country.mp3',en:1},'koncert.disko':{src:'koncert-disko.mp3',en:1},'koncert.hawaii':{src:'koncert-hawaii.mp3',en:1},'koncert.klassisk':{src:'koncert-klassisk.mp3',en:1,vol:.7}};
-  const BUF={},VENT={},BRUGT=[],sidst={};
+  const BUF={},VENT={},BRUGT=[],sidst={},LSTAT={udpakket:0,sprunget:0};let STORKOE=Promise.resolve();
   const hent=(src,stor)=>{if(!kanFil)return Promise.reject();if(BUF[src])return Promise.resolve(BUF[src]);if(VENT[src])return VENT[src];const a=A();if(!a)return Promise.reject();
-    return VENT[src]=fetch(MAPPE+src).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(d=>new Promise((ok,nej)=>a.decodeAudioData(d,ok,nej))).then(b=>{delete VENT[src];BUF[src]=b;
+    /* En sang fylder 60-80 MB, når den er pakket ud. Skifter man hurtigt mellem steder, blev flere pakket ud på én gang, og de gamle lå tilbage, til browseren ryddede op
+       (Kasper 30. nov.: autotesten gik ned i "Ind og ud"). Nu pakkes kun én sang ud ad gangen, og en sang, man allerede har forladt, pakkes slet ikke ud */
+    const pak=d=>new Promise((ok,nej)=>a.decodeAudioData(d,ok,nej)),oensket=()=>[musikVil,stemVil].some(id=>id&&MUSIK[id]&&MUSIK[id].src===src);
+    return VENT[src]=fetch(MAPPE+src).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(d=>{if(!stor)return pak(d);const p=STORKOE.then(()=>{if(!oensket()){LSTAT.sprunget++;throw new Error('forladt')}LSTAT.udpakket++;return pak(d)});STORKOE=p.catch(()=>{});return p}).then(b=>{delete VENT[src];BUF[src]=b;
       /* udpakket musik fylder meget (en sang på tre minutter er omkring 70 MB), så kun det, der skal spille nu (musikken og stemningen under den), huskes */
       if(stor){if(!BRUGT.includes(src))BRUGT.push(src);const nu_=[src,musikVil&&MUSIK[musikVil]&&MUSIK[musikVil].src,stemVil&&MUSIK[stemVil]&&MUSIK[stemVil].src];for(const k of BRUGT.slice())if(!nu_.includes(k)){delete BUF[k];BRUGT.splice(BRUGT.indexOf(k),1)}}return b}).catch(e=>{delete VENT[src];throw e})};
   /* en effekt fra en fil; er den ikke hentet endnu (eller kan den ikke hentes), spilles den indbyggede lyd i stedet, og filen hentes til næste gang */
@@ -2103,7 +2108,7 @@ const LYD=(()=>{let ac=null,til=true;try{til=localStorage.getItem('magiske-mig-p
     /* hvor langt nummeret er nået, i sekunder (null, når der ikke spiller noget) */
     forsinkelse(){return ac?((ac.outputLatency||0)+(ac.baseLatency||0)):0},
     musikTid(){const L=lag.musik;if(!L.n||!ac||L.t0==null)return null;let t=ac.currentTime-L.t0+(L.off||0);if(L.m&&L.m.loop&&!L.m.en){const[s0,e]=L.m.loop;if(t>e)t=s0+(t-s0)%(e-s0)}return{id:L.id,t}},
-    status:()=>({inde:indeVil,pos:Object.fromEntries(Object.entries(POS).map(([k,v])=>[k,Math.round(v.p*10)/10])),off:lag.musik.off||0,musik:lag.musik.id,spiller:!!lag.musik.n,stemning:lag.stemning.id,stemSpiller:!!lag.stemning.n,hentet:Object.keys(BUF),tilstand:ac&&ac.state}),forhent,forhentAlt,fil,harFil:k=>!!FILER[k],/* spiller stedets egen lyd, når den findes, og ellers den lånte (Kasper 27. nov.) */fil2:(k,alt,vol=1,rate=1)=>fil(FILER[k]?k:alt,null,vol,rate),hold,brum(){tone(140,140,.05,'sawtooth',.03)},klo(){fil('gribe.luk',()=>tone(300,210,.12,'square',.06))},
+    status:()=>({inde:indeVil,pos:Object.fromEntries(Object.entries(POS).map(([k,v])=>[k,Math.round(v.p*10)/10])),off:lag.musik.off||0,musik:lag.musik.id,spiller:!!lag.musik.n,stemning:lag.stemning.id,stemSpiller:!!lag.stemning.n,hentet:Object.keys(BUF),tilstand:ac&&ac.state,udpakket:LSTAT.udpakket,sprunget:LSTAT.sprunget}),forhent,forhentAlt,fil,harFil:k=>!!FILER[k],/* spiller stedets egen lyd, når den findes, og ellers den lånte (Kasper 27. nov.) */fil2:(k,alt,vol=1,rate=1)=>fil(FILER[k]?k:alt,null,vol,rate),hold,brum(){tone(140,140,.05,'sawtooth',.03)},klo(){fil('gribe.luk',()=>tone(300,210,.12,'square',.06))},
     bonk(){fil('gnom.slag',()=>{tone(190,55,.2,'square',.2);stoej(.09,.35,260,.6);tone(900,500,.12,'triangle',.12,.04)});fil('gnom.av',null,.9)},dunk(){fil('gnom.forbi',()=>{stoej(.12,.28,150,.7);tone(110,50,.14,'sine',.2)})},op(){fil('op',()=>tone(300,620,.09,'triangle',.07))}/* det korte bip beholdes, hvor det sker hele tiden (en gnom dukker op, bobler falder) */,opBip(){tone(300,620,.09,'triangle',.07)},
     guld(){fil('guld',()=>{tone(988,988,.16,'sine',.16);tone(1319,1319,.3,'sine',.14,.08)})},kanin(){fil('gnom.kanin',()=>{tone(400,160,.3,'sawtooth',.14);stoej(.2,.2,300,.6)})},
     ding(){fil('ding',()=>{tone(988,988,.16,'sine',.16);tone(1319,1319,.3,'sine',.14,.08)})},plop(){tone(520,150,.15,'sine',.24);stoej(.06,.1,1800,1,.02)},puf(){stoej(.25,.22,380,.5);tone(170,60,.22,'sawtooth',.07)},
@@ -2692,7 +2697,8 @@ const BILLED=(()=>{const N=150;let r=null,sc=null,fig=null,kø=[],tid=0;
   function stil(L){if(!fig||FARVE(fig.L)!==FARVE(L)){if(fig){sc.remove(fig.G);ryd(fig.G)}fig=makeFigure(Object.assign({},L,{col:Object.assign({},L.col),res:.5}));fig.tick(2.2,{ph:0,amp:0});sc.add(fig.G);return}
     for(const k of['hat','hår','pande','tøj','kappe','mærke','pupil','mund','støvler','tilbehør','stav'])if(fig.L[k]!==L[k])fig.set(k,L[k])}
   function tegn(cv){const g=cv.getContext('2d');g.clearRect(0,0,N,N);g.drawImage(r.domElement,0,0,N,N,0,0,cv.width,cv.height)}
-  function skyd(side,L,cv){stil(L);const[y,h,x]=ZONE[side];cam.fov=2*Math.atan(h/2/300)*180/Math.PI;cam.position.set(x,y,300);cam.lookAt(x,y,0);cam.updateProjectionMatrix();r.render(sc,cam);tegn(cv)}
+  function skyd(side,L,cv){const t0=performance.now();stil(L);const t1=performance.now(),[y,h,x]=ZONE[side];cam.fov=2*Math.atan(h/2/300)*180/Math.PI;cam.position.set(x,y,300);cam.lookAt(x,y,0);cam.updateProjectionMatrix();r.render(sc,cam);const t2=performance.now();tegn(cv);const t3=performance.now();
+    /* måling til autotesten: hvad et småbillede koster (bygge figuren om, tegne, flytte billedet over) */if(typeof window!=='undefined'){const M=window.__billedTid=window.__billedTid||{n:0,byg:0,tegn:0,flyt:0,maks:0};M.n++;M.byg=Math.round(M.byg+t1-t0);M.tegn=Math.round(M.tegn+t2-t1);M.flyt=Math.round(M.flyt+t3-t2);M.maks=Math.max(M.maks,Math.round(t3-t0))}}
   function skydDyr(P,cv){const p=makePet(P);sc.add(p.G);if(fig)fig.G.visible=false;const b=new THREE.Box3().setFromObject(p.G),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3()),h=Math.max(z.x,z.y)*1.12;
     cam.fov=2*Math.atan(h/2/300)*180/Math.PI;cam.position.set(c.x,c.y,300);cam.lookAt(c.x,c.y,0);cam.updateProjectionMatrix();r.render(sc,cam);tegn(cv);sc.remove(p.G);ryd(p.G);if(fig)fig.G.visible=true}
   function næste(){tid=0;const j=kø.shift();if(!j)return;try{if(j.cv.isConnected&&init()){j.fn();j.cv.dataset.h=j.h;j.cv.parentNode.classList.add('har');husk(j.h,j.cv)}}catch(e){console.warn('billede',e)}if(kø.length)tid=setTimeout(næste,45)}
@@ -6585,10 +6591,11 @@ const ventSlut=kald=>{const f=ventFn;ventFn=null;videreEl.hidden=true;toastEl.hi
 videreEl.addEventListener('pointerdown',e=>{e.preventDefault();if(performance.now()-toastSat>600){LYD.tryk();ventSlut(true)}});
 addEventListener('pointerdown',()=>{if(!ventFn&&!toastEl.hidden&&toastEl.classList.contains('bliv')&&performance.now()-toastSat>450)toastEl.hidden=true},true);
 /* alt hvad rummet selv har malet og bygget, slippes igen; det fælles papir (som byen også bruger) bliver liggende */
+const ENGRYD=[];
 function disposeRoom(room,matsBefore){const keep=new Set(MATS.values()),seen=new Set(),shared=new Set();for(const k in PAPER){shared.add(PAPER[k].tex);shared.add(PAPER[k].btex)}
   for(const sc of room.scenes){sc.traverse(o=>{if(o.geometry&&!o.isSprite)o.geometry.dispose();
       for(const m of(o.material?(Array.isArray(o.material)?o.material:[o.material]):[])){if(keep.has(m)||seen.has(m))continue;seen.add(m);
-        for(const k of['map','bumpMap','normalMap','roughnessMap','emissiveMap','alphaMap'])if(m[k]&&m[k].dispose&&!shared.has(m[k]))m[k].dispose()/* selve materialet slippes ikke: så beholder grafikkortet det færdige program til næste rum */}
+        for(const k of['map','bumpMap','normalMap','roughnessMap','emissiveMap','alphaMap'])if(m[k]&&m[k].dispose&&!shared.has(m[k])){m[k].dispose();if(m[k].userData.eng)ENGRYD.push(m[k])}/* selve materialet slippes ikke: så beholder grafikkortet det færdige program til næste rum */}
       if(o.isLight&&o.shadow&&o.shadow.map){o.shadow.map.dispose();o.shadow.map=null}});
     sc.environment=null;sc.clear()}
   /* papirfarver som kun dette rum brugte, glemmes også, så listen ikke vokser for hvert besøg */
@@ -6615,7 +6622,9 @@ function openRoom(id){LOG.maerk('ind i '+id);RUMNR++;RUMGEO=[];RUMTEX=[];const t
   setTimeout(()=>{try{ROOMS[id](ctx)}catch(e){console.error(e);ctx.fail('Fejl: '+e.message,e)}},40)}
 /* oprydning (Kasper 30. nov., autotesten gik ned): alt, et rum har tegnet, huskes, og det, der ikke hører til byen, frigives, når man går ud. Så bliver der ikke grafik liggende i hukommelsen, som rummets egen oprydning har overset (fx Kosteflyvnings bane) */
 let RUMGEO=null,RUMTEX=null,RUMNR=0;const TK=['map','bumpMap','normalMap','roughnessMap','metalnessMap','alphaMap','emissiveMap','aoMap','lightMap','displacementMap','envMap','matcap','gradientMap','specularMap'];{const ob=THREE.Object3D.prototype.onBeforeRender;THREE.Object3D.prototype.onBeforeRender=function(r,s,c,g,m){if(RUMGEO&&g&&g.isBufferGeometry&&g.__rg!==RUMNR){g.__rg=RUMNR;RUMGEO.push(g)}/* en scene kaldes også her, med det billede der tegnes til som fjerde led: det er ikke en form */if(RUMTEX&&m&&m.__rt!==RUMNR){m.__rt=RUMNR;for(const k of TK){const t=m[k];if(t&&t.isTexture&&!t.isRenderTargetTexture&&!t.userData.gemt&&t.__rt!==RUMNR){t.__rt=RUMNR;RUMTEX.push(t)}}if(m.uniforms)for(const k in m.uniforms){const t=m.uniforms[k]&&m.uniforms[k].value;if(t&&t.isTexture&&!t.isRenderTargetTexture&&!t.userData.gemt&&t.__rt!==RUMNR){t.__rt=RUMNR;RUMTEX.push(t)}}}}}
-const rydRumGeo=()=>{if(!RUMGEO)return;const by=new Set();for(const sc of[scene,typeof live!=='undefined'?live:null])if(sc)sc.traverse(o=>{if(o.geometry)by.add(o.geometry)});for(const g of RUMGEO)if(!by.has(g))try{g.dispose()}catch(_){}RUMGEO=null;if(RUMTEX){const bt=new Set();for(const sc of[scene,typeof live!=='undefined'?live:null])if(sc){if(sc.environment)bt.add(sc.environment);if(sc.background&&sc.background.isTexture)bt.add(sc.background);sc.traverse(o=>{for(const m of[].concat(o.material||[])){if(!m)continue;for(const k of TK)if(m[k])bt.add(m[k]);if(m.uniforms)for(const k in m.uniforms){const v=m.uniforms[k]&&m.uniforms[k].value;if(v&&v.isTexture)bt.add(v)}}})}for(const t of RUMTEX)if(!bt.has(t)&&!t.userData.gemt)try{t.dispose()}catch(_){}RUMTEX=null}};
+const rydRumGeo=()=>{if(!RUMGEO)return;const by=new Set();for(const sc of[scene,typeof live!=='undefined'?live:null])if(sc)sc.traverse(o=>{if(o.geometry)by.add(o.geometry)});for(const g of RUMGEO)if(!by.has(g))try{g.dispose()}catch(_){}RUMGEO=null;if(RUMTEX){const bt=new Set();for(const sc of[scene,typeof live!=='undefined'?live:null])if(sc){if(sc.environment)bt.add(sc.environment);if(sc.background&&sc.background.isTexture)bt.add(sc.background);sc.traverse(o=>{for(const m of[].concat(o.material||[])){if(!m)continue;for(const k of TK)if(m[k])bt.add(m[k]);if(m.uniforms)for(const k in m.uniforms){const v=m.uniforms[k]&&m.uniforms[k].value;if(v&&v.isTexture)bt.add(v)}}})}for(const t of RUMTEX)if(!bt.has(t)&&!t.userData.gemt)try{t.dispose();if(t.userData.eng)ENGRYD.push(t)}catch(_){}RUMTEX=null;
+    /* de malede lærreder fra rummet tømmes med det samme. Ellers ligger de i hukommelsen (15-50 MB for et rum), til browseren selv rydder op, og det kan vare længe på en tablet */
+    for(const t of ENGRYD)if(!bt.has(t)&&!t.userData.gemt){const c=t.image;try{if(c&&c.getContext&&c.width){c.width=0;c.height=0}}catch(_){}}}ENGRYD.length=0};
 let sidsteRum=null;function closeRoom(){ventSlut(false);const r=SPIL.room;if(!r)return;sidsteRum=r.id;r.ctx.alive=false;try{for(const f of r.ctx.efter||[])f();if(r.ctx.cleanup)r.ctx.cleanup();if(r.ctx.room)disposeRoom(r.ctx.room,r.ctx.mats)}catch(e){console.error(e)}try{rydRumGeo()}catch(e){console.error(e)}rumEl.innerHTML='';SPIL.room=null}
 function cover(txt,then){doorT.textContent=txt;doorEl.classList.remove('gone');hjemEl.hidden=true;toastEl.hidden=true;setTimeout(then,300)}
 function toMap(){LOG.maerk('ud af rum');LOG.skaerm('by');delete document.body.dataset.rum;bilEl.hidden=true;kortMusik(sidsteRum);LYD.stemning(null);renderer.setRenderTarget(null);renderer.setClearColor('#0d0a12');renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;renderer.shadowMap.enabled=true;
@@ -6773,6 +6782,9 @@ fsBtn.addEventListener('click',async()=>{try{if(document.fullscreenElement){awai
   const $=s=>document.querySelector(s);
   const S=()=>window.__spil,T=()=>S().room&&S().room.ctx&&S().room.ctx.test;
   const LOGr=(d)=>{try{window.__log&&window.__log.row('autotest',d)}catch(_){}};
+  /* to små faste prøver: ren regning, og at male på et lærred. Bliver begge langsomme hen ad vejen, er tabletten blevet varm og skruer ned; bliver kun lærredet langsomt, er det hukommelsen */
+  const proeve=()=>{try{let t0=performance.now(),x=0;for(let i=0;i<1500000;i++)x+=Math.sqrt(i%977);const js=performance.now()-t0;t0=performance.now();const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');for(let i=0;i<300;i++){g.fillStyle='hsl('+(i*7%360)+',60%,50%)';g.beginPath();g.arc((i*37)%256,(i*91)%256,20,0,6.3);g.fill()}g.getImageData(0,0,1,1);const lr=performance.now()-t0;c.width=c.height=0;return{js:+js.toFixed(1),lr:+lr.toFixed(1)}}catch(_){return null}};
+  const lydtal=()=>{try{const s=window.__lyd.status();return{udpakket:s.udpakket,sprunget:s.sprunget,hentet:s.hentet.length}}catch(_){return null}};
 
   /* ---- målinger: billedtider for hvert trin ---- */
   let fr=[],last=0;const raf=t=>{if(stop&&!A.koerer)return;requestAnimationFrame(raf);if(document.hidden){last=0;return}if(last)fr.push(t-last);last=t};requestAnimationFrame(raf);
@@ -6802,7 +6814,7 @@ fsBtn.addEventListener('click',async()=>{try{if(document.fullscreenElement){awai
   const ude=()=>!S().room&&$('#door').classList.contains('gone');
   let trin=null,trinT0=0,trinNr=0,runde=0,faerdige=0;const fejlTrin=[];
   const begyndTrin=navn=>{trin=navn;trinT0=performance.now();trinNr++;fr=[];vis(`Runde ${runde}${A.runder?'/'+A.runder:''} · ${navn}`)};
-  const slutTrin=(ekstra={})=>{LOGr(Object.assign({trin,runde,nr:trinNr,varede:+((performance.now()-trinT0)/1000).toFixed(1)},opsummer(),{gl:gl(),heapMB:heap()},ekstra));try{window.__log.nu()}catch(_){}};
+  const slutTrin=(ekstra={})=>{LOGr(Object.assign({trin,runde,nr:trinNr,varede:+((performance.now()-trinT0)/1000).toFixed(1)},opsummer(),{gl:gl(),heapMB:heap(),proeve:proeve(),lyd:lydtal()},window.__billedTid&&window.__billedTid.n?{billeder:window.__billedTid}:{},ekstra));try{window.__billedTid=null}catch(_){}try{window.__log.nu()}catch(_){}};
   /* gå ind et sted og mål, hvor lang tid det tager at åbne */
   const ind=async(id,fn,ms=90000)=>{const t0=performance.now();fn();await until(()=>inde(id),ms);return Math.round(performance.now()-t0)};
   const hjem=async()=>{knap('#hjem');await sleep(400)};
@@ -6854,16 +6866,18 @@ fsBtn.addEventListener('click',async()=>{try{if(document.fullscreenElement){awai
       begyndTrin('Koncertsalen ud');await hjem();await until(ude);return{gaa_ms:g}}],
     /* ind og ud af de samme steder to gange: kommer grafikken i hukommelsen tilbage til det samme, eller hober den sig op? */
     ['Ind og ud',async()=>{const liste=[];const STED=[['vaerelse','kollegie',null],['eliksir','skole','eliksir'],['kost','skole','kost'],['fald','skole','fald'],['boblepop','arkade','boblepop'],['tryl','arkade','tryl'],['dyrekoekken','dyr','dyrekoekken'],['koncert','koncert',null]];
-      for(let n=0;n<2;n++)for(const[id,hus,rum]of STED){if(stop)break;try{const m1=await ind(rum?(hus==='skole'?'gang':hus==='dyr'?'dyrepark':'arkade'):id,()=>S().enter(hus)),m2=rum?await ind(id,()=>S().enter(rum)):null;await sleep(5000);const tu=performance.now();await tilByen();const m3=Math.round(performance.now()-tu);await sleep(4000);const g=gl();liste.push(`${n+1}:${id}:${g?g.geo+'/'+g.tex:'-'}`);LOGr({trin:'Ind og ud: '+id,runde,besoeg:n+1,ind_ms:m1,rum_ms:m2,ud_ms:m3,gl:g,heapMB:heap()});try{window.__log.nu()}catch(_){}}catch(e){liste.push(`${n+1}:${id}:fejl`);try{await tilByen()}catch(_){}}}
+      for(let n=0;n<2;n++)for(const[id,hus,rum]of STED){if(stop)break;try{const m1=await ind(rum?(hus==='skole'?'gang':hus==='dyr'?'dyrepark':'arkade'):id,()=>S().enter(hus)),m2=rum?await ind(id,()=>S().enter(rum)):null;await sleep(5000);const tu=performance.now();await tilByen();const m3=Math.round(performance.now()-tu);await sleep(4000);const g=gl();liste.push(`${n+1}:${id}:${g?g.geo+'/'+g.tex:'-'}`);LOGr({trin:'Ind og ud: '+id,runde,besoeg:n+1,ind_ms:m1,rum_ms:m2,ud_ms:m3,gl:g,heapMB:heap(),proeve:proeve(),lyd:lydtal()});try{window.__log.nu()}catch(_){}}catch(e){liste.push(`${n+1}:${id}:fejl`);try{await tilByen()}catch(_){}}}
       return{byen_efter:liste}}],
     ['Kortet til sidst',async()=>{for(const p of[[-12.1,-10.6],[58.8,-2.4],[-30.5,-1.1],[10,19.6]]){try{window.__kort.goTo(p[0],p[1])}catch(_){}await sleep(5000)}return{}}]
   ];
 
+  /* #stress: kun det hårde trin (ind og ud af otte steder to gange), så man har svaret på fem minutter i stedet for tyve */
+  if(A.stress)for(let k=TRIN.length-1;k>=0;k--)if(TRIN[k][0]!=='Ind og ud'&&TRIN[k][0]!=='Kortet til sidst')TRIN.splice(k,1);
   /* hvor langt den er nået, gemmes, så et nedbrud kan logges og testen fortsætte fra næste trin */
-  const SK='mm-autotest-status',gemStatus=(r,i)=>{try{localStorage.setItem(SK,JSON.stringify({runde:r,i,runder:A.runder,t:Date.now(),ver:window.__papver}))}catch(_){}};
+  const SK='mm-autotest-status',gemStatus=(r,i)=>{try{localStorage.setItem(SK,JSON.stringify({runde:r,i,runder:A.runder,t:Date.now(),ver:window.__papver,stress:!!A.stress}))}catch(_){}};
   let fra=null;try{fra=JSON.parse(localStorage.getItem(SK)||'null')}catch(_){}
   /* kun en note fra samme udgave og fra den sidste time tæller som et nedbrud: 0.80 sprang hele turen over på grund af en gammel note fra 0.79 */
-  if(fra&&fra.runder===A.runder&&fra.ver===window.__papver&&Date.now()-fra.t<3600e3){const navn=(TRIN[fra.i]||[])[0]||'?';vis(`Autotesten gik ned under "${navn}" (runde ${fra.runde}). Tryk for at fortsætte fra næste trin.`);kn.textContent='Fortsæt autotest';A.fra=fra}else{try{localStorage.removeItem(SK)}catch(_){}}
+  if(fra&&fra.runder===A.runder&&!!fra.stress===!!A.stress&&fra.ver===window.__papver&&Date.now()-fra.t<3600e3){const navn=(TRIN[fra.i]||[])[0]||'?';vis(`Autotesten gik ned under "${navn}" (runde ${fra.runde}). Tryk for at fortsætte fra næste trin.`);kn.textContent='Fortsæt autotest';A.fra=fra}else{try{localStorage.removeItem(SK)}catch(_){}}
   const enhed=()=>{let gpu=null;try{const g=window.__renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');gpu=g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)}catch(_){}
     return{ua:navigator.userAgent,gpu,skaerm:`${innerWidth}x${innerHeight}`,dpr:devicePixelRatio,kerner:navigator.hardwareConcurrency||null,hukommelseGB:navigator.deviceMemory||null,fuldskaerm:!!document.fullscreenElement}};
 
@@ -6873,7 +6887,7 @@ fsBtn.addEventListener('click',async()=>{try{if(document.fullscreenElement){awai
   kn.onclick=async()=>{if(A.koerer){stop=true;kn.disabled=true;kn.textContent='Stopper …';return}
     A.koerer=true;kn.textContent='Stop';try{await document.documentElement.requestFullscreen()}catch(_){}let wl=null;const vaagen=async()=>{try{wl=await navigator.wakeLock.request('screen')}catch(_){}};vaagen();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&A.koerer)vaagen()});
     try{window.__lyd&&window.__lyd.op&&window.__lyd.op()}catch(_){}
-    await sleep(1500);LOGr(Object.assign({trin:A.fra?'genstart efter nedbrud':'start',runder:A.runder,nedbrud:A.fra?{runde:A.fra.runde,trin:(TRIN[A.fra.i]||[])[0]}:undefined},enhed(),{gl:gl(),heapMB:heap()}));try{window.__log.nu()}catch(_){}
+    await sleep(1500);LOGr(Object.assign({trin:A.fra?'genstart efter nedbrud':'start',stress:A.stress||undefined,proeve:proeve(),runder:A.runder,nedbrud:A.fra?{runde:A.fra.runde,trin:(TRIN[A.fra.i]||[])[0]}:undefined},enhed(),{gl:gl(),heapMB:heap()}));try{window.__log.nu()}catch(_){}
     const flushT=setInterval(()=>{try{window.__log.nu()}catch(_){}},10000);
     let grund='færdig';const r0=A.fra?A.fra.runde:1,i0=A.fra?A.fra.i+1:0;
     try{for(runde=r0;A.runder===0||runde<=A.runder;runde++){for(let ti=(runde===r0?i0:0);ti<TRIN.length;ti++){const[navn,fn]=TRIN[ti];if(stop)throw new Error('stoppet');gemStatus(runde,ti);begyndTrin(navn);let ekstra={};try{ekstra=await fn()||{}}catch(e){ekstra={fejl:String(e.message||e).slice(0,200)};fejlTrin.push(`${runde}: ${navn}: ${ekstra.fejl}`);if(stop)throw e;try{await tilByen()}catch(_){}}slutTrin(ekstra)}
