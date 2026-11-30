@@ -39,7 +39,7 @@
   const ude=()=>!S().room&&$('#door').classList.contains('gone');
   let trin=null,trinT0=0,trinNr=0,runde=0,faerdige=0;const fejlTrin=[];
   const begyndTrin=navn=>{trin=navn;trinT0=performance.now();trinNr++;fr=[];vis(`Runde ${runde}${A.runder?'/'+A.runder:''} · ${navn}`)};
-  const slutTrin=(ekstra={})=>{LOGr(Object.assign({trin,runde,nr:trinNr,varede:+((performance.now()-trinT0)/1000).toFixed(1)},opsummer(),{gl:gl(),heapMB:heap()},ekstra))};
+  const slutTrin=(ekstra={})=>{LOGr(Object.assign({trin,runde,nr:trinNr,varede:+((performance.now()-trinT0)/1000).toFixed(1)},opsummer(),{gl:gl(),heapMB:heap()},ekstra));try{window.__log.nu()}catch(_){}};
   /* gå ind et sted og mål, hvor lang tid det tager at åbne */
   const ind=async(id,fn,ms=90000)=>{const t0=performance.now();fn();await until(()=>inde(id),ms);return Math.round(performance.now()-t0)};
   const hjem=async()=>{knap('#hjem');await sleep(400)};
@@ -89,21 +89,30 @@
         try{await until(()=>{const m=L.musikTid();return m&&m.id==='koncert.'+k},90000)}catch(_){}await sleep(6000);try{L.spol(SANG[k]-4)}catch(_){}await sleep(26000);
         try{const d=L.musikLaengde();if(d)L.spol(d-8)}catch(_){}try{await until(()=>window.__koncert.stil()==='hygge'&&!window.__koncert.optaget(),90000,500)}catch(_){}slutTrin({sang:k})}
       begyndTrin('Koncertsalen ud');await hjem();await until(ude);return{gaa_ms:g}}],
+    /* ind og ud af de samme steder to gange: kommer grafikken i hukommelsen tilbage til det samme, eller hober den sig op? */
+    ['Ind og ud',async()=>{const liste=[];const STED=[['vaerelse','kollegie',null],['eliksir','skole','eliksir'],['kost','skole','kost'],['fald','skole','fald'],['boblepop','arkade','boblepop'],['tryl','arkade','tryl'],['dyrekoekken','dyr','dyrekoekken'],['koncert','koncert',null]];
+      for(let n=0;n<2;n++)for(const[id,hus,rum]of STED){if(stop)break;try{await ind(rum?(hus==='skole'?'gang':hus==='dyr'?'dyrepark':'arkade'):id,()=>S().enter(hus));if(rum)await ind(id,()=>S().enter(rum));await sleep(5000);await tilByen();await sleep(1500);const g=gl();liste.push(`${n+1}:${id}:${g?g.geo+'/'+g.tex:'-'}`)}catch(e){liste.push(`${n+1}:${id}:fejl`);try{await tilByen()}catch(_){}}}
+      return{byen_efter:liste}}],
     ['Kortet til sidst',async()=>{for(const p of[[-12.1,-10.6],[58.8,-2.4],[-30.5,-1.1],[10,19.6]]){try{window.__kort.goTo(p[0],p[1])}catch(_){}await sleep(5000)}return{}}]
   ];
 
+  /* hvor langt den er nået, gemmes, så et nedbrud kan logges og testen fortsætte fra næste trin */
+  const SK='mm-autotest-status',gemStatus=(r,i)=>{try{localStorage.setItem(SK,JSON.stringify({runde:r,i,runder:A.runder,t:Date.now()}))}catch(_){}};
+  let fra=null;try{fra=JSON.parse(localStorage.getItem(SK)||'null')}catch(_){}
+  if(fra&&fra.runder===A.runder){const navn=(TRIN[fra.i]||[])[0]||'?';vis(`Autotesten gik ned under "${navn}" (runde ${fra.runde}). Tryk for at fortsætte fra næste trin.`);kn.textContent='Fortsæt autotest';A.fra=fra}else{try{localStorage.removeItem(SK)}catch(_){}}
   const enhed=()=>{let gpu=null;try{const g=window.__renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');gpu=g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)}catch(_){}
     return{ua:navigator.userAgent,gpu,skaerm:`${innerWidth}x${innerHeight}`,dpr:devicePixelRatio,kerner:navigator.hardwareConcurrency||null,hukommelseGB:navigator.deviceMemory||null,fuldskaerm:!!document.fullscreenElement}};
 
   /* bøgerne lægges tilbage: siden åbnes uden #autotest, og starten af siden gør resten, før spillet læser noget */
-  const afslut=async(grund)=>{A.koerer=false;LOGr({trin:'slut',grund,runder:faerdige,fejlTrin,gl:gl(),heapMB:heap(),lyd:(()=>{try{return window.__lyd.status()}catch(_){return null}})()});try{window.__log.nu()}catch(_){}vis('Færdig ('+grund+'). Dine bøger lægges tilbage …');await sleep(2500);location.replace(location.pathname+location.search)};
+  const afslut=async(grund)=>{A.koerer=false;try{localStorage.removeItem(SK)}catch(_){}LOGr({trin:'slut',grund,runder:faerdige,fejlTrin,gl:gl(),heapMB:heap(),lyd:(()=>{try{return window.__lyd.status()}catch(_){return null}})()});try{window.__log.nu()}catch(_){}vis('Færdig ('+grund+'). Dine bøger lægges tilbage …');await sleep(2500);location.replace(location.pathname+location.search)};
 
   kn.onclick=async()=>{if(A.koerer){stop=true;kn.disabled=true;kn.textContent='Stopper …';return}
     A.koerer=true;kn.textContent='Stop';try{await document.documentElement.requestFullscreen()}catch(_){}let wl=null;const vaagen=async()=>{try{wl=await navigator.wakeLock.request('screen')}catch(_){}};vaagen();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&A.koerer)vaagen()});
     try{window.__lyd&&window.__lyd.op&&window.__lyd.op()}catch(_){}
-    await sleep(1500);LOGr(Object.assign({trin:'start',runder:A.runder},enhed(),{gl:gl(),heapMB:heap()}));
-    let grund='færdig';
-    try{for(runde=1;A.runder===0||runde<=A.runder;runde++){for(const[navn,fn]of TRIN){if(stop)throw new Error('stoppet');begyndTrin(navn);let ekstra={};try{ekstra=await fn()||{}}catch(e){ekstra={fejl:String(e.message||e).slice(0,200)};fejlTrin.push(`${runde}: ${navn}: ${ekstra.fejl}`);if(stop)throw e;try{await tilByen()}catch(_){}}slutTrin(ekstra)}
+    await sleep(1500);LOGr(Object.assign({trin:A.fra?'genstart efter nedbrud':'start',runder:A.runder,nedbrud:A.fra?{runde:A.fra.runde,trin:(TRIN[A.fra.i]||[])[0]}:undefined},enhed(),{gl:gl(),heapMB:heap()}));try{window.__log.nu()}catch(_){}
+    const flushT=setInterval(()=>{try{window.__log.nu()}catch(_){}},10000);
+    let grund='færdig';const r0=A.fra?A.fra.runde:1,i0=A.fra?A.fra.i+1:0;
+    try{for(runde=r0;A.runder===0||runde<=A.runder;runde++){for(let ti=(runde===r0?i0:0);ti<TRIN.length;ti++){const[navn,fn]=TRIN[ti];if(stop)throw new Error('stoppet');gemStatus(runde,ti);begyndTrin(navn);let ekstra={};try{ekstra=await fn()||{}}catch(e){ekstra={fejl:String(e.message||e).slice(0,200)};fejlTrin.push(`${runde}: ${navn}: ${ekstra.fejl}`);if(stop)throw e;try{await tilByen()}catch(_){}}slutTrin(ekstra)}
       faerdige=runde;LOGr({trin:'runde slut',runde,gl:gl(),heapMB:heap()});try{window.__log.nu()}catch(_){}}}catch(e){grund=stop?'stoppet':'fejl: '+String(e.message||e).slice(0,120)}
-    try{wl&&wl.release()}catch(_){}await afslut(grund)};
+    clearInterval(flushT);try{wl&&wl.release()}catch(_){}await afslut(grund)};
 })();

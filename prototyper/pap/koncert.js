@@ -140,7 +140,7 @@ function backdrop(kind){const g=new THREE.Group();put(live,g,0,0,-14);g.visible=
       pc(g,kab,{t:.6,s:16,paint:P=>{P.wash('#1c1a24',kab,{top:'#2e2a3a',edge:.5});P.pen([[x-3.05,OPEN.y0+.45],[x+3.05,OPEN.y0+.45],[x+3.05,OPEN.y0+15.05],[x-3.05,OPEN.y0+15.05]],'#c9a04a',.1,.8,true)}},.9);
       for(const[y,r]of[[OPEN.y0+4.7,2.5],[OPEN.y0+10.6,1.8]]){const w=new THREE.Group();put(g,w,x,y,1.25);pc(w,circ(0,0,r,r,32),{color:'#4a4658',kind:'card',t:.1},0);pc(w,circ(0,0,r*.8,r*.8,32),{color:'#0e0d14',kind:'water',t:.1},.06);pc(w,circ(0,0,r*.3,r*.3,20),{color:'#5a566a',kind:'card',t:.1},.12);g.userData.woof.push(w)}
       pc(g,circ(x,OPEN.y0+14,.55,.55,16),{mat:gold(),t:.08},1.25)}}
-  BD[kind]=g;return g}
+  BD[kind]=g;g.userData.bd=kind;return g}
 
 /* ---- en gnom af papir: støvler, bukser, trøje, arme, hoved med stort skæg, næse og hat ---- */
 function gnome(i,inst){const G=new THREE.Group(),SKIN='#f4c8a0';const o={G,i,inst,mats:{},ud:[],hipUd:[],krop:{}};
@@ -197,7 +197,7 @@ function gnome(i,inst){const G=new THREE.Group(),SKIN='#f4c8a0';const o={G,i,ins
   o.acc.blomsterskjorte=new THREE.Group();put(G,o.acc.blomsterskjorte,0,0,.27);for(const[x,y]of[[-1.7,6],[1.6,6.5],[-2,3.3],[1.9,3.5],[2.2,5.2],[-2.3,5]]){for(let j=0;j<5;j++)pc(o.acc.blomsterskjorte,circ(x+Math.cos(j*1.256)*.2,y+Math.sin(j*1.256)*.2,.17,.17,8),{color:'#fff6e8',t:.03},0);pc(o.acc.blomsterskjorte,circ(x,y,.1,.1,6),{color:'#ffd23a',t:.03},.02)}
   o.acc.sneakers=new THREE.Group();put(G,o.acc.sneakers,0,0,0);for(const sx of[-1,1]){const s_=sm([[sx*1-1,-.08],[sx*1+1+sx*.5,-.08],[sx*1+1.05+sx*.35,.7],[sx*1+.3,1.2],[sx*1-.9,1.2]],3);pc(o.acc.sneakers,s_,{t:.14,s:40,paint:P=>{P.wash('#f8f6f2',s_,{edge:.4});P.wash('#c8c4cc',box(sx*1-1.6,-.2,sx*1+1.8,.22),{edge:.2});P.pen(curve([[sx*1-.6,.8],[sx*1+.2,.45],[sx*1+.9,.72]],5),['#c8202e','#7a5aff','#2f8a3a','#ff5ab4'][i],.14,.95)}},.22)}
   /* ---- et hoved til hver sang: nissehuen til de hyggelige, Kiss-maling og strithår til rock, afro til disko, cowboyhat til country, paryk til klassisk og stråhat til Hawaii ---- */
-  o.hoved={hygge:o.hatG};const hd=k=>{const g=new THREE.Group();put(H,g,0,0,0);o.hoved[k]=g;return g},SORT='#15121c';
+  o.hoved={hygge:o.hatG};o.hatG.userData.stil='hygge';const hd=k=>{const g=new THREE.Group();put(H,g,0,0,0);o.hoved[k]=g;g.userData.stil=k;return g},SORT='#15121c';
   {const g=hd('rock'),st=[];for(let k=0;k<22;k++){const a=-.5+k/21*(Math.PI+1),r=k%2?4.5-(k%3)*.3:2.8;st.push([Math.cos(a)*r*.95,2.1+Math.sin(a)*r])}st.push([-2.9,-1.6],[-1.6,.4],[1.6,.4],[2.9,-1.6]);pc(g,toCCW(st),{color:SORT,kind:'water',t:.12},-.12);
     pc(g,circ(0,1.6,1.9,1.9,32),{color:'#f6f4fc',kind:'water',t:.06},.29);const m=(sh,c=SORT)=>pc(g,sh,{color:c,kind:'water',t:.04},.37);
     if(i===0)m(starPts(.92,2.3,1.15,.5,.2));
@@ -213,7 +213,7 @@ function gnome(i,inst){const G=new THREE.Group(),SKIN='#f4c8a0';const o={G,i,ins
     pc(g,cr,{t:.2,s:30,ed:cd,paint:P=>{P.wash(c,cr,{top:hexOf(shade(c,.2)),edge:.6,clouds:4});P.pen(curve([[0,5.2],[0,4.5]],3),cd,.1,.6)}},.3);pc(g,box(-1.56,3.42,1.56,3.88),{color:cd,kind:'water',t:.06},.42);pc(g,starPts(0,3.65,.3,.13),{mat:gold(),t:.05},.48);
     pc(g,br,{t:.16,s:30,ed:cd,paint:P=>{P.wash(c,br,{top:hexOf(shade(c,.2)),edge:.6,clouds:4})}},.5);if(i===0)for(const q of thick([[[.5,.85],[2.7,.35]]],.07))pc(g,q,{color:'#e8c86a',t:.05},.64)}
   /* Snehvide-parykken: guitaristen tager den på midt i country-sangen (Kasper 29. nov.): sort hår til skuldrene med krøller i spidserne og en rød sløjfe */
-  if(i===0){const g=new THREE.Group();put(H,g,0,0,0);g.visible=false;o.paryk=g;const HS='#17131d',HL='#3e3550';
+  if(i===0){const g=new THREE.Group();put(H,g,0,0,0);g.visible=false;o.paryk=g;g.userData.stil='country';const HS='#17131d',HL='#3e3550';
     const bag=clip([circ(0,2.3,2.75,2.75,34),box(-3.05,-1.1,-1.5,2.6),box(1.5,-1.1,3.05,2.6),circ(-2.3,-1.15,.95,.75,16),circ(2.3,-1.15,.95,.75,16)],[],'union')[0].outer;
     pc(g,bag,{t:.14,s:30,ed:'#000000',paint:P=>{P.wash(HS,bag,{top:'#2a2436',edge:.6,clouds:3});for(const sx of[-1,1]){for(let y=-.6;y<2.4;y+=.7)P.pen(curve([[sx*2.9,y],[sx*2.2,y+.25],[sx*1.8,y-.1]],4),HL,.08,.6);const sp=[];for(let j=0;j<=14;j++){const a=j/14*TAU*1.3,r=.6*(1-j/17);sp.push([sx*2.3+Math.cos(a)*r*sx,-1.15+Math.sin(a)*r*.8])}P.pen(sp,HL,.08,.8)}}},-.14);
     const pande=sm([[-2.35,2.85],[-2.2,3.9],[-1.2,4.7],[0,4.95],[1.2,4.7],[2.2,3.9],[2.35,2.85],[1.55,3.3],[.75,3.05],[0,3.45],[-.9,3.05],[-1.7,3.35]],6);
@@ -322,7 +322,7 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
     const flamme=(h,w)=>sm([[-w*.5,0],[w*.5,0],[w*.55,h*.3],[w*.25,h*.55],[w*.35,h*.75],[w*.05,h*.62],[0,h],[-w*.12,h*.7],[-w*.4,h*.8],[-w*.3,h*.5],[-w*.55,h*.3]],6);
     const aktiv=(id,stil,t0,t1)=>cur===stil&&ur.id===id&&ur.t>=t0&&ur.t<=t1;
     /* --- Hawaii: en række papfrøer i flæseskørter danser can-can hen over scenekanten på de sidste omkvæd --- */
-    const FR={g:new THREE.Group(),fr:[]};put(live,FR.g,0,OPEN.y0,4.6);FR.g.visible=false;
+    const FR={g:new THREE.Group(),fr:[]};FR.g.userData.stil='hawaii';put(live,FR.g,0,OPEN.y0,4.6);FR.g.visible=false;
     for(let i=0;i<6;i++){const f=new THREE.Group();put(FR.g,f,i*5.6,0,0);const ben=[];
       for(const sx of[-1,1]){const b=new THREE.Group();put(f,b,sx*.8,2.3,-.1);pc(b,sm([[-.32,0],[.32,0],[.28,-1.9],[sx*.9,-2.3],[sx*.95,-2.6],[-.35,-2.5]],4),{color:'#3f9a3a',kind:'water',t:.15},0);ben.push(b)}
       pc(f,box(-2.9,4.25,2.9,4.65),{color:'#4aa844',kind:'water',t:.12},-.2);
@@ -335,7 +335,7 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
       pc(f,sm([[-.2,6.4],[.3,6.6],[.2,7.1],[-.3,7]],4),{color:'#ff4fa0',kind:'water',t:.06},.42);
       FR.fr.push({f,ben,i})}
     /* --- Klassisk: et papdragehoved på en lang hals, der stikkes skråt ind fra venstre hjørne (kroppen er gemt bag scenekanten). Hovedet sidder i forlængelse af halsen og peger skråt ned; ilden er skåret i samme pap og går ind mellem figurerne: bag sangeren, foran trommerne (Kasper 28. nov., skitse A) --- */
-    const DR={g:new THREE.Group(),k:new THREE.Group(),oeje:null,ANG:-.66,POS:[-14,25,-1.5]};put(live,DR.g,DR.POS[0],DR.POS[1],DR.POS[2]);DR.g.add(DR.k);DR.g.rotation.z=DR.ANG;DR.g.visible=false;{const k=DR.k,G='#4aa860',GM='#2f7a4a',S=1.25;
+    const DR={g:new THREE.Group(),k:new THREE.Group(),oeje:null,ANG:-.66,POS:[-14,25,-1.5]};put(live,DR.g,DR.POS[0],DR.POS[1],DR.POS[2]);DR.g.add(DR.k);DR.g.rotation.z=DR.ANG;DR.g.visible=false;DR.g.userData.stil='klassisk';{const k=DR.k,G='#4aa860',GM='#2f7a4a',S=1.25;
       const sk=new THREE.Group();k.add(sk);sk.scale.setScalar(S);
       /* halsen: et langt papbånd bagud, med pigge på oversiden og lys bug */
       pc(sk,sm([[-48,3.6],[-5,3.2],[-4,-3],[-48,-3.6]],3),{color:G,kind:'water',t:.25},-.1);
@@ -361,7 +361,7 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
       put(sk,glowSprite('rgba(255,150,60,.45)',9),12,0,.3)}
     /* --- Rock: flammesøjler af pap ved scenekanten på de store slag, og trommestikkerne flyver op på slutakkorden --- */
     /* rullende ildkugler af pap (Kasper 29. nov., skitse A): en takket papsøjle skyder op, og øverst folder en sky af krøllede papkugler sig ud, ruller opad og falder sammen */
-    const ildK=(c,g)=>paperMat(c,'tissue',{glow:g,gi:.7});const SOEJ=[];for(const x of[-25,-12,12,25]){const g=new THREE.Group();put(live,g,x,OPEN.y0,5);pc(g,box(-1.4,0,1.4,.9),{color:'#2a2a32',t:.4},0);
+    const ildK=(c,g)=>paperMat(c,'tissue',{glow:g,gi:.7});const SOEJ=[];for(const x of[-25,-12,12,25]){const g=new THREE.Group();g.userData.stil='rock';put(live,g,x,OPEN.y0,5);pc(g,box(-1.4,0,1.4,.9),{color:'#2a2a32',t:.4},0);
       const fl=new THREE.Group();put(g,fl,0,.8,.1);const sj=sm([[-1.5,0],[1.5,0],[1.3,2.5],[1.9,4.5],[1.2,6.5],[1.6,8.6],[.9,10],[-.9,10],[-1.5,8.2],[-1.1,6.2],[-1.8,4.2],[-1.2,2.3]],4);
       pc(fl,sj,{mat:ildK('#ff8a2a','#ff5a1a'),t:.06,edge:'#8a2a08'},0);pc(fl,sm([[-.8,0],[.8,0],[.6,3],[1,5.5],[.4,8.5],[-.4,8.5],[-.9,5.2],[-.6,2.8]],4),{mat:ildK('#ffd84a','#ffb03a'),t:.04},.08);
       const ku=new THREE.Group();put(g,ku,0,11,.2);const kl=[];
@@ -377,7 +377,7 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
     const stikIHaand=vis=>{const o=tromme();if(o&&o.stik)for(const h of o.stik)h.visible=vis};
 
     /* --- Country: æbleheksen fra Snehvide (Kasper 29. nov.): en krumbøjet papheks i sort kappe med en kurv røde æbler humper ind fra højre, rækker kurven frem, bandet ryster på hovedet, og hun stamper surt og skynder sig ud --- */
-    const HX={g:new THREE.Group(),arm:null,sur:null,x:40,vend:1};put(live,HX.g,40,OPEN.y0,4.3);HX.g.visible=false;{const g=new THREE.Group();HX.g.add(g);HX.k=g;g.scale.setScalar(.95);const K='#2b2236',KL='#3d3150',HUD='#c6d19c',HUDM='#a9b67c';
+    const HX={g:new THREE.Group(),arm:null,sur:null,x:40,vend:1};HX.g.userData.stil='country';put(live,HX.g,40,OPEN.y0,4.3);HX.g.visible=false;{const g=new THREE.Group();HX.g.add(g);HX.k=g;g.scale.setScalar(.95);const K='#2b2236',KL='#3d3150',HUD='#c6d19c',HUDM='#a9b67c';
       const kappe=sm([[-3,0],[3.8,0],[3.6,2.6],[3.1,5.6],[2.2,8],[.8,9.6],[-.6,9.9],[-1.8,9],[-2.5,7.2],[-2.6,4.4],[-3.2,2]],6);
       pc(g,kappe,{t:.24,s:30,ed:'#120c18',paint:P=>{P.wash(K,kappe,{top:KL,edge:.6,clouds:4});for(const x of[-1.2,.4,1.9])P.pen(curve([[x,8],[x+.4,4],[x+.2,.2]],4),'#1a1222',.12,.7)}},0);
       const haette=sm([[-3.6,9.6],[-3.2,11.8],[-1.6,13.1],[.4,13],[1.8,11.6],[2,9.6],[.6,8.6],[-2.2,8.4]],6);
@@ -400,7 +400,7 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
     /* --- Disko: kun forsangeren bevæger sig, så drysser chips i pap ned over ham, til han er begravet, og til sidst stikker hovedet op af bunken (Kasper 29. nov.) --- */
     const chip=(r)=>{const p=[];for(let k=0;k<10;k++){const a=k/10*TAU,rr=r*(1+.12*Math.sin(a*3+1.3));p.push([Math.cos(a)*rr,Math.sin(a)*rr*.66])}return sm(p,3)};
     const chipMat=k=>({t:.05,s:20,ed:'#a8641a',paint:P=>{P.wash(['#f5c64a','#f0b840','#f8d060'][k%3],null,{top:'#fde08a',edge:.5});P.pen(curve([[-.5,-.05],[0,.18],[.5,-.05]],3),'#d0902a',.07,.7)}});
-    const CH={g:new THREE.Group(),bunke:new THREE.Group(),fald:[],x:3,z:4.95,sat:false,slutT:null};put(live,CH.g,CH.x,OPEN.y0,CH.z);CH.g.visible=false;CH.g.add(CH.bunke);{const b=CH.bunke;
+    const CH={g:new THREE.Group(),bunke:new THREE.Group(),fald:[],x:3,z:4.95,sat:false,slutT:null};put(live,CH.g,CH.x,OPEN.y0,CH.z);CH.g.visible=false;CH.g.userData.stil='disko';CH.g.add(CH.bunke);{const b=CH.bunke;
       const hoej=sm([[-6.6,0],[-6,3.6],[-5,7.6],[-3.8,10.8],[-2.2,12.6],[0,13.2],[2.2,12.6],[3.8,10.8],[5,7.6],[6,3.6],[6.6,0]],8);pc(b,hoej,{t:.2,s:30,ed:'#a8641a',paint:P=>{P.wash('#e8b43e',hoej,{top:'#f6cc5a',edge:.6,clouds:5});for(let k=0;k<60;k++){const x=R(-5.6,5.6),y=R(.3,12*(1-Math.abs(x)/6.4));P.pen(curve([[x-.5,y],[x,y+.2],[x+.5,y]],3),'#c8862a',.06,.6)}}},0);
       for(let k=0;k<56;k++){const tt=Math.random(),u=R(-1,1),y=12.6*tt*(1-Math.pow(Math.abs(u),2.4))+.4,x=u*6*(1-tt*.4),c=new THREE.Group();put(b,c,x,Math.min(12.6,y),.18+k*.003);c.rotation.z=R(0,3.1);pc(c,chip(R(.7,1.05)),chipMat(k),0)}}
     for(let k=0;k<24;k++){const c=new THREE.Group();CH.g.add(c);pc(c,chip(R(.75,1)),chipMat(k),0);c.visible=false;CH.fald.push({c,x:0,y:0,vy:0,vr:0,z:R(-.3,.25),ph:k/14})}
@@ -540,7 +540,12 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
 
 /* ---- ønsk en sang: tæppet går for, bandet skifter tøj, og tæppet går fra igen ---- */
 let busy=false;
-function setStyle(k,now){const S=STY[k];cur=k;for(const n in BD)BD[n].visible=n===S.bd;for(const o of BAND)dress(o,k);if(KIT)KIT.visible=k!=='hiphop';if(DJ)DJ.g.visible=k==='hiphop';SPOT.forEach(sp=>sp.material.color.set(S.light));liveHemi.color.set(S.light);
+/* hukommelsen (Kasper 30. nov., tabletten gik ned efter fem sange): når bandet skifter tøj bag tæppet, frigives grafikken til de andre sanges tøj, bagtæpper og begivenheder. Den lægges op igen, næste gang den sang ønskes */
+function frigivAndre(){const S=STY[cur],fremmed=o=>(o.userData.stil&&o.userData.stil!==cur)||(o.userData.bd&&o.userData.bd!==S.bd)||(o===(DJ&&DJ.g)&&cur!=='hiphop');
+  const keepG=new Set(),keepT=new Set(),skrot=[],tex=m=>{const r=[];for(const x of[].concat(m||[]))for(const k of['map','bumpMap','normalMap','roughnessMap','alphaMap','emissiveMap'])if(x&&x[k])r.push(x[k]);return r};
+  const gaa=(o,f)=>{f=f||fremmed(o);if(o.geometry){if(f)skrot.push(o);else{keepG.add(o.geometry);for(const t of tex(o.material))keepT.add(t)}}for(const c of o.children)gaa(c,f)};gaa(live,false);
+  let n=0;for(const o of skrot){if(!keepG.has(o.geometry)){o.geometry.dispose();n++}for(const t of tex(o.material))if(!keepT.has(t))t.dispose()}return n}
+function setStyle(k,now){const S=STY[k];cur=k;for(const n in BD)BD[n].visible=n===S.bd;for(const o of BAND)dress(o,k);if(KIT)KIT.visible=k!=='hiphop';if(DJ)DJ.g.visible=k==='hiphop';try{frigivAndre()}catch(e){console.warn('frigiv',e)}SPOT.forEach(sp=>sp.material.color.set(S.light));liveHemi.color.set(S.light);
   if(curtain&&now){curtain.t=0;curtain.target=0}}
 /* tøjet skiftes først, når tæppet er helt for, så ingen ser det ske */
 const until=f=>new Promise(r=>{const c=()=>(f()||((typeof ctx!=='undefined')&&!ctx.alive))?r():setTimeout(c,50);c()});

@@ -93,7 +93,7 @@ ROOMS.kost=function(ctx){
     tv.saet(0,0);tv.saet(1,0);tv.saet(2,3);for(const l of lamper)l.lm.emissiveIntensity=.05;
     ban.vis('Klar til at flyve?',{portraet:'sky',txt2:'Tryk for at flyve op. Hold fingeren nede for et loop. Tryk for at begynde',sek:0,col:'#2e4a7a',y:6});
     S.rivals.forEach((rv,i)=>{prikker[i+1].material.color.set(rv.look.col['tøj'])});tegn()}
-  function ryd(){rod.remove(baneG);emptyGroup(baneG);for(const g of lanG){rod.remove(g);emptyGroup(g)}lanG=[];for(const rv of S.rivals)rod.remove(rv.R.G);for(const q of kom)q.m.visible=false}
+  function ryd(){rod.remove(baneG);emptyGroup(baneG);for(const g of lanG){rod.remove(g);emptyGroup(g)}lanG=[];for(const rv of S.rivals){rod.remove(rv.R.G);emptyGroup(rv.R.G)}for(const q of kom)q.m.visible=false}
   function bygPort(par,x,txt,maal){/* en port af balloner og et skilt, og ved målet en ternet snor gennem alle tre baner */const g=new THREE.Group();g.position.set(x,0,0);par.add(g);
     for(const s of[-1,1]){const y=s*21.5;P2(g,box(-.5,Math.min(y,s*30),.5,Math.max(y,s*30)),{color:'#e8d8b8',kind:'kraft',t:.5},-.5)}
     const B=[[-1.9,-4.2,'#e0457a'],[0,-5.6,'#f2c14e'],[1.9,-4.2,'#7fd8ff'],[-.8,-2.8,'#c79bff'],[.9,-2.7,'#5fe0a0']];for(const s of[-1,1])for(const[bx,by,c]of B)P2(g,circ(bx,s*(21.5+Math.abs(by)),1.4,1.7,16),{color:c,kind:'card',t:.6,edge:hexOf(shade(c,-.35))},.2);
