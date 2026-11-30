@@ -69,11 +69,11 @@ ROOMS.fald=function(ctx){
         P.fill(rot(box(x-w/2+2,y-h/2-2,x+w/2+2,y+h/2-2),x,y,ro),'#1e2a18',.35);P.fill(rot(box(x-w/2,y-h/2,x+w/2,y),x,y,ro),hexOf(shade(c,-.18)),1);P.fill(rot(box(x-w/2,y,x+w/2,y+h/2),x,y,ro),c,1)}
       {const x=170,y=310,w=140,h=110;P.fill(box(x+5,-y-h-6+2*y,x+w+5,-y-6+2*y),'#1e2a18',.3);P.fill(box(x,y-h,x+w,y),'#9a94bc',1);P.fill(box(x+14,y-h+14,x+w-14,y-14),'#7a8a64',1);P.fill(box(x+44,y-62,x+96,y-22),'#6a3a88',1);
         for(const[tx,ty]of[[x,y],[x+w,y],[x,y-h],[x+w,y-h]]){P.fill(circ(tx+4,ty-5,17,17,16),'#1e2a18',.3);P.fill(circ(tx,ty,17,17,16),'#6a3a88',1)}}};
-    P2(J,T,{t:.5,s:1,cap:2048,paint:P=>{P.flat('#62904f',T);land(P,srng(7))}},0);
+    P2(J,T,{t:.5,s:1,cap:1024,paint:P=>{P.flat('#62904f',T);land(P,srng(7))}},0);
     /* det samme land en gang til, fint malet, i området omkring målet, hvor man kommer tæt på */
-    {const N=box(-640,-640,640,640);P2(J,N,{t:.2,s:4,cap:2048,paint:P=>{P.flat('#62904f',N);land(P,srng(7))}},.3)}
+    {const N=box(-640,-640,640,640);P2(J,N,{t:.2,s:4,cap:1024,paint:P=>{P.flat('#62904f',N);land(P,srng(7))}},.3)}
     /* engen om målet */
-    const E=circ(0,0,124,108,48);P2(J,E,{t:.3,s:16,cap:2048,paint:P=>{P.wash('#74a462',E,{top:'#80ae6a',edge:.4,clouds:6});P.fill(circ(0,0,92,80,40),'#7fb06c',.8);
+    const E=circ(0,0,124,108,48);P2(J,E,{t:.3,s:16,cap:1024,paint:P=>{P.wash('#74a462',E,{top:'#80ae6a',edge:.4,clouds:6});P.fill(circ(0,0,92,80,40),'#7fb06c',.8);
       for(let i=0;i<420;i++){const a=r()*TAU,d=24+r()*90;P.fill(circ(Math.cos(a)*d,Math.sin(a)*d*.87,.35+r()*.3,.35+r()*.3,6),['#ffe27a','#ffffff','#ff8fc7','#c79bff'][i%4],.9)}
       const sti=curve([[-150,-120],[-90,-60],[-40,-30],[-25,-16]],12);P.pen(sti,'#c9b88a',3.2,.95);for(let i=0;i<14;i++){const p=sti[Math.floor(i/14*sti.length)];P.fill(circ(p[0]+R(-1,1),p[1]+R(-1,1),.5,.4,6),'#a89870',.7)}}},.6);
     /* dammen med åkander og en robåd */
@@ -156,7 +156,7 @@ ROOMS.fald=function(ctx){
   /* ---------- turen op, set fra siden: fra skolen, op gennem skyerne, og så springer hun ---------- */
   const T_UP=5,T_HOVER=.8,T_JUMP=1.3,T_IN=T_UP+T_HOVER+T_JUMP;let side=null,sideL=null,rytter=null;
   function bygSide(){side=new THREE.Group();side.position.z=30;rod.add(side);side.visible=false;const H=new THREE.Group(),Sk=new THREE.Group(),J=new THREE.Group();side.add(H,Sk,J);sideL={H,Sk,J};
-    {const B=box(-110,-40,110,170);P2(H,B,{t:.3,s:3,cap:2048,paint:P=>{P.flat('#b4e2f8',B);for(let y=8;y<170;y+=6)P.flat('#3a78d0',box(-110,y,110,170),.075)}},-6)}
+    {const B=box(-110,-40,110,170);P2(H,B,{t:.3,s:3,cap:1024,paint:P=>{P.flat('#b4e2f8',B);for(let y=8;y<170;y+=6)P.flat('#3a78d0',box(-110,y,110,170),.075)}},-6)}
     put(H,piece(circ(30,16,4.5,4.5,30),{mat:paperMat('#fff4c0','tissue',{glow:'#ffe890',gi:1.1}),t:.3}),0,0,-5.5);
     for(let i=0;i<46;i++){const x=R(-60,60),y=i<6?R(4,22):R(14,300),rx=R(4,10);P2(Sk,puff(x,y,rx,rx*.45,9,.22),{color:'#ffffff',kind:'card',t:.4,edge:'#c8dcec'},R(-3,3))}
     P2(J,toCCW(sm([[-110,-40],[110,-40],[110,-15],[60,-13],[20,-15.5],[-30,-12.8],[-80,-14.5],[-110,-13.5]],4)),{color:'#7fb06c',kind:'card',t:.6,edge:'#4a7a42'},-2);

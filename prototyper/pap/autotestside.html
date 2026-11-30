@@ -1947,7 +1947,7 @@ function buildLive(){
   /* byens beboere */
   for(let i=0;i<FOLK.length;i++){const o=makeFolk(i);live.add(o.root);walkers.push({o,sp:o.sp,kind:'npc'})}}
 
-const PAPVER='pap-0.79';
+const PAPVER='pap-0.80';
 /* ---------- kvaliteten (Kasper 23. nov.: tabletten kører for langsomt) ----------
    En enhed med lidt hukommelse (tabletten har 4 GB) tegner kortet og rummene i almindelig skarphed (1 punkt pr. punkt) i stedet for 1,5.
    Hvert rum måler sig selv og går et niveau ned, hvis det kører langsommere end ca. 36 billeder i sekundet. Niveauet huskes pr. rum på enheden,
@@ -5030,11 +5030,11 @@ ROOMS.fald=function(ctx){
         P.fill(rot(box(x-w/2+2,y-h/2-2,x+w/2+2,y+h/2-2),x,y,ro),'#1e2a18',.35);P.fill(rot(box(x-w/2,y-h/2,x+w/2,y),x,y,ro),hexOf(shade(c,-.18)),1);P.fill(rot(box(x-w/2,y,x+w/2,y+h/2),x,y,ro),c,1)}
       {const x=170,y=310,w=140,h=110;P.fill(box(x+5,-y-h-6+2*y,x+w+5,-y-6+2*y),'#1e2a18',.3);P.fill(box(x,y-h,x+w,y),'#9a94bc',1);P.fill(box(x+14,y-h+14,x+w-14,y-14),'#7a8a64',1);P.fill(box(x+44,y-62,x+96,y-22),'#6a3a88',1);
         for(const[tx,ty]of[[x,y],[x+w,y],[x,y-h],[x+w,y-h]]){P.fill(circ(tx+4,ty-5,17,17,16),'#1e2a18',.3);P.fill(circ(tx,ty,17,17,16),'#6a3a88',1)}}};
-    P2(J,T,{t:.5,s:1,cap:2048,paint:P=>{P.flat('#62904f',T);land(P,srng(7))}},0);
+    P2(J,T,{t:.5,s:1,cap:1024,paint:P=>{P.flat('#62904f',T);land(P,srng(7))}},0);
     /* det samme land en gang til, fint malet, i området omkring målet, hvor man kommer tæt på */
-    {const N=box(-640,-640,640,640);P2(J,N,{t:.2,s:4,cap:2048,paint:P=>{P.flat('#62904f',N);land(P,srng(7))}},.3)}
+    {const N=box(-640,-640,640,640);P2(J,N,{t:.2,s:4,cap:1024,paint:P=>{P.flat('#62904f',N);land(P,srng(7))}},.3)}
     /* engen om målet */
-    const E=circ(0,0,124,108,48);P2(J,E,{t:.3,s:16,cap:2048,paint:P=>{P.wash('#74a462',E,{top:'#80ae6a',edge:.4,clouds:6});P.fill(circ(0,0,92,80,40),'#7fb06c',.8);
+    const E=circ(0,0,124,108,48);P2(J,E,{t:.3,s:16,cap:1024,paint:P=>{P.wash('#74a462',E,{top:'#80ae6a',edge:.4,clouds:6});P.fill(circ(0,0,92,80,40),'#7fb06c',.8);
       for(let i=0;i<420;i++){const a=r()*TAU,d=24+r()*90;P.fill(circ(Math.cos(a)*d,Math.sin(a)*d*.87,.35+r()*.3,.35+r()*.3,6),['#ffe27a','#ffffff','#ff8fc7','#c79bff'][i%4],.9)}
       const sti=curve([[-150,-120],[-90,-60],[-40,-30],[-25,-16]],12);P.pen(sti,'#c9b88a',3.2,.95);for(let i=0;i<14;i++){const p=sti[Math.floor(i/14*sti.length)];P.fill(circ(p[0]+R(-1,1),p[1]+R(-1,1),.5,.4,6),'#a89870',.7)}}},.6);
     /* dammen med åkander og en robåd */
@@ -5117,7 +5117,7 @@ ROOMS.fald=function(ctx){
   /* ---------- turen op, set fra siden: fra skolen, op gennem skyerne, og så springer hun ---------- */
   const T_UP=5,T_HOVER=.8,T_JUMP=1.3,T_IN=T_UP+T_HOVER+T_JUMP;let side=null,sideL=null,rytter=null;
   function bygSide(){side=new THREE.Group();side.position.z=30;rod.add(side);side.visible=false;const H=new THREE.Group(),Sk=new THREE.Group(),J=new THREE.Group();side.add(H,Sk,J);sideL={H,Sk,J};
-    {const B=box(-110,-40,110,170);P2(H,B,{t:.3,s:3,cap:2048,paint:P=>{P.flat('#b4e2f8',B);for(let y=8;y<170;y+=6)P.flat('#3a78d0',box(-110,y,110,170),.075)}},-6)}
+    {const B=box(-110,-40,110,170);P2(H,B,{t:.3,s:3,cap:1024,paint:P=>{P.flat('#b4e2f8',B);for(let y=8;y<170;y+=6)P.flat('#3a78d0',box(-110,y,110,170),.075)}},-6)}
     put(H,piece(circ(30,16,4.5,4.5,30),{mat:paperMat('#fff4c0','tissue',{glow:'#ffe890',gi:1.1}),t:.3}),0,0,-5.5);
     for(let i=0;i<46;i++){const x=R(-60,60),y=i<6?R(4,22):R(14,300),rx=R(4,10);P2(Sk,puff(x,y,rx,rx*.45,9,.22),{color:'#ffffff',kind:'card',t:.4,edge:'#c8dcec'},R(-3,3))}
     P2(J,toCCW(sm([[-110,-40],[110,-40],[110,-15],[60,-13],[20,-15.5],[-30,-12.8],[-80,-14.5],[-110,-13.5]],4)),{color:'#7fb06c',kind:'card',t:.6,edge:'#4a7a42'},-2);
@@ -6572,7 +6572,7 @@ const stack=[],paaHeks=Object.assign({},SPIL.farver);let busy=false,dyrNyt=false
 SPIL.skiftPlads=n=>{if(!SPIL.slettet)SPIL.save();try{localStorage.setItem('magiske-mig-pap.plads',String(n))}catch(_){}PLADS=n;SPIL.slettet=false;SPIL.laes(n);SPIL.rumStd();
   const lf=SPIL.lookFuld(),L=HEKS.L;for(const k of SLOTS)L[k]=SPIL.look[k]!==undefined?SPIL.look[k]:LOOK0[k];L.col=Object.assign({},LOOK0.col,lf.col);L.skin=lf.skin||LOOK0.skin;L.skinSh=lf.skinSh||LOOK0.skinSh;L.iris=lf.iris||LOOK0.iris;
   HEKS.setCol('hår',(lf.hair||LOOK0.hair)[0]);HEKS.build();for(const k in paaHeks)delete paaHeks[k];Object.assign(paaHeks,SPIL.farver);SPIL.nyKat();visStj();visBil();LOG.row('plads',{n,navn:SPIL.navn||''})};
-function openRoom(id){RUMNR++;RUMGEO=[];const t0=performance.now(),ctx={id,alive:true,efter:[],look:{},room:null,env:scene.environment,mats:new Set(MATS.keys())};
+function openRoom(id){RUMNR++;RUMGEO=[];RUMTEX=[];const t0=performance.now(),ctx={id,alive:true,efter:[],look:{},room:null,env:scene.environment,mats:new Set(MATS.keys())};
   for(const k of SLOTS)ctx.look[k]=HEKS.L[k];Object.assign(ctx.look,SPIL.lookFuld());
   ctx.onLook=(k,v)=>{SPIL.look[k]=v;SPIL.save()};ctx.onCol=(k,v)=>{SPIL.farver[k]=v;SPIL.save()};ctx.dyr=Object.assign({},SPIL.dyr);ctx.onDyr=(k,v)=>{SPIL.dyr[k]=v;SPIL.save();dyrNyt=true};ctx.go=enter;ctx.say=toast;ctx.vent=vent;ctx.en=enGang;ctx.back=back;ctx.owns=SPIL.ejer;
   ctx.ready=()=>{SPIL.roomMs=Math.round(performance.now()-t0);LOG.skaerm(id);LOG.row('rum',Object.assign({id,ms:SPIL.roomMs},window.__rumtid||{}),id);LOG.flush();busy=false;doorEl.classList.add('gone');hjemEl.hidden=false};
@@ -6581,8 +6581,8 @@ function openRoom(id){RUMNR++;RUMGEO=[];const t0=performance.now(),ctx={id,alive
   SPIL.room={id,ctx};document.body.dataset.rum=id;bilEl.hidden=!RUM[id].bil;clearTimeout(kortMusT);if(RUM[id].mus!==null)LYD.musik(rumSang(id)||OMRSANG.byen);LYD.inde(!!rumOmr(id));LYD.stemning(RUM[id].stem||null);LYD.forhent(RUM[id].lyde||[]);rumEl.innerHTML=RUM[id].html||'';/* første gang man har lavet sin heks, hedder knappen Færdig (Kasper 23. nov.) */const faerdig=id==='garderobe'&&!!SPIL.data.nyHeks;hjemEl.classList.toggle('faerdig',faerdig);hjemT.textContent=faerdig?'Færdig':stack.length>1?RUM[stack[stack.length-2]].navn:'Byen';
   setTimeout(()=>{try{ROOMS[id](ctx)}catch(e){console.error(e);ctx.fail('Fejl: '+e.message,e)}},40)}
 /* oprydning (Kasper 30. nov., autotesten gik ned): alt, et rum har tegnet, huskes, og det, der ikke hører til byen, frigives, når man går ud. Så bliver der ikke grafik liggende i hukommelsen, som rummets egen oprydning har overset (fx Kosteflyvnings bane) */
-let RUMGEO=null,RUMNR=0;{const ob=THREE.Object3D.prototype.onBeforeRender;THREE.Object3D.prototype.onBeforeRender=function(r,s,c,g){if(RUMGEO&&g&&g.__rg!==RUMNR){g.__rg=RUMNR;RUMGEO.push(g)}}}
-const rydRumGeo=()=>{if(!RUMGEO)return;const by=new Set();for(const sc of[scene,typeof live!=='undefined'?live:null])if(sc)sc.traverse(o=>{if(o.geometry)by.add(o.geometry)});for(const g of RUMGEO)if(!by.has(g))try{g.dispose()}catch(_){}RUMGEO=null};
+let RUMGEO=null,RUMTEX=null,RUMNR=0;const TK=['map','bumpMap','normalMap','roughnessMap','metalnessMap','alphaMap','emissiveMap','aoMap','lightMap','displacementMap','envMap','matcap','gradientMap','specularMap'];{const ob=THREE.Object3D.prototype.onBeforeRender;THREE.Object3D.prototype.onBeforeRender=function(r,s,c,g,m){if(RUMGEO&&g&&g.__rg!==RUMNR){g.__rg=RUMNR;RUMGEO.push(g)}if(RUMTEX&&m&&m.__rt!==RUMNR){m.__rt=RUMNR;for(const k of TK){const t=m[k];if(t&&t.isTexture&&!t.isRenderTargetTexture&&t.__rt!==RUMNR){t.__rt=RUMNR;RUMTEX.push(t)}}if(m.uniforms)for(const k in m.uniforms){const t=m.uniforms[k]&&m.uniforms[k].value;if(t&&t.isTexture&&!t.isRenderTargetTexture&&t.__rt!==RUMNR){t.__rt=RUMNR;RUMTEX.push(t)}}}}}
+const rydRumGeo=()=>{if(!RUMGEO)return;const by=new Set();for(const sc of[scene,typeof live!=='undefined'?live:null])if(sc)sc.traverse(o=>{if(o.geometry)by.add(o.geometry)});for(const g of RUMGEO)if(!by.has(g))try{g.dispose()}catch(_){}RUMGEO=null;if(RUMTEX){const bt=new Set();for(const sc of[scene,typeof live!=='undefined'?live:null])if(sc){if(sc.environment)bt.add(sc.environment);if(sc.background&&sc.background.isTexture)bt.add(sc.background);sc.traverse(o=>{for(const m of[].concat(o.material||[])){if(!m)continue;for(const k of TK)if(m[k])bt.add(m[k]);if(m.uniforms)for(const k in m.uniforms){const v=m.uniforms[k]&&m.uniforms[k].value;if(v&&v.isTexture)bt.add(v)}}})}for(const t of RUMTEX)if(!bt.has(t))try{t.dispose()}catch(_){}RUMTEX=null}};
 let sidsteRum=null;function closeRoom(){ventSlut(false);const r=SPIL.room;if(!r)return;sidsteRum=r.id;r.ctx.alive=false;try{for(const f of r.ctx.efter||[])f();if(r.ctx.cleanup)r.ctx.cleanup();if(r.ctx.room)disposeRoom(r.ctx.room,r.ctx.mats)}catch(e){console.error(e)}try{rydRumGeo()}catch(e){console.error(e)}rumEl.innerHTML='';SPIL.room=null}
 function cover(txt,then){doorT.textContent=txt;doorEl.classList.remove('gone');hjemEl.hidden=true;toastEl.hidden=true;setTimeout(then,300)}
 function toMap(){LOG.maerk('ud af rum');LOG.skaerm('by');delete document.body.dataset.rum;bilEl.hidden=true;kortMusik(sidsteRum);LYD.stemning(null);renderer.setRenderTarget(null);renderer.setClearColor('#0d0a12');renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;renderer.shadowMap.enabled=true;
@@ -6821,7 +6821,7 @@ fsBtn.addEventListener('click',async()=>{try{if(document.fullscreenElement){awai
       begyndTrin('Koncertsalen ud');await hjem();await until(ude);return{gaa_ms:g}}],
     /* ind og ud af de samme steder to gange: kommer grafikken i hukommelsen tilbage til det samme, eller hober den sig op? */
     ['Ind og ud',async()=>{const liste=[];const STED=[['vaerelse','kollegie',null],['eliksir','skole','eliksir'],['kost','skole','kost'],['fald','skole','fald'],['boblepop','arkade','boblepop'],['tryl','arkade','tryl'],['dyrekoekken','dyr','dyrekoekken'],['koncert','koncert',null]];
-      for(let n=0;n<2;n++)for(const[id,hus,rum]of STED){if(stop)break;try{await ind(rum?(hus==='skole'?'gang':hus==='dyr'?'dyrepark':'arkade'):id,()=>S().enter(hus));if(rum)await ind(id,()=>S().enter(rum));await sleep(5000);await tilByen();await sleep(1500);const g=gl();liste.push(`${n+1}:${id}:${g?g.geo+'/'+g.tex:'-'}`)}catch(e){liste.push(`${n+1}:${id}:fejl`);try{await tilByen()}catch(_){}}}
+      for(let n=0;n<2;n++)for(const[id,hus,rum]of STED){if(stop)break;try{await ind(rum?(hus==='skole'?'gang':hus==='dyr'?'dyrepark':'arkade'):id,()=>S().enter(hus));if(rum)await ind(id,()=>S().enter(rum));await sleep(5000);await tilByen();await sleep(4000);const g=gl();liste.push(`${n+1}:${id}:${g?g.geo+'/'+g.tex:'-'}`);LOGr({trin:'Ind og ud: '+id,runde,besoeg:n+1,gl:g,heapMB:heap()});try{window.__log.nu()}catch(_){}}catch(e){liste.push(`${n+1}:${id}:fejl`);try{await tilByen()}catch(_){}}}
       return{byen_efter:liste}}],
     ['Kortet til sidst',async()=>{for(const p of[[-12.1,-10.6],[58.8,-2.4],[-30.5,-1.1],[10,19.6]]){try{window.__kort.goTo(p[0],p[1])}catch(_){}await sleep(5000)}return{}}]
   ];
