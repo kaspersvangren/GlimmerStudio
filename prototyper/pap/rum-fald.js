@@ -193,7 +193,7 @@ ROOMS.fald=function(ctx){
     rytter.G.position.set(x,y,2);rytter.G.rotation.z=a;
     if(kb){/* kosten i heksens eget koordinatsystem, så den bliver i luften, hvor den var */const ox=kb.x-x,oy=kb.y-y,c=Math.cos(-a),s_=Math.sin(-a);const SY=rytter.SY;K.position.set((ox*c-oy*s_)/sk+SY*s_,(ox*s_+oy*c)/sk-SY*c+SY,0);K.rotation.z=-a}else{K.position.set(0,0,0);K.rotation.z=0}rytter.tick(Rm.t,{fart:1.3});tv.saet(0,Math.round(ALT0*Math.min(1,u)/50)*50);groundAt(.45,S.x,S.y)}
   function freeStart(){S.run='free';S.t=0;heltG.visible=true;heltG.position.set(WX(S.hx),WY(S.hy),0);heltG.rotation.z=0;heltG.scale.setScalar(1);S.firstBub=true;LYD.pust();pt.pop(0,10,8,'Hop!',{col:'#ffb020',h:5});
-    ban.vis('Flyv hen over boblerne!',{portraet:'sky',sek:2.4,col:'#7a3fa2',y:16})}
+    ban.vis('Flyv hen over boblerne!',{portraet:'sky',sek:laesetid('Flyv hen over boblerne!'),col:'#7a3fa2',y:16})}
   /* ---------- frit fald ---------- */
   function stepFree(dt){S.t+=dt;
     while(S.spawn.length&&S.spawn[0].t<=S.t){const o=S.spawn.shift();o.z=1;o.el=ny(o.kind==='bub'?(o.gold?'guld':'bub'):o.kind==='storm'?'storm':'sky',rod);if(o.kind==='cloud')o.el.scale.setScalar(o.k*1.6);
@@ -226,7 +226,7 @@ ROOMS.fald=function(ctx){
   /* ---------- skærmen folder sig ud ---------- */
   function openStart(){for(const o of S.objs){rod.remove(o.el);if(o.ring)rod.remove(o.ring)}S.objs=[];for(const m of S.motes)m.m.visible=false;pil.visible=false;/* kun faldskærmslyden, når den folder sig ud (Kasper 27. nov.) */LYD.fil('fald.skaerm',()=>LYD.puf());S.ox=S.hx;S.oy=S.hy;S.op0=S.ppm;skaerm.visible=true}
   function stepOpen(dt){S.t+=dt;if(S.t>=OPEN_T){S.run='canopy';S.t=0;haandVis(true);if(S.wind.s)vindPil.visible=true;skygge.visible=true;
-    ban.vis('Styr mod målet!',{portraet:'sky',txt2:'Træk et håndtag ned for at dreje. Begge ned bremser',sek:4,col:'#7a3fa2',y:16})}}
+    ban.vis('Styr mod målet!',{portraet:'sky',txt2:'Træk et håndtag ned for at dreje. Begge ned bremser',sek:laesetid('Styr mod målet!','Træk et håndtag ned for at dreje. Begge ned bremser'),col:'#7a3fa2',y:16})}}
   function drawOpen(){const u=clamp(S.t/OPEN_T,0,1),e=ease(u),back=1+Math.sin(u*Math.PI)*.12;groundAt(S.op0+(ppmAt(H0)-S.op0)*e,S.x,S.y);S.haze=.35*(1-e);
     const hx=WX(S.ox)*(1-e),hy=WY(S.oy)*(1-e);heltG.position.set(hx,hy-2*e,0);heltG.scale.setScalar(1-.5*e);heltG.visible=u<.75;heltG.rotation.z*=.9;
     const sx=.12+.88*ease(clamp(u*1.3-.15,0,1)),sy=.2+.8*ease(clamp(u*1.5-.1,0,1));skaerm.position.set(hx,hy,2+6*(1-e));skaerm.scale.set(sx*back,sy*back,1);skaerm.rotation.set(0,0,-S.th*e*Math.PI/180);

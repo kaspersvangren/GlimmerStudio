@@ -73,7 +73,7 @@ ROOMS.boblepop=function(ctx){
     else{G.miss++;LYD.dunk();if(G.miss>=G.missMax){G.miss=0;G.nyRk=.35}}
     trim();visLamper();tegnHud();
     if(alle().some(q=>q.r>=MAXR)){tabt();return}
-    if(!alle().length){G.fase='klaret';G.vent=1.6;const bonus=100*G.lvl;G.score+=bonus;G.msg='Banen er ryddet!';G.msg2='+'+bonus;G.msgT=1.8;LYD.fanfare();hopH=1;hopK=1;tegnHud();return}
+    if(!alle().length){G.fase='klaret';G.vent=1.6;const bonus=100*G.lvl;G.score+=bonus;G.msg='Banen er ryddet!';G.msg2='+'+bonus;G.msgT=laesetid(G.msg,G.msg2);LYD.fanfare();hopH=1;hopK=1;tegnHud();return}
     G.cur=G.next;G.next=lad();G.fase='sigt';G.vent=.12;brugKraft();visKoe()};
   /* en ny række kommer ind foroven; resten rykker en række ned */
   const nyRaekke=()=>{const farver=baneFarver(G.lvl);G.off^=1;G.grid.unshift(Array(ncol(0)).fill(null));G.grid.forEach((rk,r)=>rk.forEach((b,c)=>{if(b)saet(b,r,c)}));for(let c=0;c<ncol(0);c++){const b=nyM(nyBoble(farver,true));if(c>0&&Math.random()<.35){b.t=G.grid[0][c-1].t;skift(b)}saet(b,0,c);b.m.position.set(b.tx,b.ty+RH,1)}
@@ -171,7 +171,7 @@ ROOMS.boblepop=function(ctx){
           for(let i=0;i<pts.length-1&&n<prikker.length;i++){const a=pts[i],b=pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let d=rest;while(d<L&&n<prikker.length){const m=prikker[n++];m.visible=true;m.material=mat;m.position.set(a[0]+(b[0]-a[0])*d/L,a[1]+(b[1]-a[1])*d/L,1.6);d+=1.5}rest=d-L}
           if(G.sigte>0){const e=pts[pts.length-1],pl=plads(e[0],e[1]);if(pl){maalRing.visible=true;maalRing.position.set(cx(pl[0],pl[1]),cy(pl[0]),1.7)}}}
         for(let i=n;i<prikker.length;i++)prikker[i].visible=false}
-      if(G.msgT>0&&G.msg&&(G.msgT>msgPrev+.01||G.msg+G.msg2!==msgSidst)){msgSidst=G.msg+G.msg2;ban.vis(G.msg,{txt2:G.msg2,sek:Math.min(G.msgT,4),col:'#7a3fa2'})}msgPrev=G.msgT;
+      if(G.msgT>0&&G.msg&&(G.msgT>msgPrev+.01||G.msg+G.msg2!==msgSidst)){msgSidst=G.msg+G.msg2;ban.vis(G.msg,{txt2:G.msg2,sek:Math.min(G.msgT,Math.max(4,laesetid(G.msg,G.msg2))),col:'#7a3fa2'})}msgPrev=G.msgT;
       {const n=G.fase!=='vent'?G.sigte:0;if(n!==sigteN){sigteN=n;if(sigteTag){Rm.live.remove(sigteTag);sigteTag.userData.ryd();sigteTag=null}if(n>0){sigteTag=papirTekstMesh(`Sigte: ${n} skud`,'#0f8f80',2,FONT.pil);sigteTag.position.set(KX,KY-3.7,6);Rm.live.add(sigteTag)}}}
 }},Rm=makeRoom(ctx,OPT);
   ctx.efter.push(()=>{for(const k in TPLB)TPLB[k].traverse(q=>{if(q.geometry)q.geometry.dispose()});pt&&pt.ryd();ban&&ban.fjern();if(sigteTag)sigteTag.userData.ryd();for(const k in TEX){TEX[k].rt.dispose();TEX[k].mat.dispose()}if(geo){geo.dispose();geoK.dispose()}});

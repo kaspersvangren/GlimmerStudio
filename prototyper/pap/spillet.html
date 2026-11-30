@@ -1947,7 +1947,7 @@ function buildLive(){
   /* byens beboere */
   for(let i=0;i<FOLK.length;i++){const o=makeFolk(i);live.add(o.root);walkers.push({o,sp:o.sp,kind:'npc'})}}
 
-const PAPVER='pap-0.76';
+const PAPVER='pap-0.77';
 /* ---------- kvaliteten (Kasper 23. nov.: tabletten kører for langsomt) ----------
    En enhed med lidt hukommelse (tabletten har 4 GB) tegner kortet og rummene i almindelig skarphed (1 punkt pr. punkt) i stedet for 1,5.
    Hvert rum måler sig selv og går et niveau ned, hvis det kører langsommere end ca. 36 billeder i sekundet. Niveauet huskes pr. rum på enheden,
@@ -2044,7 +2044,7 @@ const LYD=(()=>{let ac=null,til=true;try{til=localStorage.getItem('magiske-mig-p
   const MAPPE=(typeof window!=='undefined'&&window.__lydmappe)||'../../lyd/';
   let kanFil=typeof location!=='undefined'&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname);
   const liste=(n,navn,fra=1)=>Array.from({length:n},(_,i)=>`${navn}-${i+fra}.mp3`);
-  const FILER={/* Kaspers lyde fra lydbordet (25. nov.) */'tryk':['ui-tryk.mp3'],'lyd.til':['ui-lyd-til.mp3'],'ding':['ui-ding.mp3'],'unge.kald':['unge-kald.mp3'],'unge.mistet':['unge-mistet.mp3'],'bog.aabn':['bog-aabn.mp3'],'bog.blad':['bog-blad.mp3'],'bog.luk':['bog-luk.mp3'],/* Kaspers lyde, runde 2 (26. nov.) */'doer':['ui-nej.mp3'],'valg':['ui-valg.mp3'],'guld':['glimt.mp3'],'op':['op.mp3'],'bog.pling':['bog-titel.mp3'],'trin.kort':['trin-kort-1.mp3','trin-kort-2.mp3','trin-kort-3.mp3','trin-kort-4.mp3'],/* runde 3 (26. nov.) */'tryl.boss':['boss-kommer.mp3'],'roer':['roer-1.mp3','roer-2.mp3','roer-3.mp3','roer-4.mp3'],'tast':['tast-1.mp3','tast-2.mp3','tast-3.mp3','tast-4.mp3','tast-5.mp3','tast-6.mp3'],'tast.tung':['tast-tung-2.mp3'],/* runde 4 (26. nov.) */'boblepop.pop':['boblepop-pop.mp3'],'boble.saml':['boble-pop-05.mp3'],'boblepop.skyd':['boble-pop-05.mp3'],'bobler.falder':['bobler-falder.mp3'],'bobler.pust':['bobler-pust.mp3'],'dyr.runde':['dyr-runde.mp3'],'dyr.tryk':['dyr-tryk.mp3'],'gnom.op':['gnom-op.mp3'],'gribe.slip':['gribe-slip.mp3'],'hak':['hak.mp3'],'ingrediens':['ingrediens.mp3'],'kost.flap':['kost-flap.mp3'],'kost.ring':['kost-ring.mp3'],'kost.tael':['kost-tael.mp3'],'kost.start':['kost-start.mp3'],'slut':['slut.mp3'],'unge.bold':['unge-bold.mp3'],'vaer.bamse':['vaer-bamse.mp3'],'vask':['vask.mp3'],/* runde 5 (26. nov.) */'kost.fyr':['kost-fyr.mp3'],'kost.fyr.op':['kost-fyr-op.mp3'],'unge.sove':['unge-sove.mp3'],'ild':['ild.mp3'],'eliksir.fejl':['eliksir-fejl.mp3'],'fald.hop':['fald-hop.mp3'],'fald.skaerm':['fald-skaerm.mp3'],'fald.sky':['fald-sky.mp3'],'boblepop.bombe':['bombe.mp3'],'boblepop.special':['special.mp3'],'tryl.kaempe':['swoosh.mp3'],'tryl.kast':['swoosh.mp3'],'tryl.kugle':['kugle.mp3'],'tryl.ramt':['svimmel.mp3'],/* runde 6 (26. nov.) */'dyr.toem':['dyr-toem.mp3'],'tryl.lad':['tryl-lad.mp3'],'unge.kael.drage':['kael-drage.mp3'],'unge.kael.enhjoerning':['kael-foel.mp3'],'unge.kael.ugle':['kael-ugle.mp3'],'unge.kael.naebdyr':['kael-naebdyr.mp3'],'trin.gang':['trin-gang-1.mp3','trin-gang-2.mp3','trin-gang-3.mp3','trin-gang-4.mp3'],'gnom.slag':liste(3,'gnom-slag'),'gnom.av':liste(7,'gnom-av'),'gnom.forbi':liste(8,'gnom-forbi'),'gnom.guld':['gnom-guld.mp3'],'gnom.kanin':['gnom-kanin.mp3'],'boble.tryk':['boble-tryk.mp3'],'boble.pop':['boble-pop.mp3'],/* runde 7 (27. nov.) */'kort.tele':['kort-tele.mp3'],'eliksir.woosh':['eliksir-woosh.mp3'],'dyr.tryk.ugle':['ugle.mp3'],'dyr.tryk.naebdyr':['kael-naebdyr.mp3'],'dyr.tryk.kanin':['dyr-kanin.mp3'],'dyr.tryk.raev':['dyr-raev.mp3'],'dyr.tryk.bjoern':['dyr-bjoern.mp3'],'dyr.tryk.froe':['dyr-froe.mp3'],/* runde 9 */'vaer.kat':['vaer-kat.mp3'],'vaer.heks':['vaer-heks.mp3'],'eliksir.koger':['eliksir-koger.mp3'],'fald.lyn':['fald-lyn.mp3'],'dyr.kunde':['dyr-kunde.mp3'],'unge.oensker':['unge-oensker.mp3'],'tryl.grin':['tryl-grin.mp3'],'tryl.lander':['tryl-lander.mp3'],'aeg.klaek':['aeg-knaek.mp3'],'aeg.tadaa':['aeg-tadaa.mp3'],/* runde 8 */'tryl.pop':['boble-pop.mp3'],'tryl.ballon':['boble-pop.mp3','boble-pop-05.mp3','boblepop-pop.mp3'],
+  const FILER={/* Kaspers lyde fra lydbordet (25. nov.) */'tryk':['ui-tryk.mp3'],'lyd.til':['ui-lyd-til.mp3'],'ding':['ui-ding.mp3'],'unge.kald':['unge-kald.mp3'],'unge.mistet':['unge-mistet.mp3'],'bog.aabn':['bog-aabn.mp3'],'bog.blad':['bog-blad.mp3'],'bog.luk':['bog-luk.mp3'],/* Kaspers lyde, runde 2 (26. nov.) */'doer':['ui-nej.mp3'],'valg':['ui-valg.mp3'],'guld':['glimt.mp3'],'op':['op.mp3'],'bog.pling':['bog-titel.mp3'],'trin.kort':['trin-kort-1.mp3','trin-kort-2.mp3','trin-kort-3.mp3','trin-kort-4.mp3'],/* runde 3 (26. nov.) */'tryl.boss':['boss-kommer.mp3'],'roer':['roer-1.mp3','roer-2.mp3','roer-3.mp3','roer-4.mp3'],'tast':['tast-1.mp3','tast-2.mp3','tast-3.mp3','tast-4.mp3','tast-5.mp3','tast-6.mp3'],'tast.tung':['tast-tung-2.mp3'],/* runde 4 (26. nov.) */'boblepop.pop':['boblepop-pop.mp3'],'boble.saml':['boble-pop-05.mp3'],'boblepop.skyd':['boble-pop-05.mp3'],'bobler.falder':['bobler-falder.mp3'],'bobler.pust':['bobler-pust.mp3'],'dyr.runde':['dyr-runde.mp3'],'dyr.tryk':['dyr-tryk.mp3'],'gnom.op':['gnom-op.mp3'],'gribe.slip':['gribe-slip.mp3'],'hak':['hak.mp3'],'ingrediens':['ingrediens.mp3'],'kost.flap':['kost-flap.mp3'],'kost.ring':['kost-ring.mp3'],'kost.tael':['kost-tael.mp3'],'kost.start':['kost-start.mp3'],'slut':['slut.mp3'],'unge.bold':['unge-bold.mp3'],'vaer.bamse':['vaer-bamse.mp3'],'vask':['vask.mp3'],/* runde 5 (26. nov.) */'kost.fyr':['kost-fyr.mp3'],'kost.fyr.op':['kost-fyr-op.mp3'],'unge.sove':['unge-sove.mp3'],'ild':['ild.mp3'],'eliksir.fejl':['eliksir-fejl.mp3'],'fald.hop':['fald-hop.mp3'],'fald.skaerm':['fald-skaerm.mp3'],'fald.sky':['fald-sky.mp3'],'boblepop.bombe':['bombe.mp3'],'boblepop.special':['special.mp3'],'tryl.kaempe':['swoosh.mp3'],'tryl.kast':['swoosh.mp3'],'tryl.kugle':['kugle.mp3'],'tryl.ramt':['svimmel.mp3'],/* runde 6 (26. nov.) */'dyr.toem':['dyr-toem.mp3'],'tryl.lad':['tryl-lad.mp3'],'unge.kael.drage':['kael-drage.mp3'],'unge.kael.enhjoerning':['kael-foel.mp3'],'unge.kael.ugle':['kael-ugle.mp3'],'unge.kael.naebdyr':['kael-naebdyr.mp3'],'trin.gang':['trin-gang-1.mp3','trin-gang-2.mp3','trin-gang-3.mp3','trin-gang-4.mp3'],'gnom.slag':liste(3,'gnom-slag'),'gnom.av':liste(7,'gnom-av'),'gnom.forbi':liste(8,'gnom-forbi'),'gnom.guld':['gnom-guld.mp3'],'gnom.kanin':['gnom-kanin.mp3'],'boble.tryk':['boble-tryk.mp3'],'boble.pop':['boble-pop.mp3'],/* runde 7 (27. nov.) */'kort.tele':['kort-tele.mp3'],'eliksir.woosh':['eliksir-woosh.mp3'],'dyr.tryk.ugle':['ugle.mp3'],'dyr.tryk.naebdyr':['kael-naebdyr.mp3'],'dyr.tryk.kanin':['dyr-kanin.mp3'],'dyr.tryk.raev':['dyr-raev.mp3'],'dyr.tryk.bjoern':['dyr-bjoern.mp3'],'dyr.tryk.froe':['dyr-froe.mp3'],/* runde 9 */'vaer.kat':['vaer-kat.mp3'],'vaer.hund':['vaer-hund.mp3'],'vaer.heks':['vaer-heks.mp3'],'eliksir.koger':['eliksir-koger.mp3'],'fald.lyn':['fald-lyn.mp3'],'dyr.kunde':['dyr-kunde.mp3'],'unge.oensker':['unge-oensker.mp3'],'tryl.grin':['tryl-grin.mp3'],'tryl.lander':['tryl-lander.mp3'],'aeg.klaek':['aeg-knaek.mp3'],'aeg.tadaa':['aeg-tadaa.mp3'],/* runde 8 */'tryl.pop':['boble-pop.mp3'],'tryl.ballon':['boble-pop.mp3','boble-pop-05.mp3','boblepop-pop.mp3'],
     'koncert.ud':['koncert-ud.mp3'],'koncert.taeppe':liste(2,'koncert-taeppe'),'koncert.klap':['koncert-klap.mp3'],'nam':['tryl-nam.mp3'],'gave':['tryl-gave.mp3'],'fuser':['tryl-fuser.mp3'],'nyt':['tryl-nyt.mp3'],'vandt':['gribe-vandt.mp3'],'gribe.motor':['gribe-motor.wav'],'gribe.ned':['gribe-ned.wav'],'gribe.luk':['gribe-luk.mp3'],'oev':['gribe-oev.mp3'],'boelge':['plask.mp3'],'ugle':['ugle.mp3']};
   /* musikken: løkke = [start, slut] i sekunder (Kaspers valg fra det oprindelige spil). xf = sekunders overtoning hen over hoppet */
   const MUSIK={/* Kaspers egne sange (24. nov.), lige høje (-17 LUFS), loop valgt af Kasper på lydbordet */'ny.byen':{src:'ny-byen.mp3',loop:[42.94192,125.09412],xf:0.01,vol:.62},'ny.skolen':{src:'ny-skolen.mp3',loop:[39.30799,142.23044],xf:0.01,vol:.62},'ny.arkaden':{src:'ny-arkaden.mp3',loop:[51.03988,141.22037],xf:0.01,vol:.62},'ny.svaev':{src:'ny-svaev.mp3',loop:[104.49221,193.44786],xf:0.01,vol:.62},'ny.leg':{src:'ny-leg.mp3',loop:[9.44133,49.13003],xf:0.01,vol:.62},'ny.dyreparken':{src:'ny-dyreparken.mp3',loop:[19.9,62.34238],xf:1.5,vol:.62},'ny.fart':{src:'ny-fart.mp3',loop:[19.2,80.39066],xf:1.5,vol:.62},/* Trylletegning: Kaspers nye sang (29. nov.), loop F valgt på lydbordet */'ny.magi':{src:'ny-tryl.mp3',loop:[17.46,90.36],xf:1.5,vol:.62},/* bossmusikken: starter ved 0:35,4 (ingen stille intro), loop A */'ny.boss':{src:'ny-boss.mp3',loop:[56.96,114.4185],xf:.15,vol:.62,fra:35.39},byen:{src:'byen.mp3',loop:[73.57294,133.61413]},kaelder:{src:'wizard-crypt.mp3',loop:[65.4,101.49313]},arkade:{src:'arcade-drift.mp3',loop:[37.612,117.9774],xf:.5},gnom:{src:'mole-pop.mp3',loop:[11.28151,65.60459],xf:.01},
@@ -3577,6 +3577,8 @@ function bygPakke(G,w,h){put(G,piece(box(-w/2,-h/2,w/2,h/2),{color:'#c89a5a',kin
 /* pladserne på væggene i Værelset: to små til venstre for vinduet, et stort i guldramme over heksen, og to små ved hylden */
 const VAEGPLADSER=[{x:-40.4,y:34.4,w:5.4,h:5.6,r:'trae'},{x:-40.4,y:27.2,w:5.4,h:5.6,r:'trae'},{x:-10.6,y:39.4,w:8.4,h:6.6,r:'guld'},{x:23.3,y:40.2,w:4.6,h:5.2,r:'trae'},{x:23.3,y:32.8,w:4.6,h:5.2,r:'trae'}];
 
+/* læsetid for en begynderlæser (Kasper 30. nov.): 1,5 sek. + 0,1 sek. pr. tegn, aldrig under 2,5 sek. */
+function laesetid(...t){const n=t.filter(Boolean).join(' ').length;return Math.max(2.5,1.5+.1*n)}
 /* ============ papirskiltene i arkadespillene ============
    Kasper (22. nov.): arkadespillene skal have et rigtigt pap-look. Derfor står point, tekster og beskeder ikke længere fladt oven på billedet,
    men er papir i rummet, ligesom alt andet:
@@ -3597,7 +3599,7 @@ function papirTekstMesh(txt,col,h,font,kant){const{tex,asp}=papirTekstTex(txt,co
   G.userData.ryd=()=>{geo.dispose();bag.material.dispose();for_.material.dispose()};G.userData.b=h*asp;return G}
 /* de små tekster, der popper op og falder ned */
 function papirTekster(par){const L=[];
-  return{pop(x,y,z,txt,{col='#ffd86b',h=2.2,font,tilt,hold=.9}={}){const G=papirTekstMesh(txt,col,h,font);G.position.set(x,y,z);G.rotation.z=tilt??(Math.random()-.5)*.25;G.scale.setScalar(.01);par.add(G);L.push({G,t:0,vy:0,spin:(Math.random()-.5)*3,y,x,hold});return G},
+  return{pop(x,y,z,txt,{col='#ffd86b',h=2.2,font,tilt,hold=Math.max(.9,laesetid(txt)-.8)}={}){const G=papirTekstMesh(txt,col,h,font);G.position.set(x,y,z);G.rotation.z=tilt??(Math.random()-.5)*.25;G.scale.setScalar(.01);par.add(G);L.push({G,t:0,vy:0,spin:(Math.random()-.5)*3,y,x,hold});return G},
     tick(dt){for(const q of L){q.t+=dt;const t=q.t;if(t<.14)q.G.scale.setScalar(.01+1.14*t/.14);else if(t<.24)q.G.scale.setScalar(1.15-.15*(t-.14)/.1);
         if(t<q.hold)q.G.position.y=q.y+Math.min(t,.9)*1.2;else{q.vy-=34*dt;q.G.position.y+=q.vy*dt;q.G.position.x+=q.spin*.6*dt;q.G.rotation.z+=q.spin*dt}if(t>q.hold+.8){par.remove(q.G);q.G.userData.ryd();q.dod=true}}
       for(let i=L.length-1;i>=0;i--)if(L[i].dod)L.splice(i,1)},
@@ -3930,7 +3932,7 @@ ROOMS.boblepop=function(ctx){
     else{G.miss++;LYD.dunk();if(G.miss>=G.missMax){G.miss=0;G.nyRk=.35}}
     trim();visLamper();tegnHud();
     if(alle().some(q=>q.r>=MAXR)){tabt();return}
-    if(!alle().length){G.fase='klaret';G.vent=1.6;const bonus=100*G.lvl;G.score+=bonus;G.msg='Banen er ryddet!';G.msg2='+'+bonus;G.msgT=1.8;LYD.fanfare();hopH=1;hopK=1;tegnHud();return}
+    if(!alle().length){G.fase='klaret';G.vent=1.6;const bonus=100*G.lvl;G.score+=bonus;G.msg='Banen er ryddet!';G.msg2='+'+bonus;G.msgT=laesetid(G.msg,G.msg2);LYD.fanfare();hopH=1;hopK=1;tegnHud();return}
     G.cur=G.next;G.next=lad();G.fase='sigt';G.vent=.12;brugKraft();visKoe()};
   /* en ny række kommer ind foroven; resten rykker en række ned */
   const nyRaekke=()=>{const farver=baneFarver(G.lvl);G.off^=1;G.grid.unshift(Array(ncol(0)).fill(null));G.grid.forEach((rk,r)=>rk.forEach((b,c)=>{if(b)saet(b,r,c)}));for(let c=0;c<ncol(0);c++){const b=nyM(nyBoble(farver,true));if(c>0&&Math.random()<.35){b.t=G.grid[0][c-1].t;skift(b)}saet(b,0,c);b.m.position.set(b.tx,b.ty+RH,1)}
@@ -4028,7 +4030,7 @@ ROOMS.boblepop=function(ctx){
           for(let i=0;i<pts.length-1&&n<prikker.length;i++){const a=pts[i],b=pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let d=rest;while(d<L&&n<prikker.length){const m=prikker[n++];m.visible=true;m.material=mat;m.position.set(a[0]+(b[0]-a[0])*d/L,a[1]+(b[1]-a[1])*d/L,1.6);d+=1.5}rest=d-L}
           if(G.sigte>0){const e=pts[pts.length-1],pl=plads(e[0],e[1]);if(pl){maalRing.visible=true;maalRing.position.set(cx(pl[0],pl[1]),cy(pl[0]),1.7)}}}
         for(let i=n;i<prikker.length;i++)prikker[i].visible=false}
-      if(G.msgT>0&&G.msg&&(G.msgT>msgPrev+.01||G.msg+G.msg2!==msgSidst)){msgSidst=G.msg+G.msg2;ban.vis(G.msg,{txt2:G.msg2,sek:Math.min(G.msgT,4),col:'#7a3fa2'})}msgPrev=G.msgT;
+      if(G.msgT>0&&G.msg&&(G.msgT>msgPrev+.01||G.msg+G.msg2!==msgSidst)){msgSidst=G.msg+G.msg2;ban.vis(G.msg,{txt2:G.msg2,sek:Math.min(G.msgT,Math.max(4,laesetid(G.msg,G.msg2))),col:'#7a3fa2'})}msgPrev=G.msgT;
       {const n=G.fase!=='vent'?G.sigte:0;if(n!==sigteN){sigteN=n;if(sigteTag){Rm.live.remove(sigteTag);sigteTag.userData.ryd();sigteTag=null}if(n>0){sigteTag=papirTekstMesh(`Sigte: ${n} skud`,'#0f8f80',2,FONT.pil);sigteTag.position.set(KX,KY-3.7,6);Rm.live.add(sigteTag)}}}
 }},Rm=makeRoom(ctx,OPT);
   ctx.efter.push(()=>{for(const k in TPLB)TPLB[k].traverse(q=>{if(q.geometry)q.geometry.dispose()});pt&&pt.ryd();ban&&ban.fjern();if(sigteTag)sigteTag.userData.ryd();for(const k in TEX){TEX[k].rt.dispose();TEX[k].mat.dispose()}if(geo){geo.dispose();geoK.dispose()}});
@@ -4733,7 +4735,7 @@ ROOMS.ungestald=function(ctx){
     b.oen={k,t:0,T:Math.max(6,11-s.h*.5),n:0,ok:false};LYD.fil2('unge.oensker','op');b.hop=0;b.hopN=Math.max(b.hopN,1);tegnTanke(b);return true};
   /* et opfyldt ønske giver ros, og i 3 sekunder bagefter siger ungen ikke "vil ikke", så man kan nå at slippe (Kasper 27. nov.) */
   const ROS=['Flot arbejde!','Godt klaret!','Sådan!','Flot!'];
-  /* beskeder om én unge står ved dens kurv i stedet for nederst på skærmen (Kasper 27. nov.) */let pt=null,nejSagt=false;const ved=(b,txt,col='#ffd86b')=>{if(pt)pt.pop(b.x,BY+20.5,9,txt,{col,h:2.1,hold:2.2,tilt:0})};
+  /* beskeder om én unge står ved dens kurv i stedet for nederst på skærmen (Kasper 27. nov.) */let pt=null,nejSagt=false;const ved=(b,txt,col='#ffd86b')=>{if(pt)pt.pop(b.x,BY+20.5,9,txt,{col,h:2.1,hold:Math.max(2.2,laesetid(txt)-.8),tilt:0})};
   const opfyldt=b=>{if(!b.oen)return;b.oen=null;b.rosT=performance.now();tegnTanke(b);b.glad=1.4;point(b);ved(b,ROS[Math.floor(Math.random()*ROS.length)])};
   const ramt=(b,k)=>!!(b.oen&&b.oen.k===k);
   /* ---- det man kan gøre ---- */
@@ -5146,7 +5148,7 @@ ROOMS.fald=function(ctx){
     rytter.G.position.set(x,y,2);rytter.G.rotation.z=a;
     if(kb){/* kosten i heksens eget koordinatsystem, så den bliver i luften, hvor den var */const ox=kb.x-x,oy=kb.y-y,c=Math.cos(-a),s_=Math.sin(-a);const SY=rytter.SY;K.position.set((ox*c-oy*s_)/sk+SY*s_,(ox*s_+oy*c)/sk-SY*c+SY,0);K.rotation.z=-a}else{K.position.set(0,0,0);K.rotation.z=0}rytter.tick(Rm.t,{fart:1.3});tv.saet(0,Math.round(ALT0*Math.min(1,u)/50)*50);groundAt(.45,S.x,S.y)}
   function freeStart(){S.run='free';S.t=0;heltG.visible=true;heltG.position.set(WX(S.hx),WY(S.hy),0);heltG.rotation.z=0;heltG.scale.setScalar(1);S.firstBub=true;LYD.pust();pt.pop(0,10,8,'Hop!',{col:'#ffb020',h:5});
-    ban.vis('Flyv hen over boblerne!',{portraet:'sky',sek:2.4,col:'#7a3fa2',y:16})}
+    ban.vis('Flyv hen over boblerne!',{portraet:'sky',sek:laesetid('Flyv hen over boblerne!'),col:'#7a3fa2',y:16})}
   /* ---------- frit fald ---------- */
   function stepFree(dt){S.t+=dt;
     while(S.spawn.length&&S.spawn[0].t<=S.t){const o=S.spawn.shift();o.z=1;o.el=ny(o.kind==='bub'?(o.gold?'guld':'bub'):o.kind==='storm'?'storm':'sky',rod);if(o.kind==='cloud')o.el.scale.setScalar(o.k*1.6);
@@ -5179,7 +5181,7 @@ ROOMS.fald=function(ctx){
   /* ---------- skærmen folder sig ud ---------- */
   function openStart(){for(const o of S.objs){rod.remove(o.el);if(o.ring)rod.remove(o.ring)}S.objs=[];for(const m of S.motes)m.m.visible=false;pil.visible=false;/* kun faldskærmslyden, når den folder sig ud (Kasper 27. nov.) */LYD.fil('fald.skaerm',()=>LYD.puf());S.ox=S.hx;S.oy=S.hy;S.op0=S.ppm;skaerm.visible=true}
   function stepOpen(dt){S.t+=dt;if(S.t>=OPEN_T){S.run='canopy';S.t=0;haandVis(true);if(S.wind.s)vindPil.visible=true;skygge.visible=true;
-    ban.vis('Styr mod målet!',{portraet:'sky',txt2:'Træk et håndtag ned for at dreje. Begge ned bremser',sek:4,col:'#7a3fa2',y:16})}}
+    ban.vis('Styr mod målet!',{portraet:'sky',txt2:'Træk et håndtag ned for at dreje. Begge ned bremser',sek:laesetid('Styr mod målet!','Træk et håndtag ned for at dreje. Begge ned bremser'),col:'#7a3fa2',y:16})}}
   function drawOpen(){const u=clamp(S.t/OPEN_T,0,1),e=ease(u),back=1+Math.sin(u*Math.PI)*.12;groundAt(S.op0+(ppmAt(H0)-S.op0)*e,S.x,S.y);S.haze=.35*(1-e);
     const hx=WX(S.ox)*(1-e),hy=WY(S.oy)*(1-e);heltG.position.set(hx,hy-2*e,0);heltG.scale.setScalar(1-.5*e);heltG.visible=u<.75;heltG.rotation.z*=.9;
     const sx=.12+.88*ease(clamp(u*1.3-.15,0,1)),sy=.2+.8*ease(clamp(u*1.5-.1,0,1));skaerm.position.set(hx,hy,2+6*(1-e));skaerm.scale.set(sx*back,sy*back,1);skaerm.rotation.set(0,0,-S.th*e*Math.PI/180);
@@ -5855,7 +5857,7 @@ ROOMS.tryl=function(ctx){
     S.koe=Array.from({length:cfg.antal},()=>{let r=Math.random()*sum;for(const k of kan){r-=SLAGS[k].tit;if(r<=0)return k}return'gnom'});if(w===1)S.koe.fill('gnom');
     const ny=kan.find(k=>SLAGS[k].fra===w&&k!=='gnom');if(ny){S.koe[Math.min(2,S.koe.length-1)]=ny;S.koe[0]='gnom'}
     S.tving=cfg.nyt.slice();if(w===1)S.tving=['vand','lod','vand','lod'];S.spawnT=.6;S.gaveT=w>=3&&Math.random()<.65?rnd(4,cfg.antal*cfg.gab*.8):-1;
-    if(cfg.nyt.length){S.fase='kort';S.faseT=w===1?14:9;S.kort={nyt:cfg.nyt,ok:{},t:0,ud:0}}else{S.fase='spil';S.kort=null;S.msg=`Runde ${w}`;S.msgT=1.6}
+    if(cfg.nyt.length){S.fase='kort';S.faseT=w===1?14:9;S.kort={nyt:cfg.nyt,ok:{},t:0,ud:0}}else{S.fase='spil';S.kort=null;S.msg=`Runde ${w}`;S.msgT=laesetid(S.msg)}
     if(w>1)LYD.fil('dyr.runde',()=>LYD.nyt());tegnHud()};
   /* ---------- bosserne: hver femte runde kommer en af dem, i denne rækkefølge, og så forfra, hver gang lidt sværere ----------
      skud: hvad den kaster. bane: hvordan det flyver (bue, ret eller zigzag). hp: hvor mange gange den skal rammes.
@@ -5888,7 +5890,7 @@ ROOMS.tryl=function(ctx){
   const bossStart=w=>{const nr=++S.bossNr,def=BOSSER[(nr-1)%BOSSER.length],cyk=Math.floor((nr-1)/BOSSER.length),G=new THREE.Group(),A=TRYLBOSS.byg(G,def.k);G.position.set(0,TOP+14,3);Rm.live.add(G);
     S.koe=[];S.tving=[];S.kort=null;S.spawnT=99;S.gaveT=Math.random()<.6?rnd(10,22):-1;
     S.boss={ui:{},def,nr,G,A,x:0,y:TOP+14,t:0,vt:0,fase:'ind',faseT:2.4,hp:def.hp+cyk,hpMax:def.hp+cyk,komboN:Math.min(5,def.kombo+cyk),flyv:Math.max(2.2,4.6-.3*(nr-1)),gab:Math.max(.8,2.1-.2*(nr-1)),plan:[],kastI:0,kastT:1.2,lad:0,kombo:[],komboI:0,saarT:0,saarMax:1,ramtT:0,pynt:0,snak:null,snakT:0,besejrT:0,glimt:0};
-    bossUI(S.boss);S.boss.plan=lavPlan(S.boss);S.fase='spil';S.msg=`Boss: ${def.navn}!`;S.msg2='Tegn tegnene på det, den kaster, før det rammer kagen';S.msgT=3.2;LYD.fil('tryl.boss',()=>LYD.boelge());bossMusik(true);tegnHud()};
+    bossUI(S.boss);S.boss.plan=lavPlan(S.boss);S.fase='spil';S.msg=`Boss: ${def.navn}!`;S.msg2='Tegn tegnene, før de rammer kagen';S.msgT=laesetid(S.msg,S.msg2);LYD.fil('tryl.boss',()=>LYD.boelge());bossMusik(true);tegnHud()};
   /* tegnene: forskellige på skud, der flyver samtidig, når det kan lade sig gøre */
   const nytTegn=()=>{const brugt=new Set(S.skud.map(k=>k.sym)),pulje=S.cfg.tegn.filter(t=>!brugt.has(t));return vaelg(pulje.length?pulje:S.cfg.tegn)};
   const nytSkud=o=>{const G=new THREE.Group();G.add(SKT[o.k].clone(true));o.G=G;o.adv=STJ.adv.clone(true);o.adv.visible=false;o.adv.position.z=-.3;G.add(o.adv);o.sk=SKI[o.sym].clone(true);o.sk.position.z=1.2;G.add(o.sk);G.visible=false;G.position.set(o.x0,o.y0,7+S.skud.length%4*.3);Rm.live.add(G);S.skud.push(o);return o};
@@ -5897,7 +5899,7 @@ ROOMS.tryl=function(ctx){
       nytSkud({k:d.skud,bane:d.bane,sym:nytTegn(),x0,y0,tx,ty:7.5,x:x0,y:y0,T:B.flyv*(d.bane==='ret'?.9:1)*rnd(.95,1.08)*(boelge?1.12:1),t:-(boelge?i*M.forsink:i*.5),plan:0,rot:rnd(0,6),ph:boelge&&M.modfase?i*Math.PI:rnd(0,6)})}
     B.glimt=.3;LYD.fil('tryl.kast',()=>LYD.pust(),2,1.35);if(boelge){bossSig(M.navn);tekst(B.x,B.y-7.5,M.navn,SKUDFARVE[d.skud],40)}else if(Math.random()<.35)bossSig(vaelg(d.snak))};
   /* superangrebet: først lader bossen op, så sendes kæmpekuglen af sted */
-  const superStart=()=>{const B=S.boss;B.lad=LAD;bossSig(SUPER[B.def.k]);if(!S.superSet){S.superSet=true;S.msg='Superangreb!';S.msg2='Tegn alle tegnene på kæmpekuglen, i rækkefølge';S.msgT=2.6}LYD.fil('tryl.lad',()=>LYD.snor(),1.5)};
+  const superStart=()=>{const B=S.boss;B.lad=LAD;bossSig(SUPER[B.def.k]);if(!S.superSet){S.superSet=true;S.msg='Superangreb!';S.msg2='Tegn alle tegnene i rækkefølge';S.msgT=laesetid(S.msg,S.msg2)}LYD.fil('tryl.lad',()=>LYD.snor(),1.5)};
   const superKast=()=>{const B=S.boss,d=B.def,n=Math.min(5,3+Math.floor((B.nr-1)/2)),p=S.cfg.tegn.slice(),syms=[];for(let i=0;i<n;i++){let t;do{t=vaelg(p)}while(p.length>1&&i>0&&t===syms[i-1]);syms.push(t)}
     const x0=B.x+d.hand[0],y0=B.y+d.hand[1];nytSkud({k:d.skud,bane:'stor',stor:true,syms,idx:0,sym:syms[0],x0,y0,tx:0,ty:8.5,x:x0,y:y0,T:B.flyv*1.9,t:0,plan:0,rot:rnd(0,6),ph:rnd(0,6),krymp:0});{const k=S.skud[S.skud.length-1],G=new THREE.Group();k.rd=syms.map((sym,i)=>{const d=new THREE.Group();d.position.x=(i-(n-1)/2)*2.7;d.add(skive(sym,.85));G.add(d);return d});k.rad=tilLive(G,x0,y0+6,11)}B.glimt=.5;S.ryst=.35;LYD.fil('tryl.kaempe',()=>LYD.ild(),2);Rm.burst(x0,y0,12,14,SKUDFARVE[d.skud],8)};
   /* et tegn rammer kæmpekuglen: den skubbes lidt tilbage og bliver mindre; sidste tegn sprænger den */
@@ -5910,7 +5912,7 @@ ROOMS.tryl=function(ctx){
   const bossRamt=()=>{svimStop();const B=S.boss,at=PYNT_AT[B.def.k][B.pynt%5],pg=TRYLBOSS.pynt(new THREE.Group(),PYNT[B.pynt%PYNT.length]);pg.position.set(at[0],at[1],4);pg.rotation.z=-.2;B.G.add(pg);B.pynt++;B.hp--;B.ramtT=1.1;B.fase='ramt';
     S.score+=100;S.hop=.5;S.dyrHop=.5;S.ryst=.25;LYD.fanfare();Rm.burst(B.x,B.y+3,12,16,'rgba(255,226,122,.95)',10);Rm.burst(B.x,B.y+3,12,12,'rgba(255,79,123,.95)',9);tekst(B.x,B.y+1,'+100','#fff6d0',46);bossSig(vaelg(B.def.av));tegnHud()};
   const bossBesejret=()=>{const B=S.boss,p=200+50*B.nr;B.fase='besejret';B.besejrT=1.6;B.lad=0;S.score+=p;S.forvandlet++;LYD.fanfare();Rm.burst(B.x,B.y,12,16,'rgba(255,255,255,.95)',12);Rm.burst(B.x,B.y,12,16,'rgba(255,143,199,.95)',14);
-    S.msg=`${B.def.navn} blev til ${B.def.sod}!`;S.msg2='';S.msgT=2.8;tekst(B.x,B.y-2,'+'+p,'#fff6d0',56);for(const k of S.skud)if(!k.plan)k.plan=S.t+rnd(.1,.4);tegnHud()};
+    S.msg=`${B.def.navn} blev til en bamse!`;S.msg2='';S.msgT=laesetid(S.msg);tekst(B.x,B.y-2,'+'+p,'#fff6d0',56);for(const k of S.skud)if(!k.plan)k.plan=S.t+rnd(.1,.4);tegnHud()};
   const skudPos=k=>{const p=Math.min(1,k.t/k.T),lx=k.x0+(k.tx-k.x0)*p,ly=k.y0+(k.ty-k.y0)*p;if(k.bane==='bue')return[lx,ly+11*4*p*(1-p)];if(k.bane==='stor')return[lx+Math.sin(k.t*1.6+k.ph)*3*(1-p),ly+4.5*4*p*(1-p)];if(k.bane==='zigzag')return[lx+Math.sin(p*Math.PI*4+k.ph)*7.5*(1-p),ly];return[lx+Math.sin(p*Math.PI*3+k.ph)*2,ly]};
   const bossFrem=dt=>{const B=S.boss;B.t+=dt;if(B.snakT>0)B.snakT-=dt;if(B.glimt>0)B.glimt-=dt;
     if(B.fase==='ind'){B.faseT-=dt;const k=Math.min(1,1-B.faseT/2.4),e=1-Math.pow(1-k,3);B.y=TOP+14+(BY-TOP-14)*e;B.x=0;if(B.faseT<=0){B.fase='angreb';bossSig(B.def.snak[1])}}
@@ -6020,7 +6022,7 @@ ROOMS.tryl=function(ctx){
       if(S.fase==='kort'){S.kort.t+=dt;if(S.faseT<=0){S.fase='spil';S.kort.ud=.35}}if(S.kort&&S.kort.ud>0){S.kort.ud-=dt;if(S.kort.ud<=0)S.kort=null}
       if(S.fase==='spil'){S.spawnT-=dt;if(S.spawnT<=0&&S.koe.length){spawn(S.koe.shift());S.spawnT=S.cfg.gab*rnd(.75,1.25)}
         if(S.gaveT>0){S.gaveT-=dt;if(S.gaveT<=0&&!S.gave){const d=Math.random()<.5?1:-1;S.gave={x:d>0?-50:50,y:39,d,t:0};gaveG.visible=true}}
-        if(!S.koe.length&&!S.foes.some(f=>f.st!=='flygt')&&!S.boss&&!S.skud.length){S.fase='slut';S.faseT=1.7;S.score+=50;S.msg='Runde klaret!';S.msg2='';S.msgT=1.5;tekst(0,26,'+50','#fff6d0',44);
+        if(!S.koe.length&&!S.foes.some(f=>f.st!=='flygt')&&!S.boss&&!S.skud.length){S.fase='slut';S.faseT=1.7;S.score+=50;S.msg='Runde klaret!';S.msg2='';S.msgT=laesetid(S.msg);tekst(0,26,'+50','#fff6d0',44);
           if(S.runde%3===0&&S.liv<3){S.liv++;S.kageHop=.5;S.msg='En ny etage på kagen!';visKage();Rm.burst(0,12,10,16,'rgba(255,226,122,.95)',10);LYD.nyt()}tegnHud()}}
       else if(S.fase==='slut'){if(S.faseT<=0)naesteRunde()}else if(S.fase==='tabt'){if(S.faseT<=0){slut();return}}
       if(S.gave){const g=S.gave;g.t+=dt;g.x+=g.d*6.75*dt;g.y=39+Math.sin(g.t*1.4)*1.1;gaveG.position.set(g.x,g.y,7);gaveG.rotation.z=.06*Math.sin(g.t*2);if((g.d>0&&g.x>52)||(g.d<0&&g.x<-52)){S.gave=null;gaveG.visible=false}}
@@ -6045,7 +6047,7 @@ ROOMS.tryl=function(ctx){
       for(const d of S.dyr){d.t+=dt;d.x+=(d.vx+Math.sin(d.t*2.6+d.ph)*4.5)*dt;d.y+=d.vy*dt;d.vy+=2*dt;d.G.position.set(d.x,d.y,8);d.G.rotation.z=.2*Math.sin(d.t*5+d.ph);const z=Math.min(1,d.t*4);d.G.scale.set(z*(1+.12*Math.sin(d.t*16)),z,1);if(d.y>TOP+6)Rm.live.remove(d.G)}S.dyr=S.dyr.filter(d=>d.y<=TOP+6);
       /* ---- papirdelene: stjernerne fra stregen, beskeden i snore, kortet med nye tegn og bossens skilte ---- */
       for(const st of S.spor){st.t+=dt;const m=st.m;if(st.sym){const k=Math.min(1,st.t/.12);m.scale.setScalar(.6+.5*k);if(st.t>.25){st.vy-=26*dt;m.position.y+=st.vy*dt;m.position.x+=st.vx*dt;m.rotation.z+=st.vx*2*dt}}else{st.vy-=26*dt;m.position.y+=st.vy*dt*.6;m.rotation.z+=2*dt}if(st.t>.85){Rm.live.remove(m);st.dod=true}}S.spor=S.spor.filter(st=>!st.dod);
-      if(S.msgT>0&&S.msg&&!S.kort&&(S.msgT>msgPrev+.01||S.msg+S.msg2!==msgSidst)){msgSidst=S.msg+S.msg2;ban.vis(S.msg,{txt2:S.msg2,sek:Math.min(S.msgT,4),col:'#7a3fa2',y:S.boss&&S.boss.fase==='angreb'?22:31})}msgPrev=S.msgT;
+      if(S.msgT>0&&S.msg&&!S.kort&&(S.msgT>msgPrev+.01||S.msg+S.msg2!==msgSidst)){msgSidst=S.msg+S.msg2;ban.vis(S.msg,{txt2:S.msg2,sek:Math.min(S.msgT,Math.max(4,laesetid(S.msg,S.msg2))),col:'#7a3fa2',y:S.boss&&S.boss.fase==='angreb'?22:31})}msgPrev=S.msgT;
       if(S.kort){const K=S.kort;if(!K.G){/* kortet med nye tegn hænger i snore: tegnene klippet i papir, og et flueben, når man har prøvet dem */
           const n=K.nyt.length,W=Math.max(24,n*10+6),H=16,G=new THREE.Group();put(G,piece(box(-W/2,-H/2,W/2,H/2),{color:'#fbf2dc',kind:'card',t:.4,edge:'#a88a5a'}),0,0,0);
           const tt=papirTekstMesh(n>1?'Nye trylletegn':'Nyt trylletegn','#7a3fa2',2.4,FONT.arkade,'rgba(0,0,0,0)');tt.position.set(0,H/2-2.3,.3);G.add(tt);
@@ -6536,7 +6538,7 @@ const videreEl=document.getElementById('videre'),LANG=42;let toastT=0,toastSat=0
 /* en besked kan have et portræt af den, der siger den (o.portraet er en person i PERSONER) */
 const toastTekst=(txt,o)=>{const p=o&&o.portraet&&typeof portraet==='function'?portraet(o.portraet):null;if(!p||!p.url){toastEl.textContent=txt;return false}
   const img=document.createElement('img');img.className='t-port';img.src=p.url;img.alt='';const d=document.createElement('div');d.className='t-tekst';const b=document.createElement('b');b.className='t-navn';b.textContent=p.navn;d.append(b,document.createTextNode(txt));toastEl.replaceChildren(img,d);return true};
-const toast=(txt,o={})=>{if(ventFn)return;const lang=o.bliv||String(txt).length>=LANG;const pt=toastTekst(txt,o);toastEl.className='kraft'+(lang?' bliv':'')+(pt?' port':'');toastEl.hidden=false;toastSat=performance.now();clearTimeout(toastT);if(!lang)toastT=setTimeout(()=>{toastEl.hidden=true},2600)};
+const toast=(txt,o={})=>{if(ventFn)return;const lang=o.bliv||String(txt).length>=LANG;const pt=toastTekst(txt,o);toastEl.className='kraft'+(lang?' bliv':'')+(pt?' port':'');toastEl.hidden=false;toastSat=performance.now();clearTimeout(toastT);if(!lang)toastT=setTimeout(()=>{toastEl.hidden=true},laesetid(String(txt))*1000)};
 /* en hjælpetekst, der kun kommer første gang i hver bog (Kasper 28. nov.). Den bliver stående, til man trykker, så den ikke forsvinder, før den er læst */
 const enGang=(k,txt,o={})=>{const s=SPIL.data.set||(SPIL.data.set={});if(s[k])return false;s[k]=1;SPIL.save();toast(txt,Object.assign({bliv:true},o));return true};
 const vent=(txt,saa,o)=>{clearTimeout(toastT);const pt=toastTekst(txt,o);toastEl.className='kraft vent'+(pt?' port':'');toastEl.hidden=false;toastSat=performance.now();ventFn=saa||(()=>{});videreEl.hidden=false};

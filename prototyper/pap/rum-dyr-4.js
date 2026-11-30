@@ -55,7 +55,7 @@ ROOMS.ungestald=function(ctx){
     b.oen={k,t:0,T:Math.max(6,11-s.h*.5),n:0,ok:false};LYD.fil2('unge.oensker','op');b.hop=0;b.hopN=Math.max(b.hopN,1);tegnTanke(b);return true};
   /* et opfyldt ønske giver ros, og i 3 sekunder bagefter siger ungen ikke "vil ikke", så man kan nå at slippe (Kasper 27. nov.) */
   const ROS=['Flot arbejde!','Godt klaret!','Sådan!','Flot!'];
-  /* beskeder om én unge står ved dens kurv i stedet for nederst på skærmen (Kasper 27. nov.) */let pt=null,nejSagt=false;const ved=(b,txt,col='#ffd86b')=>{if(pt)pt.pop(b.x,BY+20.5,9,txt,{col,h:2.1,hold:2.2,tilt:0})};
+  /* beskeder om én unge står ved dens kurv i stedet for nederst på skærmen (Kasper 27. nov.) */let pt=null,nejSagt=false;const ved=(b,txt,col='#ffd86b')=>{if(pt)pt.pop(b.x,BY+20.5,9,txt,{col,h:2.1,hold:Math.max(2.2,laesetid(txt)-.8),tilt:0})};
   const opfyldt=b=>{if(!b.oen)return;b.oen=null;b.rosT=performance.now();tegnTanke(b);b.glad=1.4;point(b);ved(b,ROS[Math.floor(Math.random()*ROS.length)])};
   const ramt=(b,k)=>!!(b.oen&&b.oen.k===k);
   /* ---- det man kan gøre ---- */
