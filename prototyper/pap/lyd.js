@@ -70,6 +70,7 @@ const LYD=(()=>{let ac=null,til=true;try{til=localStorage.getItem('magiske-mig-p
       const id=liste[R.i];POS[id]={p:el,ts:nu};musikVil=id;slutFn=null;opfrisk();
       const rest=Math.max(.5,len(id)-el-.4);RAD.tmr=setTimeout(()=>{if(musikVil!==id)return;R.i=(R.i+1)%n;R.t0=Date.now();delete POS[liste[R.i]];this.radio(liste)},rest*1000)},get musikNu(){return musikVil},har:id=>!!MUSIK[id],inde(on){saetInde(!!on)},stemning(id){stemVil=id||null;opfrisk()},sang(id,efter){clearTimeout(RAD.tmr);musikVil=id;slutFn=efter;lag.musik.id=null;lag.musik.gen++;if(lag.musik.n){try{lag.musik.n.onended=null;lag.musik.n.stop()}catch(_){}lag.musik.n=null}if(!til||!kanFil||!MUSIK[id]){musikVil=null;return false}saet(lag.musik,id,1,.05,efter);return true},
     /* spol(sek): start det nummer, der spiller, fra et bestemt sted uden at miste "efter" (markeringsværktøjet i Koncertsalen, Kasper 28. nov.) */
+    musikLaengde(){const L=lag.musik;return L.buf?L.buf.duration:0},
     spol(sek){const L=lag.musik,a=ac;if(!L.n||!L.buf||!a||!L.m)return false;const m=L.m,buf=L.buf,off=Math.max(0,Math.min(sek,buf.duration-.3)),vil=L.id,efter=slutFn;L.gen++;const my=L.gen;
       try{L.n.onended=null;L.g.gain.setTargetAtTime(0,a.currentTime,.03);L.n.stop(a.currentTime+.15)}catch(_){}
       const n=loopNode(a,buf,m),g=a.createGain();g.gain.setValueAtTime(m.vol||.55,a.currentTime);n.connect(g);g.connect(mbus(a));n.start(0,off);L.n=n;L.g=g;L.t0=a.currentTime;L.off=off;
