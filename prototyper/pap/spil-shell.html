@@ -1,6 +1,7 @@
 <title>Magiske Mig i pap</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Monoton&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:ital,wght@1,900&text=RockDiskoHawaiKlassiCuntryp&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+SC:wght@700&family=Uncial+Antiqua&family=Alegreya+Sans:wght@500;700&family=Alfa+Slab+One&family=Berkshire+Swash&family=Cinzel+Decorative:wght@700&family=Fraunces:opsz,wght@9..144,700&family=Fredoka:wght@600&family=Limelight&family=MedievalSharp&family=Pirata+One&family=Rye&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
 /* Layout: byen fylder hele skærmen; små papbrikker oven på til visning, måler og fuld skærm */
@@ -92,8 +93,8 @@ body[data-rum=garderobe] #opts .sw button{aspect-ratio:1;width:100%;height:auto;
 body[data-rum=garderobe] #opts .sw button[aria-pressed=true]{box-shadow:0 0 0 3px #fff6dc,0 0 0 6px #5a2f8a}
 @media (max-aspect-ratio:5/4){body[data-rum=garderobe] #panel{top:auto;left:max(12px,env(safe-area-inset-left,0px));width:auto;max-height:46vh}}
 @media (max-height:520px){body[data-rum=garderobe] #panel{width:min(42vw,400px);top:max(6px,env(safe-area-inset-top,0px));bottom:max(6px,env(safe-area-inset-bottom,0px))}body[data-rum=garderobe] #tabs .faner{height:38px}body[data-rum=garderobe] #tabs button.hvem{height:33px;font-size:16px}body[data-rum=garderobe] #tabs button.hvem[aria-pressed=true]{height:38px}body[data-rum=garderobe] #tabs .kat{display:flex;overflow-x:auto;padding:8px 10px 6px;scrollbar-width:none}body[data-rum=garderobe] #tabs .kat button{flex:0 0 54px;font-size:11.5px}body[data-rum=garderobe] #tabs .kat button svg{width:21px;height:21px}body[data-rum=garderobe] #opts .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}body[data-rum=garderobe] #opts .flise{font-size:11px}body[data-rum=garderobe] #opts h4{font-size:12px;margin:10px 2px 4px}body[data-rum=garderobe] .sw{grid-template-columns:repeat(auto-fill,minmax(28px,1fr))}}
-#songs{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;max-width:calc(100vw - 24px);padding:6px 8px;border-radius:14px;background:rgba(30,14,20,.72);box-shadow:0 6px 18px rgba(0,0,0,.5)}
-#songs span{font:700 16px var(--font);color:#efe3c8;padding:0 6px}
+#songs{position:fixed;z-index:5;left:50%;transform:translateX(-50%);width:max-content;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;max-width:calc(100vw - 24px);padding:6px 8px;border-radius:14px;background:rgba(30,14,20,.72);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#songs>span{font:700 16px var(--font);color:#efe3c8;padding:0 6px}
 #songs button{font:700 16px var(--font);padding:8px 12px;border:0;border-radius:10px;background:#b88d5b;color:#2a1d12;box-shadow:inset 0 0 0 2px rgba(255,235,200,.25),0 4px 0 #76552f;cursor:pointer}
 #songs button[aria-pressed=true]{background:#2a1d12;color:#efe3c8;box-shadow:inset 0 0 0 2px #c9a04a}
 #tidKn{position:fixed;z-index:6;right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));font:700 16px var(--font);padding:9px 14px;border:0;border-radius:12px;background:#b88d5b;color:#2a1d12;box-shadow:inset 0 0 0 2px rgba(255,235,200,.25),0 4px 0 #76552f;cursor:pointer}
@@ -111,7 +112,7 @@ body[data-rum=garderobe] #opts .sw button[aria-pressed=true]{box-shadow:0 0 0 3p
 #tidP button.slet{background:#d9826a}
 #tidP button.nyt{margin-top:8px;width:100%;background:#ffd23a}
 #tidPil{position:fixed;z-index:6;left:50%;top:30%;transform:translateX(-50%);padding:10px 16px;border-radius:12px;background:#ffd23a;color:#2a1d12;font:800 20px var(--font);box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:none}
-@media (max-height:520px){#songs button{font-size:14px;padding:6px 9px}#songs span{display:none}}
+@media (max-height:520px){#songs button{font-size:14px;padding:6px 9px}#songs>span{display:none}}
 .valg{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;max-width:calc(100vw - 24px);padding:6px 8px;border-radius:14px;background:rgba(30,14,20,.72);box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .valg span{font:700 16px var(--font);color:#efe3c8;padding:0 6px}
 .valg button{font:700 19px var(--font);padding:11px 18px;min-width:84px;border:0;border-radius:10px;background:#b88d5b;color:#2a1d12;box-shadow:inset 0 0 0 2px rgba(255,235,200,.25),0 4px 0 #76552f;cursor:pointer}
@@ -168,6 +169,26 @@ body[data-rum=gribe] #toast:not(.vent),body[data-rum=dyrepark] #toast{bottom:aut
 @media (prefers-reduced-motion:reduce){#toast.vent::after{animation:none}}
 @media (max-height:520px){#fs,#bar{transform:scale(.8);transform-origin:0 0}#fs{top:calc(8px + env(safe-area-inset-top,0px))}#bar{top:calc(8px + env(safe-area-inset-top,0px));left:calc(max(14px,env(safe-area-inset-left,0px)) + 46px)}#hjem{font-size:17px}#door{font-size:24px}#toast{font-size:17px;bottom:calc(48px + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){#door{transition:none}#stj.hop{animation:none}}
+
+/* ønskeknapperne i hver deres genre (Kasper 30. nov.) */
+#songs button[class^=g-]{position:relative;overflow:visible;min-width:82px}
+#songs button .pynt{position:absolute;inset:0;pointer-events:none}#songs button .pynt i,#songs button .pynt b,#songs button .pynt u{position:absolute;display:block}
+#songs button.g-rock{background:linear-gradient(#2a2a30,#121216);box-shadow:0 4px 0 #5a0d0d,inset 0 0 0 2px #444;font:400 21px 'Metal Mania',var(--font);color:#fff;letter-spacing:1px;text-shadow:0 0 1px #000,2px 2px 0 #b01010}
+.g-rock .fl{left:8px;right:8px;top:-13px;height:15px;display:flex!important;justify-content:space-around}.g-rock .fl b{position:static!important;width:11px;height:15px;background:radial-gradient(ellipse at 50% 90%,#ffd23a 0 25%,#ff7a1a 45%,#d4140f 70%);clip-path:polygon(50% 0,80% 45%,100% 100%,0 100%,20% 45%)}
+.g-rock .nit{width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#888 60%,#333)}.g-rock .n1{left:5px;top:5px}.g-rock .n2{right:5px;top:5px}.g-rock .n3{left:5px;bottom:5px}.g-rock .n4{right:5px;bottom:5px}
+#songs button.g-disko{background:radial-gradient(circle at 20% 30%,#ff7ad9 0 2px,transparent 3px),radial-gradient(circle at 70% 75%,#7af0ff 0 2px,transparent 3px),radial-gradient(circle at 85% 25%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 40% 80%,#fff 0 1px,transparent 2px),linear-gradient(135deg,#5a1a9a,#b0288f);box-shadow:0 4px 0 #3a0d55,inset 0 0 0 2px #ff9ae6;font:400 18px Monoton,var(--font);color:#fff;text-shadow:0 0 6px #ff4fd8,0 0 12px #ff4fd8}
+.g-disko .kugle{top:-12px;left:-7px;width:20px;height:20px;border-radius:50%;background:repeating-linear-gradient(0deg,#d8d8e0 0 3px,#8a8a96 3px 4px),#ccc;background-blend-mode:multiply;box-shadow:inset -3px -3px 4px rgba(0,0,0,.4),0 0 8px #fff;border:1px solid #555}
+#songs button.g-hawaii{background:linear-gradient(#3fd0c8,#1d9aa8);box-shadow:0 4px 0 #0e6670,inset 0 0 0 2px #9ff2ea;font:400 18px Pacifico,var(--font);color:#fffbe0;text-shadow:1px 2px 0 #0e6670}
+.g-hawaii .skoert{left:5px;right:5px;bottom:-7px;height:11px;background:repeating-linear-gradient(90deg,#c9b24a 0 3px,#8a9a2a 3px 5px,#e0c860 5px 7px);clip-path:polygon(0 0,100% 0,100% 60%,95% 100%,90% 60%,85% 100%,80% 60%,75% 100%,70% 60%,65% 100%,60% 60%,55% 100%,50% 60%,45% 100%,40% 60%,35% 100%,30% 60%,25% 100%,20% 60%,15% 100%,10% 60%,5% 100%,0 60%)}
+.g-hawaii .blomst{top:-12px;left:-9px;width:24px;height:24px}.g-hawaii .blomst b{left:7px;top:0;width:10px;height:13px;border-radius:50% 50% 45% 45%;background:#ff4f7a;box-shadow:inset 0 -2px 0 #d0305a;transform-origin:5px 12px}.g-hawaii .blomst b:nth-child(2){transform:rotate(72deg)}.g-hawaii .blomst b:nth-child(3){transform:rotate(144deg)}.g-hawaii .blomst b:nth-child(4){transform:rotate(216deg)}.g-hawaii .blomst b:nth-child(5){transform:rotate(288deg)}.g-hawaii .blomst u{left:9px;top:9px;width:6px;height:6px;border-radius:50%;background:#ffd84a}
+#songs button.g-klassisk{background:linear-gradient(#fbf3dc,#ead9ad);box-shadow:0 4px 0 #8a6a2a,inset 0 0 0 2px #c9a04a,inset 0 0 0 4px #fbf3dc,inset 0 0 0 5px #c9a04a;font:italic 900 18px 'Playfair Display',var(--font);color:#6a1220}
+.g-klassisk .node{position:absolute;top:-15px;left:-8px;width:24px;height:24px}
+#songs button.g-country{background:repeating-linear-gradient(0deg,transparent 0 7px,rgba(60,30,10,.35) 7px 8px),linear-gradient(90deg,#9a6334,#b67a44 40%,#8a552a);box-shadow:0 4px 0 #4a2a10,inset 0 0 0 3px #d9b27a;outline:2px dashed #e8d2a0;outline-offset:-6px;font:400 17px Rye,var(--font);color:#fff1d0;text-shadow:2px 2px 0 #4a2a10}
+.g-country .stjerne{top:-13px;left:-8px;width:23px;height:23px;background:#f2c230;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);filter:drop-shadow(0 1px 0 #7a5a10)}
+#songs button.g-hiphop{background:repeating-linear-gradient(0deg,transparent 0 10px,rgba(0,0,0,.16) 10px 11px),linear-gradient(#ffd84a,#f2b81a);box-shadow:0 4px 0 #8a5a00,inset 0 0 0 2px #fff2a0;font:400 19px 'Permanent Marker',var(--font);color:#111;text-shadow:-1.5px -1.5px 0 #fff,1.5px -1.5px 0 #fff,-1.5px 1.5px 0 #fff,1.5px 1.5px 0 #fff,3px 3px 0 #d0301a}
+.g-hiphop .dryp{bottom:-6px;width:4px;height:9px;background:#d0301a;border-radius:0 0 3px 3px}.g-hiphop .d1{left:18px}.g-hiphop .d2{left:52%;height:6px}.g-hiphop .d3{right:14px;height:11px}
+#songs button[class^=g-][aria-pressed=true]{transform:translateY(3px);outline:3px solid #ffe27a;outline-offset:2px}
+@media (max-height:520px){#songs button[class^=g-]{min-width:0}#songs button.g-rock{font-size:17px}#songs button.g-disko,#songs button.g-hawaii,#songs button.g-klassisk,#songs button.g-hiphop{font-size:15px}#songs button.g-country{font-size:14px}}
 </style>
 <div id="stage"></div>
 <div id="vig" aria-hidden="true"></div>

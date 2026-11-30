@@ -1,6 +1,7 @@
 <title>Koncertsalen i pap</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Monoton&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:ital,wght@1,900&text=RockDiskoHawaiKlassiCuntryp&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700&family=Alegreya+Sans:wght@500;700&family=Alfa+Slab+One&family=Berkshire+Swash&family=Cinzel+Decorative:wght@700&family=Fraunces:opsz,wght@9..144,700&family=Fredoka:wght@600&family=Limelight&family=MedievalSharp&family=Pirata+One&family=Rye&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
 /* Layout: byen fylder hele skærmen; små papbrikker oven på til visning, måler og fuld skærm */
@@ -40,14 +41,34 @@ button:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
 #msg.gone{opacity:0;pointer-events:none}
 @media (max-height:520px){#views button{font-size:17px;padding:6px 12px}#meter{font-size:13px}#hint{font-size:16px;bottom:calc(40px + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){#msg,#hint{transition:none}}
+
+/* ønskeknapperne i hver deres genre (Kasper 30. nov.) */
+#songs button[class^=g-]{position:relative;overflow:visible;min-width:82px}
+#songs button .pynt{position:absolute;inset:0;pointer-events:none}#songs button .pynt i,#songs button .pynt b,#songs button .pynt u{position:absolute;display:block}
+#songs button.g-rock{background:linear-gradient(#2a2a30,#121216);box-shadow:0 4px 0 #5a0d0d,inset 0 0 0 2px #444;font:400 21px 'Metal Mania',var(--font);color:#fff;letter-spacing:1px;text-shadow:0 0 1px #000,2px 2px 0 #b01010}
+.g-rock .fl{left:8px;right:8px;top:-13px;height:15px;display:flex!important;justify-content:space-around}.g-rock .fl b{position:static!important;width:11px;height:15px;background:radial-gradient(ellipse at 50% 90%,#ffd23a 0 25%,#ff7a1a 45%,#d4140f 70%);clip-path:polygon(50% 0,80% 45%,100% 100%,0 100%,20% 45%)}
+.g-rock .nit{width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#888 60%,#333)}.g-rock .n1{left:5px;top:5px}.g-rock .n2{right:5px;top:5px}.g-rock .n3{left:5px;bottom:5px}.g-rock .n4{right:5px;bottom:5px}
+#songs button.g-disko{background:radial-gradient(circle at 20% 30%,#ff7ad9 0 2px,transparent 3px),radial-gradient(circle at 70% 75%,#7af0ff 0 2px,transparent 3px),radial-gradient(circle at 85% 25%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 40% 80%,#fff 0 1px,transparent 2px),linear-gradient(135deg,#5a1a9a,#b0288f);box-shadow:0 4px 0 #3a0d55,inset 0 0 0 2px #ff9ae6;font:400 18px Monoton,var(--font);color:#fff;text-shadow:0 0 6px #ff4fd8,0 0 12px #ff4fd8}
+.g-disko .kugle{top:-12px;left:-7px;width:20px;height:20px;border-radius:50%;background:repeating-linear-gradient(0deg,#d8d8e0 0 3px,#8a8a96 3px 4px),#ccc;background-blend-mode:multiply;box-shadow:inset -3px -3px 4px rgba(0,0,0,.4),0 0 8px #fff;border:1px solid #555}
+#songs button.g-hawaii{background:linear-gradient(#3fd0c8,#1d9aa8);box-shadow:0 4px 0 #0e6670,inset 0 0 0 2px #9ff2ea;font:400 18px Pacifico,var(--font);color:#fffbe0;text-shadow:1px 2px 0 #0e6670}
+.g-hawaii .skoert{left:5px;right:5px;bottom:-7px;height:11px;background:repeating-linear-gradient(90deg,#c9b24a 0 3px,#8a9a2a 3px 5px,#e0c860 5px 7px);clip-path:polygon(0 0,100% 0,100% 60%,95% 100%,90% 60%,85% 100%,80% 60%,75% 100%,70% 60%,65% 100%,60% 60%,55% 100%,50% 60%,45% 100%,40% 60%,35% 100%,30% 60%,25% 100%,20% 60%,15% 100%,10% 60%,5% 100%,0 60%)}
+.g-hawaii .blomst{top:-12px;left:-9px;width:24px;height:24px}.g-hawaii .blomst b{left:7px;top:0;width:10px;height:13px;border-radius:50% 50% 45% 45%;background:#ff4f7a;box-shadow:inset 0 -2px 0 #d0305a;transform-origin:5px 12px}.g-hawaii .blomst b:nth-child(2){transform:rotate(72deg)}.g-hawaii .blomst b:nth-child(3){transform:rotate(144deg)}.g-hawaii .blomst b:nth-child(4){transform:rotate(216deg)}.g-hawaii .blomst b:nth-child(5){transform:rotate(288deg)}.g-hawaii .blomst u{left:9px;top:9px;width:6px;height:6px;border-radius:50%;background:#ffd84a}
+#songs button.g-klassisk{background:linear-gradient(#fbf3dc,#ead9ad);box-shadow:0 4px 0 #8a6a2a,inset 0 0 0 2px #c9a04a,inset 0 0 0 4px #fbf3dc,inset 0 0 0 5px #c9a04a;font:italic 900 18px 'Playfair Display',var(--font);color:#6a1220}
+.g-klassisk .node{position:absolute;top:-15px;left:-8px;width:24px;height:24px}
+#songs button.g-country{background:repeating-linear-gradient(0deg,transparent 0 7px,rgba(60,30,10,.35) 7px 8px),linear-gradient(90deg,#9a6334,#b67a44 40%,#8a552a);box-shadow:0 4px 0 #4a2a10,inset 0 0 0 3px #d9b27a;outline:2px dashed #e8d2a0;outline-offset:-6px;font:400 17px Rye,var(--font);color:#fff1d0;text-shadow:2px 2px 0 #4a2a10}
+.g-country .stjerne{top:-13px;left:-8px;width:23px;height:23px;background:#f2c230;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);filter:drop-shadow(0 1px 0 #7a5a10)}
+#songs button.g-hiphop{background:repeating-linear-gradient(0deg,transparent 0 10px,rgba(0,0,0,.16) 10px 11px),linear-gradient(#ffd84a,#f2b81a);box-shadow:0 4px 0 #8a5a00,inset 0 0 0 2px #fff2a0;font:400 19px 'Permanent Marker',var(--font);color:#111;text-shadow:-1.5px -1.5px 0 #fff,1.5px -1.5px 0 #fff,-1.5px 1.5px 0 #fff,1.5px 1.5px 0 #fff,3px 3px 0 #d0301a}
+.g-hiphop .dryp{bottom:-6px;width:4px;height:9px;background:#d0301a;border-radius:0 0 3px 3px}.g-hiphop .d1{left:18px}.g-hiphop .d2{left:52%;height:6px}.g-hiphop .d3{right:14px;height:11px}
+#songs button[class^=g-][aria-pressed=true]{transform:translateY(3px);outline:3px solid #ffe27a;outline-offset:2px}
+@media (max-height:520px){#songs button[class^=g-]{min-width:0}#songs button.g-rock{font-size:17px}#songs button.g-disko,#songs button.g-hawaii,#songs button.g-klassisk,#songs button.g-hiphop{font-size:15px}#songs button.g-country{font-size:14px}}
 </style>
 <style>
 #stage{position:fixed;inset:0;background:#120e1c}#stage canvas{display:block;width:100%;height:100%}
-#songs{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;max-width:calc(100vw - 24px);padding:6px 8px;border-radius:14px;background:rgba(30,14,20,.72);box-shadow:0 6px 18px rgba(0,0,0,.5)}
-#songs span{font:700 16px var(--font);color:#efe3c8;padding:0 6px}
+#songs{position:fixed;z-index:5;left:50%;transform:translateX(-50%);width:max-content;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;max-width:calc(100vw - 24px);padding:6px 8px;border-radius:14px;background:rgba(30,14,20,.72);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#songs>span{font:700 16px var(--font);color:#efe3c8;padding:0 6px}
 #songs button{font:700 16px var(--font);padding:8px 12px;border:0;border-radius:10px;background:#b88d5b;color:#2a1d12;box-shadow:inset 0 0 0 2px rgba(255,235,200,.25),0 4px 0 #76552f;cursor:pointer}
 #songs button[aria-pressed=true]{background:#2a1d12;color:#efe3c8;box-shadow:inset 0 0 0 2px #c9a04a}
-@media (max-height:520px){#songs button{font-size:14px;padding:6px 9px}#songs span{display:none}}
+@media (max-height:520px){#songs button{font-size:14px;padding:6px 9px}#songs>span{display:none}}
 #cap{position:fixed;left:0;right:0;top:calc(10px + env(safe-area-inset-top,0px));text-align:center;color:#efe3c8;font:600 18px var(--font);text-shadow:0 1px 6px #000;pointer-events:none;padding:0 16px}
 #cap b{font-family:"Alegreya SC",serif;font-size:22px;letter-spacing:.04em}
 #msg{position:fixed;z-index:9;inset:0;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;padding:24px;font:500 22px var(--font);color:#efe3c8;background:#120e1c;transition:opacity .5s}#msg.gone{opacity:0;pointer-events:none}
@@ -972,7 +993,7 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
     /* bunkens højde målt fra midten (samme form som papbunken, skaleret op) */const BH=[[0,13.2],[2.2,12.6],[3.8,10.8],[5,7.6],[6,3.6],[6.6,0]],bunkeH=dx=>{dx=Math.abs(dx)/1.22;for(let k=1;k<BH.length;k++)if(dx<=BH[k][0]){const[a,ha]=BH[k-1],[b,hb]=BH[k];return 1.22*(ha+(hb-ha)*(dx-a)/(b-a))}return 0};
     /* hvem står stille lige nu (0 = Rødhætte/guitar, 1 = forsanger/Ulven, 2 = trommer/Jægeren, 3 = bas/Bedstemor), og guitarsoloen (Kasper 28. nov.) */
     const iv=(id,a,b)=>ur.t>=TT(id,a)&&ur.t<TT(id,b);
-    const stille=i=>{if(ur.t==null)return 0;if(ur.id==='koncert.rock'&&cur==='rock')return iv('koncert.rock','kun','alle')&&i!==1?1:0;if(ur.id==='koncert.disko'&&cur==='disko')return iv('koncert.disko','kun','alle')&&i!==1?1:0;
+    const stille=i=>{if(ur.t==null)return 0;if(ur.id==='koncert.rock'&&cur==='rock')return iv('koncert.rock','kun','alle')&&i!==1?1:0;if(ur.id==='koncert.disko'&&cur==='disko')return iv('koncert.disko','kun','alle')&&i!==1?1:0;if(ur.id==='koncert.country'&&cur==='country'){const a=TT('koncert.country','peg'),b=TT('koncert.country','ryst')+1.7;return ur.t>=a&&ur.t<=b?1:0}
       if(ur.id==='koncert.hiphop'&&cur==='hiphop'){const H='koncert.hiphop';if(iv(H,'rh','rhs'))return i!==0?1:0;if(iv(H,'bm','bms'))return i!==3?1:0;if(iv(H,'jg','jgs'))return i!==2?1:0;
         const B=['b1','b2','b3','b4','b5','b6','b7','b8','b9'];for(let n=0;n<8;n++)if(iv(H,B[n],B[n+1]))return(n%2===0?i===1:i===0)?1:0}return 0};
     const solo=i=>i===0&&ur.id==='koncert.rock'&&cur==='rock'&&ur.t!=null&&iv('koncert.rock','solo','soloslut')?1:0;
@@ -984,7 +1005,8 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
     let loftV=0,efterSang=false;const loft=o=>{if(o.i!==1)return 0;if(!efterSang)return loftV;const u=CH.slutT==null?1:Math.min(1,(performance.now()/1000-CH.slutT)/.9),h=Math.max(0,bunkeH(o.x-CH.x)-.5);return mix(9.8,h,u*u*(3-2*u))};
     /* guitaristens højre arm, når han bytter hat for paryk: op til hatten, ud til siden med den, op igen med håret, og tilbage til guitaren */
     const hatArm=i=>{if(i!==0||!iC())return null;const u=ur.t-TT(C_,'paryk');if(u<0||u>1.7)return null;const K=[[0,0,0],[.4,3,1],[.5,3,1],[.8,1.7,1],[1,3,1],[1.2,3,1],[1.7,3,0]];for(let k=1;k<K.length;k++)if(u<=K[k][0]){const[a,ra,wa]=K[k-1],[b,rb,wb]=K[k],f=(u-a)/(b-a),e=f*f*(3-2*f);return{r:ra+(rb-ra)*e,w:wa+(wb-wa)*e}}return null};
-    return {chok:0,stille,solo,ryst,peg,loft,hatArm,tick(dt,beat){
+    const daekket=()=>CH.g.visible;
+    return {chok:0,stille,solo,ryst,peg,loft,hatArm,daekket,tick(dt,beat){
       /* æbleheksen */
       {const t=ur.t,on=iC()&&t>TT(C_,'ind')-.3&&t<TT(C_,'ud')+3.2;HX.g.visible=on;if(on){const ti=TT(C_,'ind'),tl=TT(C_,'loft'),tn=TT(C_,'nej'),tu=TT(C_,'ud'),e=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
         const ind=e((t-ti)/3),stamp=t>tu&&t<tu+.8,ud=e((t-tu-.8)/1.6),x=40-29*ind+36*ud,gaar=(t>ti&&t<ti+3)||(t>tu+.8&&t<tu+2.4);
@@ -1065,17 +1087,17 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
       const iv=setInterval(()=>{if(!levende()||!document.body.contains(bx)){clearInterval(iv);return}rydNye();if(aaben)tegn(false);/* en lille pil på scenen, når sangen passerer en ny markering */const id=ur.id;if(id&&NYE[id]&&ur.t!=null){if(forrigeT!=null&&ur.t>forrigeT&&ur.t-forrigeT<1)for(const m of NYE[id])if(m.t>forrigeT&&m.t<=ur.t)visPil(m.txt);forrigeT=ur.t}else forrigeT=null},120)}}
   /* Ulven hyler (AHUUU): sekunder i sangen, hvor han smider hovedet tilbage og strækker armen op */
   /* alle tidspunkter for sangenes events samlet ét sted; markeringsværktøjet kan rette dem, og rettelserne huskes på enheden, til de er lagt fast her (Kasper 28. nov.) */
-  const TID0={'koncert.country':[['ind','Æbleheksen kommer ind',74.2],['loft','Hun løfter kurven',78.6],['nej','Bandet ryster på hovedet',81.4],['ud','Hun bliver sur og haster ud',83.1],['paryk','Guitaristen tager parykken på',102.8],['peg','Forsangeren peger på parykken',169.6],['ryst','Guitaristen ryster på hovedet',170.8]],
+  const TID0={'koncert.country':[['ind','Æbleheksen kommer ind',74.2],['loft','Hun løfter kurven',78.6],['nej','Bandet ryster på hovedet',81.4],['ud','Hun bliver sur og haster ud',83.1],['paryk','Guitaristen tager parykken på',102.8],['peg','Forsangeren peger på parykken (alle holder pause)',166.3],['ryst','Guitaristen ryster på hovedet',168.8]],
     'koncert.disko':[['kun','Kun forsangeren',84.1],['alle','Alle igen',88.1],['chips','Chipsene begynder at falde',88.3],['begravet','Helt begravet',118.8],['hoved','Hovedet stikker op',122.4]],
     'koncert.klassisk':[['ind','Dragen kommer ind',78],['av','Første AV: armene op',79.6],['ud','Dragen går ud',84.4]],
     'koncert.hawaii':[['ind','Frøerne danser ind',102],['alle','Alle frøer sparker',121.8],['ude','Frøerne er ude',141]],
-    'koncert.rock':[['f1','Flammer',46],['f2','Flammer',75.6],['solo','Guitarsolo starter',82.5],['soloslut','Guitarsolo slut',88.3],['f3','Flammer',101.9],['f4','Flammer',102.8],['f5','Flammer',103.6],['kun','Kun forsangeren',109.1],['alle','Resten af bandet med igen',112.9],['f6','Flammer',125.7],['f7','Flammer',188.1],['f8','Flammer',194.6],['slut','Stikkerne flyver',203.7]],
-    'koncert.hiphop':[['h1','Ulvehyl 1',.2],['rh','Kun Rødhætte',35.8],['rhs','Alle igen',38.9],['bm','Kun Bedstemor',67.9],['bms','Alle igen',70.7],
+    'koncert.rock':[['f1','Flammer',46],['f2','Flammer',75.6],['solo','Guitarsolo starter',82.5],['soloslut','Guitarsolo slut',88.3],['f3','Flammer',101.9],['f4','Flammer',102.8],['f5','Flammer',103.6],['kun','Kun forsangeren',109.1],['alle','Resten af bandet med igen',112.9],['f6','Flammer',125.7],['f7','Flammer',188.1],['f8','Flammer',194.6],['slut','Stikkerne flyver',205.6]],
+    'koncert.hiphop':[['h1','Ulvehyl 1',.2],['h4','Ulven hyler igen',7.7],['h4s','Hylet stopper',13.5],['rh','Kun Rødhætte',35.8],['rhs','Alle igen',38.9],['bm','Kun Bedstemor',67.9],['bms','Alle igen',70.7],
       ['b1','Bridge: Rødhætte (Ulven står stille)',103.2],['b2','Ulven (Rødhætte står stille)',106.2],['b3','Rødhætte',109.5],['b4','Ulven',112.6],['b5','Rødhætte',115.9],['b6','Ulven',119],['b7','Rødhætte',122.1],['b8','Ulven',124.7],['b9','Alle',130],
       ['jg','Kun Jægeren',139.6],['jgs','Alle igen',142.2],['h2','Ulvehyl 2',190.9],['h3','Ulvehyl 3',194.2]]};
   /* tider2: de gamle rettelser er lagt fast i TID0 (28. nov.), og flammerne er nummereret om */let TIDR={};try{TIDR=JSON.parse(localStorage.getItem('magiske-mig-pap.tider2')||'{}')||{}}catch(_){TIDR={}}
   const TT=(id,k)=>{const r=TIDR[id]&&TIDR[id][k];if(typeof r==='number')return r;const e=(TID0[id]||[]).find(x=>x[0]===k);return e?e[2]:0};
-  const HYLD=[3.2,1.4,2.1],HYL={get 'koncert.hiphop'(){return['h1','h2','h3'].map((k,i)=>{const a=TT('koncert.hiphop',k);return[a,a+HYLD[i]]})}};let hylH=0;
+  const HYLD=[3.2,1.4,2.1],HYL={get 'koncert.hiphop'(){return['h1','h2','h3'].map((k,i)=>{const a=TT('koncert.hiphop',k);return[a,a+HYLD[i]]}).concat([[TT('koncert.hiphop','h4'),TT('koncert.hiphop','h4s')]])}};let hylH=0;
   const ur={id:null,t:0,dt:0};
   const slagFase=()=>{const L_=typeof LYD!=='undefined'?LYD:null,m0=L_&&L_.musikTid&&L_.musikTid();if(!m0||!m0.id){ur.id=null;return null}
     const lat=L_.forsinkelse?L_.forsinkelse():0,mt=m0.t-lat;if(ur.id!==m0.id||Math.abs(mt-ur.t)>.35){ur.id=m0.id;ur.t=mt}else{ur.t+=ur.dt;ur.t+=(mt-ur.t)*Math.min(1,ur.dt*1.5)}const m={id:m0.id,t:ur.t};const key=m.id.replace('koncert.','').replace(/^lounge(\d)$/,'lounge-$1'),a=SLAG[key];
@@ -1085,7 +1107,7 @@ const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const asp=w/h,needW=128,need
       if(walking){const[tx_,tz_]=o.q[0],dx=tx_-o.x,dz=tz_-o.z,d=Math.hypot(dx,dz),st=Math.min(d,13*dt);if(d<.05)o.q.shift();else{o.x+=dx/d*st;o.z+=dz/d*st;if(Math.abs(dx)>.2)o.dir=dx>0?1:-1;o.wp=(o.wp||0)+st}}
       else o.dir+=(1-o.dir)*Math.min(1,dt*8);
       const hop=walking?Math.abs(Math.sin((o.wp||0)*.55))*1.1:Math.abs(Math.sin(beat+o.i*.15))*.35*sp_*(1+1.6*o.solo);o.fy=(o.fy===undefined?floorY(o.x,o.z):o.fy+(floorY(o.x,o.z)-o.fy)*Math.min(1,dt*10));
-      o.G.position.set(o.x,OPEN.y0+.15+o.fy+hop+EVT.loft(o),o.z);o.G.scale.set(o.sc*(o.dir<0?-1:1),o.sc,o.sc);o.G.rotation.z=walking?.06*Math.sin((o.wp||0)*.55)*o.dir:0;{const u=bukT-o.i*.08,b=u>0&&u<1.7?Math.sin(Math.PI*u/1.7):0;o.G.rotation.x=walking?0:.6*b;o.head.rotation.x=walking?0:.3*b}
+      o.G.position.set(o.x,OPEN.y0+.15+o.fy+hop+EVT.loft(o),o.z);if(o.mode==='mic')o.armR.position.z=EVT.daekket()?.3:1.25;o.G.scale.set(o.sc*(o.dir<0?-1:1),o.sc,o.sc);o.G.rotation.z=walking?.06*Math.sin((o.wp||0)*.55)*o.dir:0;{const u=bukT-o.i*.08,b=u>0&&u<1.7?Math.sin(Math.PI*u/1.7):0;o.G.rotation.x=walking?0:.6*b;o.head.rotation.x=walking?0:.3*b}
       o.sh.position.set(o.x,OPEN.y0+.22+o.fy,o.z+.3);o.sh.material.opacity=1-hop*.25;
       o.head.rotation.z=.08*Math.sin(beat*.5+o.i)*sp_;if(o.mode==='rap'&&o.i===1){o.head.rotation.z+=.4*hylH;o.head.position.y=7.4+.6*hylH}else o.head.position.y=7.4;o.hatG.rotation.z=.06*Math.sin(beat*.5+o.i+1)*sp_;{const ry=EVT.ryst(o.i);if(ry>0)o.head.rotation.z+=.3*ry*Math.sin(t*15);const pg=EVT.peg(o.i);if(pg>0)o.head.rotation.z+=.22*pg}
       if(!walking){const hv=o.hv,k=sp_*(1+1.2*o.solo);if(o.mode==='guitar'){o.armR.rotation.z=hv.r+.16*Math.sin(beat*2)*k;o.armL.rotation.z=hv.l+.03*Math.sin(beat)*k;const ha=EVT.hatArm(o.i);if(ha)o.armR.rotation.z=mix(o.armR.rotation.z,ha.r,ha.w)}if(o.mode==='mic'){o.armL.rotation.z=hv.l+.3*Math.sin(beat*.5)*k;const pg=EVT.peg(o.i);if(pg>0)o.armL.rotation.z=mix(o.armL.rotation.z,-1.75+.12*Math.sin(t*9),pg)}if(o.mode==='rap'){o.armL.rotation.z=hv.l-.35*Math.abs(Math.sin(beat))*k;if(o.i===1)o.armL.rotation.z=mix(o.armL.rotation.z,-2.68,hylH)}if(o.mode==='dj'){o.armL.rotation.z=hv.l+.13*Math.sin(beat*2)*k;o.armR.rotation.z=hv.r+.1*Math.sin(beat*.5)*k}if(o.mode==='trommer'){o.armL.rotation.z=hv.l-.32*Math.max(0,Math.sin(beat))*k;o.armR.rotation.z=hv.r+.32*Math.max(0,Math.sin(beat+Math.PI))*k}if(o.mode==='bas'){o.armR.rotation.z=hv.r+.1*Math.sin(beat*2)*k;o.armL.rotation.z=hv.l+.03*Math.sin(beat*.5)*k}}if(o.chokOe){const c=walking?0:EVT.chok;o.chokOe.visible=c>.3;if(c>0){o.armL.rotation.z=mix(o.armL.rotation.z,-2.75,c);o.armR.rotation.z=mix(o.armR.rotation.z,2.75,c)}const sy=1+.3*c;if(c>0||o.chokS){o.chokS=c>0;o.armL.scale.y=(o.hvS?.l??1)*sy;o.armR.scale.y=(o.hvS?.r??1)*sy}}
@@ -1120,6 +1142,13 @@ const idle=()=>BAND.every(o=>!o.q.length);
   async function wish(k){if(busy||k===cur)return;busy=true;const nr=++oenskeNr;visValg(k);if(L_){L_.musik(null);await new Promise(r=>setTimeout(r,900));L_.fil('koncert.ud')}walkOut();await until(idle);if(L_)L_.taeppe();curtain.target=1;await until(()=>curtain.t>=1);setStyle(k);await new Promise(r=>setTimeout(r,450));if(L_)L_.taeppe();curtain.target=0;await until(()=>curtain.t<.12);walkIn();if(L_&&k!=='hygge')L_.klap();await until(idle);busy=false;
     if(!levende())return;const hjem=ms=>setTimeout(()=>{if(levende()&&nr===oenskeNr&&cur===k)wish('hygge')},ms);if(k==='hygge'){lounge(true);return}
     if(L_)L_.stemning(null);if(!(L_&&L_.sang('koncert.'+k,fejl=>{if(!levende()||nr!==oenskeNr)return;L_.stemning('stemning.koncert');if(fejl){hjem(0);return}setTimeout(()=>{if(!levende()||nr!==oenskeNr)return;buk();L_.klap()},700);hjem(4600)}))){if(L_)L_.stemning('stemning.koncert');lounge();hjem(typeof window!=='undefined'&&window.__koncertKort?1500:25000)}}
-  {const box_=document.getElementById('songs');for(const k in STY){if(k==='hygge')continue;const b=document.createElement('button');b.type='button';b.textContent=STY[k].n;b.dataset.k=k;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>wish(k));box_.appendChild(b)}}
+  /* hver ønskeknap har sin genres udseende (Kasper 30. nov.): pynten er ren tegning, teksten er knappens navn */
+  const PYNT={rock:'<i class="fl"><b></b><b></b><b></b><b></b><b></b></i><i class="nit n1"></i><i class="nit n2"></i><i class="nit n3"></i><i class="nit n4"></i>',
+    disko:'<i class="kugle"></i><i class="glim"></i>',
+    hawaii:'<i class="blomst"><b></b><b></b><b></b><b></b><b></b><u></u></i><i class="skoert"></i>',
+    klassisk:'<svg class="node" viewBox="0 0 24 24"><path d="M7 18.5a3 2.3 -20 1 1 0-.1zM18 16.5a3 2.3 -20 1 1 0-.1zM9.6 17.6V5.2l11-2.6v12.4" fill="none" stroke="#e8c25a" stroke-width="1.8"/><ellipse cx="7" cy="18" rx="3" ry="2.2" transform="rotate(-20 7 18)" fill="#e8c25a"/><ellipse cx="18" cy="16" rx="3" ry="2.2" transform="rotate(-20 18 16)" fill="#e8c25a"/><path d="M9.6 5.2l11-2.6v3l-11 2.6z" fill="#e8c25a"/></svg>',
+    country:'<i class="stjerne"></i>',
+    hiphop:'<i class="dryp d1"></i><i class="dryp d2"></i><i class="dryp d3"></i>'};
+  {const box_=document.getElementById('songs');for(const k in STY){if(k==='hygge')continue;const b=document.createElement('button');b.type='button';b.textContent=STY[k].n;b.dataset.k=k;b.className='g-'+k;if(PYNT[k]){const d=document.createElement('span');d.className='pynt';d.setAttribute('aria-hidden','true');d.innerHTML=PYNT[k];b.prepend(d)}b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>wish(k));box_.appendChild(b)}}
 
 </script>
