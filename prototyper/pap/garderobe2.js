@@ -65,7 +65,8 @@ let UD='hel',UDKLAR=false;const UDSNIT={hat:{x:FX,y:27.6,H:21,W:18},haar:{x:FX,y
 /* panelet er bredere end før: billederne af valgene skal kunne ses */
 const panelB=(w,h)=>h<=520?Math.min(.42*w,400):Math.min(.34*w,390);
 const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const Z=UDSNIT[UD];if(Z){const asp=w/h,wide=asp>1.25,pf=wide?(panelB(w,h)+24)/w:0,pb=wide?0:.4,HH=Math.max(Z.H/(1-pb),Z.W/(1-pf)/asp);c.fov=2*Math.atan(HH/2/CD)*180/Math.PI;c.position.set(Z.x,Z.y+1+CD*Math.sin(.1),CD*Math.cos(.1));c.lookAt(Z.x,Z.y,0);c.setViewOffset(w,h,pf*w/2,pb*h/2,w,h);return}
-  const wide=w/h>1.25,asp=w/h,panel=wide?panelB(w,h)/w+24/w:0,needH=wide?47:66,needW=wide?54/(1-panel):40;const H=Math.max(needH,needW/asp);c.fov=2*Math.atan(H/2/CD)*180/Math.PI;const cx=wide?-12.5+H*asp*panel/2:FX,cy=wide?19:9;c.position.set(cx,cy+1+CD*Math.sin(.1),CD*Math.cos(.1));c.lookAt(cx,cy,0)},P_:{aoR:.45,dof:[.05,.14],haze:[2,3,0],bloom:1.1,bg:'#120e1a'}});
+  const wide=w/h>1.25,asp=w/h,panel=wide?panelB(w,h)/w+24/w:0,needH=wide?47:66,needW=wide?54/(1-panel):40;const H=Math.max(needH,needW/asp);c.fov=2*Math.atan(H/2/CD)*180/Math.PI;const cx=wide?-12.5+H*asp*panel/2:FX,cy=wide?19:9;c.position.set(cx,cy+1+CD*Math.sin(.1),CD*Math.cos(.1));c.lookAt(cx,cy,0)},P_:{aoR:.45,dof:[.05,.14],haze:[2,3,0],bloom:1.1,bg:'#120e1a'},gem:()=>UD,gemId:'garderobe'});/* hvert udsnit (hel, hat, hår, ansigt, fod, dyr) bages kun første gang, man ser det (Kasper 30. nov.: Garderoben hakker) */
+if(typeof ctx!=='undefined'&&ctx.efter)ctx.efter.push(()=>{if(typeof bagGlem!=='undefined')bagGlem('garderobe')});
 (async()=>{try{try{await Promise.race([Promise.all(['Alegreya SC'].map(f=>document.fonts.load(`700 40px "${f}"`).catch(()=>{}))),new Promise(r=>setTimeout(r,2500))])}catch(_){}
   for(const b of BUILD){await new Promise(r=>setTimeout(r,0));if((typeof ctx!=='undefined')&&!ctx.alive)return;b()}
   FIG=makeFigure((typeof ctx!=='undefined')&&ctx.look?Object.assign({},ctx.look):{});UI.draw();FIG.shadow=true;FIG.G.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});FIG.G.position.set(FX,.35,1.5);live.add(FIG.G);setPet();
@@ -99,7 +100,11 @@ const PALET={tøj:TOEJ,hat:TOEJ,kappe:TOEJ,støvler:[...new Set([...TOEJ,'#2e283
 /* ---- billeder af valgene (Kasper 23. nov.: "Genovervej layout og design af menuen") ----
    Hvert valg vises som et lille billede af den rigtige ting i pap. En lille figur nr. to med heksens udseende (eller et kæledyr) fotograferes med
    valget på sit eget lærred. Billederne laves ét ad gangen for den side, man kigger på, og laves om, når heksen eller dyret skifter farve. */
-const BILLED=(()=>{const N=150;let r=null,sc=null,fig=null,kø=[],tid=0;const cam=new THREE.PerspectiveCamera(10,1,1,900);
+const BILLED=(()=>{const N=150;let r=null,sc=null,fig=null,kø=[],tid=0;
+  /* billeder, der er taget én gang, gemmes (også til næste besøg), så de ikke skal fotograferes igen */
+  const LAGER=(typeof window!=='undefined')?(window.__gardBilleder=window.__gardBilleder||new Map()):new Map(),LMAX=(typeof KVAL!=='undefined'&&KVAL.lav)?90:160;
+  const husk=(h,cv)=>{const c=document.createElement('canvas');c.width=c.height=cv.width;c.getContext('2d').drawImage(cv,0,0);LAGER.delete(h);LAGER.set(h,c);while(LAGER.size>LMAX)LAGER.delete(LAGER.keys().next().value)};
+  const fraLager=j=>{const c=LAGER.get(j.h);if(!c)return false;LAGER.delete(j.h);LAGER.set(j.h,c);const g=j.cv.getContext('2d');g.clearRect(0,0,j.cv.width,j.cv.height);g.drawImage(c,0,0);j.cv.dataset.h=j.h;j.cv.parentNode.classList.add('har');return true};const cam=new THREE.PerspectiveCamera(10,1,1,900);
   /* hvor billedet tages for hver side: midten (y), højden og x, og hvad der tages af (ingen hat, så man kan se håret og panden) */
   const ZONE={Hat:[29,17,0,{stav:false}],'Hår':[18.5,27,0,{hat:'ingen',stav:false}],Pande:[24.4,8.5,0,{hat:'ingen',stav:false}],Ansigt:[22.3,8.6,0,{hat:'ingen',stav:false}],'Øjne':[22.4,4.4,0,{hat:'ingen',stav:false}],Mund:[20.6,4.4,0,{hat:'ingen',stav:false}],
     'Tøj':[12,21,0,{stav:false}],Kappe:[14.5,31,0,{stav:false}],'Støvler':[2.4,7,0,{stav:false}],Ekstra:[17,30,1]};
@@ -113,8 +118,8 @@ const BILLED=(()=>{const N=150;let r=null,sc=null,fig=null,kø=[],tid=0;const ca
   function skyd(side,L,cv){stil(L);const[y,h,x]=ZONE[side];cam.fov=2*Math.atan(h/2/300)*180/Math.PI;cam.position.set(x,y,300);cam.lookAt(x,y,0);cam.updateProjectionMatrix();r.render(sc,cam);tegn(cv)}
   function skydDyr(P,cv){const p=makePet(P);sc.add(p.G);if(fig)fig.G.visible=false;const b=new THREE.Box3().setFromObject(p.G),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3()),h=Math.max(z.x,z.y)*1.12;
     cam.fov=2*Math.atan(h/2/300)*180/Math.PI;cam.position.set(c.x,c.y,300);cam.lookAt(c.x,c.y,0);cam.updateProjectionMatrix();r.render(sc,cam);tegn(cv);sc.remove(p.G);ryd(p.G);if(fig)fig.G.visible=true}
-  function næste(){tid=0;const j=kø.shift();if(!j)return;try{if(j.cv.isConnected&&init()){j.fn();j.cv.dataset.h=j.h;j.cv.parentNode.classList.add('har')}}catch(e){console.warn('billede',e)}if(kø.length)tid=setTimeout(næste,30)}
-  return{N,ZONE,bestil(jobs){kø=jobs.filter(j=>j.cv.dataset.h!==j.h);clearTimeout(tid);if(kø.length)tid=setTimeout(næste,60)},skyd,skydDyr,
+  function næste(){tid=0;const j=kø.shift();if(!j)return;try{if(j.cv.isConnected&&init()){j.fn();j.cv.dataset.h=j.h;j.cv.parentNode.classList.add('har');husk(j.h,j.cv)}}catch(e){console.warn('billede',e)}if(kø.length)tid=setTimeout(næste,45)}
+  return{N,ZONE,bestil(jobs){kø=jobs.filter(j=>j.cv.dataset.h!==j.h&&!fraLager(j));clearTimeout(tid);/* først når man har holdt en lille pause: hvert billede koster et hak, og de skal ikke komme, mens heksen hopper, eller mens man trykker sig gennem farverne */if(kø.length)tid=setTimeout(næste,kø.some(j=>!j.cv.dataset.h)?60:450)/* en side, man ser for første gang, får sine billeder med det samme */},skyd,skydDyr,
     ryd(){clearTimeout(tid);kø=[];if(fig){ryd(fig.G);fig=null}if(r){r.dispose();r.forceContextLoss();r=null}}}})();
 if(typeof ctx!=='undefined'&&ctx.efter)ctx.efter.push(()=>BILLED.ryd());
 /* ---- panelet: to faner som på en mappe (Heksen og Kæledyret), knapper med små tegninger, valgene som billeder og mange flere farver ---- */
@@ -127,9 +132,13 @@ const UI={draw(){}};{const tabs=document.getElementById('tabs'),opts=document.ge
   const laast=(key,v)=>(typeof ctx!=='undefined')&&ctx.owns&&!ctx.owns(typeof DYRK[key]==='string'?DYRK[key]:key,v);const valgt=(key)=>DYRK[key]?(PETL[key]||{kind:'kat',moenster:PETL.kind&&PETL.kind!=='kat'||PETL.a?'ingen':'sokker',pynt:'halsbånd'}[key]):(FIG?FIG.L[key]:LOOK0[key]);
   const farveNu=k=>{if(DYRK[k])return PETL[k];if(!FIG)return null;const L=FIG.L;return k==='hår'?L.hair&&L.hair[0]:k==='hud'?L.skin:k==='øjne'?null:(L.col||{})[k]};
   /* billederne til den side, man kigger på */
-  const billeder=()=>{const n=curTab,F=fliser[n];if(!F||!F.length||!FIG)return;const[key]=VALG[n];
-    if(DYRK[key]){const P=Object.assign({},PETL);delete P[key];const h=JSON.stringify(P);BILLED.bestil(F.map(({cv,v})=>({cv,h:h+v,fn:()=>BILLED.skydDyr(Object.assign({},PETL,{[key]:v,navn:''}),cv)})));return}
-    if(!BILLED.ZONE[n])return;const over=BILLED.ZONE[n][3]||{},L0=Object.assign({},FIG.L,over);delete L0[key];const h=JSON.stringify(L0);
+  /* hvad der ikke kan ses på en sides billeder, og derfor ikke skal få dem lavet om: støvlerne på hoved-billederne, hatten og ansigtet på støvle-billederne, hatten på tøjet */
+  const USET={Hat:['støvler'],Pande:['støvler'],Ansigt:['støvler'],'Øjne':['støvler'],Mund:['støvler'],'Støvler':['hat','pande','pupil','mund'],'Tøj':['hat']},USETFARVE={Hat:['støvler'],Pande:['støvler'],Ansigt:['støvler'],'Øjne':['støvler'],Mund:['støvler'],'Støvler':['hat'],'Tøj':['hat']};
+  const iSyne=cv=>{const a=cv.getBoundingClientRect(),o=opts.getBoundingClientRect();return a.bottom>o.top-60&&a.top<o.bottom+60};
+  {let st=0;opts.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>billeder(),160)},{passive:true})}
+  const billeder=()=>{const n=curTab,F0=fliser[n];if(!F0||!F0.length||!FIG)return;const F=F0.filter(f=>iSyne(f.cv)),[key]=VALG[n];if(!F.length)return;
+    if(DYRK[key]){const P=Object.assign({},PETL);delete P[key];delete P.navn;const h=n+'|'+JSON.stringify(P);BILLED.bestil(F.map(({cv,v})=>({cv,h:h+v,fn:()=>BILLED.skydDyr(Object.assign({},PETL,{[key]:v,navn:''}),cv)})));return}
+    if(!BILLED.ZONE[n])return;const over=BILLED.ZONE[n][3]||{},L0=Object.assign({},FIG.L,over);delete L0[key];for(const k of USET[n]||[])delete L0[k];if(L0.col&&USETFARVE[n]){L0.col=Object.assign({},L0.col);for(const k of USETFARVE[n])delete L0.col[k]}const h=n+'|'+JSON.stringify(L0);
     BILLED.bestil(F.map(({cv,v})=>({cv,h:h+v,fn:()=>BILLED.skyd(n,Object.assign({},FIG.L,over,{[key]:v}),cv)})))};
   UI.draw=()=>{for(const n in VALG){const[key,list]=VALG[n];(fliser[n]||[]).forEach(({b},i)=>{b.setAttribute('aria-pressed',String(valgt(key)===list[i][0]));b.classList.toggle('laas',laast(key,list[i][0]))})}
     for(const{k,row}of rækker){const c=farveNu(k);row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(!!c&&x.dataset.c===String(c).toLowerCase())))}billeder()};

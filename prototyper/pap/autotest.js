@@ -91,15 +91,16 @@
       begyndTrin('Koncertsalen ud');await hjem();await until(ude);return{gaa_ms:g}}],
     /* ind og ud af de samme steder to gange: kommer grafikken i hukommelsen tilbage til det samme, eller hober den sig op? */
     ['Ind og ud',async()=>{const liste=[];const STED=[['vaerelse','kollegie',null],['eliksir','skole','eliksir'],['kost','skole','kost'],['fald','skole','fald'],['boblepop','arkade','boblepop'],['tryl','arkade','tryl'],['dyrekoekken','dyr','dyrekoekken'],['koncert','koncert',null]];
-      for(let n=0;n<2;n++)for(const[id,hus,rum]of STED){if(stop)break;try{await ind(rum?(hus==='skole'?'gang':hus==='dyr'?'dyrepark':'arkade'):id,()=>S().enter(hus));if(rum)await ind(id,()=>S().enter(rum));await sleep(5000);await tilByen();await sleep(4000);const g=gl();liste.push(`${n+1}:${id}:${g?g.geo+'/'+g.tex:'-'}`);LOGr({trin:'Ind og ud: '+id,runde,besoeg:n+1,gl:g,heapMB:heap()});try{window.__log.nu()}catch(_){}}catch(e){liste.push(`${n+1}:${id}:fejl`);try{await tilByen()}catch(_){}}}
+      for(let n=0;n<2;n++)for(const[id,hus,rum]of STED){if(stop)break;try{const m1=await ind(rum?(hus==='skole'?'gang':hus==='dyr'?'dyrepark':'arkade'):id,()=>S().enter(hus)),m2=rum?await ind(id,()=>S().enter(rum)):null;await sleep(5000);const tu=performance.now();await tilByen();const m3=Math.round(performance.now()-tu);await sleep(4000);const g=gl();liste.push(`${n+1}:${id}:${g?g.geo+'/'+g.tex:'-'}`);LOGr({trin:'Ind og ud: '+id,runde,besoeg:n+1,ind_ms:m1,rum_ms:m2,ud_ms:m3,gl:g,heapMB:heap()});try{window.__log.nu()}catch(_){}}catch(e){liste.push(`${n+1}:${id}:fejl`);try{await tilByen()}catch(_){}}}
       return{byen_efter:liste}}],
     ['Kortet til sidst',async()=>{for(const p of[[-12.1,-10.6],[58.8,-2.4],[-30.5,-1.1],[10,19.6]]){try{window.__kort.goTo(p[0],p[1])}catch(_){}await sleep(5000)}return{}}]
   ];
 
   /* hvor langt den er nået, gemmes, så et nedbrud kan logges og testen fortsætte fra næste trin */
-  const SK='mm-autotest-status',gemStatus=(r,i)=>{try{localStorage.setItem(SK,JSON.stringify({runde:r,i,runder:A.runder,t:Date.now()}))}catch(_){}};
+  const SK='mm-autotest-status',gemStatus=(r,i)=>{try{localStorage.setItem(SK,JSON.stringify({runde:r,i,runder:A.runder,t:Date.now(),ver:window.__papver}))}catch(_){}};
   let fra=null;try{fra=JSON.parse(localStorage.getItem(SK)||'null')}catch(_){}
-  if(fra&&fra.runder===A.runder){const navn=(TRIN[fra.i]||[])[0]||'?';vis(`Autotesten gik ned under "${navn}" (runde ${fra.runde}). Tryk for at fortsætte fra næste trin.`);kn.textContent='Fortsæt autotest';A.fra=fra}else{try{localStorage.removeItem(SK)}catch(_){}}
+  /* kun en note fra samme udgave og fra den sidste time tæller som et nedbrud: 0.80 sprang hele turen over på grund af en gammel note fra 0.79 */
+  if(fra&&fra.runder===A.runder&&fra.ver===window.__papver&&Date.now()-fra.t<3600e3){const navn=(TRIN[fra.i]||[])[0]||'?';vis(`Autotesten gik ned under "${navn}" (runde ${fra.runde}). Tryk for at fortsætte fra næste trin.`);kn.textContent='Fortsæt autotest';A.fra=fra}else{try{localStorage.removeItem(SK)}catch(_){}}
   const enhed=()=>{let gpu=null;try{const g=window.__renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');gpu=g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)}catch(_){}
     return{ua:navigator.userAgent,gpu,skaerm:`${innerWidth}x${innerHeight}`,dpr:devicePixelRatio,kerner:navigator.hardwareConcurrency||null,hukommelseGB:navigator.deviceMemory||null,fuldskaerm:!!document.fullscreenElement}};
 

@@ -502,7 +502,10 @@ function samlStiv(root,skaan=[]){const S=new Set();for(const x of skaan)if(x)for
   enFarve(root);return n}
 
 /* ============ en scene der bages én gang (lys, skygger, kontaktskygger, dybde, glød) med et levende lag ovenpå ============ */
-function makeStage({cam,CD,fit,P_={},scene:bagt=scene,live:levende=live}){/* scenerne gives med, så flere rum kan leve i samme spil */P_=Object.assign({aoR:.75,dof:[.11,.3],haze:[1.08,1.45,.38],hazeC:[.075,.06,.16],bloom:1,bg:'#0d0a12'},P_);
+/* De færdige baggrunde af gangene (og Garderobens udsnit) gemmes, så de ikke skal bages igen, når man kommer tilbage fra et spil (Kasper 30. nov.:
+   over halvdelen af al ventetid var gangene, ca. 2 sekunder hver gang). Kun det færdige billede og dybden gemmes; højst et par stykker ad gangen. */
+const BAGLAGER=new Map();if(typeof window!=='undefined')window.__baglager=BAGLAGER;const bagGlem=id=>{for(const[k,e]of[...BAGLAGER])if(id==null||e.id===id){e.fin.dispose();e.dyb.dispose();BAGLAGER.delete(k)}};
+function makeStage({cam,CD,fit,P_={},scene:bagt=scene,live:levende=live,gem=null,gemId='rum'}){/* scenerne gives med, så flere rum kan leve i samme spil */P_=Object.assign({aoR:.75,dof:[.11,.3],haze:[1.08,1.45,.38],hazeC:[.075,.06,.16],bloom:1,bg:'#0d0a12'},P_);
   const blitSrc=()=>({depthTest:true,depthWrite:true,depthFunc:THREE.AlwaysDepth,toneMapped:false,
     uniforms:{tColor:{value:null},tDepth:{value:null},uOff:{value:new THREE.Vector2(0,0)},uScl:{value:new THREE.Vector2(1,1)}},
     vertexShader:`uniform vec2 uOff;uniform vec2 uScl;varying vec2 vUv;void main(){vUv=uOff+uv*uScl;gl_Position=vec4(position.xy,0.,1.);}`,
@@ -555,25 +558,39 @@ void main(){vec3 c=texture2D(tC,vUv).rgb;float z=lin(texture2D(tD,vUv).x);
     if(fin)fin.dispose();fin=RT(FW,FH,false);
     Object.assign(coM.uniforms,{});const u=coM.uniforms;u.tC.value=big.texture;u.tD.value=big.depthTexture;u.tAO.value=ao.texture;u.tB1.value=b1.texture;u.tB2.value=b2.texture;u.tDof.value=d1.texture;u.apx.value.set(2/FW,2/FH);u.near.value=cam.near;u.far.value=cam.far;u.seed.value=R(10);u.zf.value=CD;u.dofA.value=P_.dof[0];u.dofB.value=P_.dof[1];u.hz0.value=P_.haze[0];u.hz1.value=P_.haze[1];u.hzS.value=P_.haze[2];u.bloomK.value=P_.bloom;u.hzC.value.set(...P_.hazeC);
     pass(coM,fin);renderer.setRenderTarget(null);for(const r of tmp)r.dispose();return fin}
-  return{run,dispose(){q.geometry.dispose();if(fin)fin.dispose();fin=null;for(const m of[aoM,brM,blM,coM])m.dispose()}}})();
+  /* materialerne slippes ikke: så beholder grafikkortet de færdige programmer, og næste rum skal ikke oversætte dem igen */
+  return{run,giv(){const f=fin;fin=null;return f},dispose(){q.geometry.dispose();if(fin)fin.dispose();fin=null}}})();
   const blitScene=new THREE.Scene(),copyScene=new THREE.Scene();
   for(const[sc,mat]of[[blitScene,blitMat],[copyScene,copyMat]]){const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat);q.frustumCulled=false;sc.add(q)}
   renderer.setClearColor(P_.bg);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
-  let big=null,baked=false;const S={bakeMs:0};
-  let bagW=0,bagH=0;S.bake=function(){const t0=performance.now();if(typeof LOG!=='undefined')LOG.maerk('rum bages');const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;bagW=w;bagH=h;
+  let dyb=null,ejet=false,baked=false,tom=false;const S={bakeMs:0,dele:{}},tomFarve=new THREE.Color(P_.bg);
+  const slip=()=>{if(ejet){const f=POST.giv();if(f)f.dispose();if(dyb)dyb.dispose()}dyb=null;ejet=false};
+  let bagW=0,bagH=0;S.bake=function(){const t0=performance.now(),p0=renderer.info.programs?renderer.info.programs.length:0,x0=renderer.info.memory.textures;if(typeof LOG!=='undefined')LOG.maerk('rum bages');const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;bagW=w;bagH=h;
     renderer.setSize(w,h,false);cam.clearViewOffset();cam.aspect=w/h;fit(cam,w,h);cam.updateProjectionMatrix();cam.updateMatrixWorld();const d=renderer.getDrawingBufferSize(new THREE.Vector2());
-    const FW=d.x,FH=d.y;if(big)big.dispose();
-    big=new THREE.WebGLRenderTarget(FW,FH,{type:THREE.HalfFloatType,depthTexture:new THREE.DepthTexture(FW,FH)});
-    const tile=new THREE.WebGLRenderTarget(FW,FH,{samples:4,type:THREE.HalfFloatType,depthTexture:new THREE.DepthTexture(FW,FH)});
+    const FW=d.x,FH=d.y;
+    /* et rum, hvor alt bevæger sig (Faldskærm, Kosteflyvning), har intet at bage: baggrunden er én farve. Den findes i et bitte lille billede, og siden ryddes skærmen bare med den */
+    tom=true;bagt.traverse(o=>{if(o.isMesh||o.isSprite||o.isLine||o.isPoints)tom=false});
+    const nk=!tom&&gem?gem():null,noegle=nk!=null?gemId+'|'+nk+'|'+FW+'x'+FH:null;
+    if(noegle){const e=BAGLAGER.get(noegle);if(e){slip();BAGLAGER.delete(noegle);BAGLAGER.set(noegle,e);dyb=e.dyb;blitMat.uniforms.tColor.value=e.fin.texture;blitMat.uniforms.tDepth.value=dyb;
+      bagt.updateMatrixWorld(true);/* det bagte lag tegnes ikke, men tryk på det skal stadig ramme */baked=true;S.bakeMs=performance.now()-t0;S.dele={genbrugt:1};return}}
+    slip();const BW=tom?8:FW,BH=tom?8:FH;
+    const big=new THREE.WebGLRenderTarget(BW,BH,{type:THREE.HalfFloatType,depthTexture:new THREE.DepthTexture(BW,BH)});
+    const tile=new THREE.WebGLRenderTarget(BW,BH,{samples:4,type:THREE.HalfFloatType,depthTexture:new THREE.DepthTexture(BW,BH)});
     renderer.autoClear=false;renderer.shadowMap.enabled=true;renderer.shadowMap.needsUpdate=true;
-    renderer.setRenderTarget(tile);renderer.clear();renderer.render(bagt,cam);
+    renderer.setRenderTarget(tile);renderer.clear();renderer.render(bagt,cam);const t1=performance.now();
     copyMat.uniforms.tColor.value=tile.texture;copyMat.uniforms.tDepth.value=tile.depthTexture;
-    renderer.setRenderTarget(big);renderer.clear();renderer.render(copyScene,blitCam);renderer.setRenderTarget(null);tile.dispose();
-    const fin=POST.run(big,FW,FH);blitMat.uniforms.tColor.value=fin.texture;blitMat.uniforms.tDepth.value=big.depthTexture;baked=true;S.bakeMs=performance.now()-t0};
-  S.draw=function(){if(!baked)return;renderer.autoClear=false;renderer.setRenderTarget(null);renderer.clear(true,true,false);renderer.render(blitScene,blitCam);if(S.foerLive)S.foerLive();renderer.render(levende,cam)};
+    renderer.setRenderTarget(big);renderer.clear();renderer.render(copyScene,blitCam);renderer.setRenderTarget(null);tile.depthTexture.dispose();tile.dispose();
+    const fin=POST.run(big,BW,BH);
+    /* det store mellembillede skal ikke bruges mere; kun dybden beholdes */
+    dyb=big.depthTexture;big.depthTexture=null;big.dispose();
+    if(tom){const px=new Uint8Array(4);try{renderer.readRenderTargetPixels(fin,0,0,1,1,px);tomFarve.setRGB(px[0]/255,px[1]/255,px[2]/255,THREE.SRGBColorSpace)}catch(_){}renderer.setRenderTarget(null);const f=POST.giv();if(f)f.dispose();dyb.dispose();dyb=null;ejet=false}
+    else{blitMat.uniforms.tColor.value=fin.texture;blitMat.uniforms.tDepth.value=dyb;
+      if(noegle){POST.giv();fin.texture.userData.gemt=dyb.userData.gemt=true;/* oprydningen ved rumskift skal lade dem være */BAGLAGER.set(noegle,{id:gemId,fin,dyb});ejet=false;const maks=typeof KVAL!=='undefined'&&KVAL.lav?2:3;while(BAGLAGER.size>maks){const[k,e]=BAGLAGER.entries().next().value;e.fin.dispose();e.dyb.dispose();BAGLAGER.delete(k)}}else ejet=true}
+    baked=true;S.bakeMs=performance.now()-t0;S.dele={tegnet:Math.round(t1-t0),efter:Math.round(performance.now()-t1),nyeProg:(renderer.info.programs?renderer.info.programs.length:0)-p0,nyeTex:renderer.info.memory.textures-x0,tom:tom?1:undefined}};
+  S.draw=function(){if(!baked)return;renderer.autoClear=false;renderer.setRenderTarget(null);if(tom){renderer.setClearColor(tomFarve,1);renderer.clear(true,true,false)}else{renderer.clear(true,true,false);renderer.render(blitScene,blitCam)}if(S.foerLive)S.foerLive();renderer.render(levende,cam)};
   let rt=0;const nyStr=()=>{clearTimeout(rt);if(window.__frys){rt=setTimeout(nyStr,500);return}if(stage.clientWidth===bagW&&stage.clientHeight===bagH)return;S.bake()};const ro=new ResizeObserver(()=>{if(!baked)return;clearTimeout(rt);rt=setTimeout(nyStr,250)});ro.observe(stage);
   /* når rummet forlades: slip billederne igen, så næste rum har pladsen */
-  S.dispose=function(){ro.disconnect();clearTimeout(rt);baked=false;if(big){big.depthTexture.dispose();big.dispose();big=null}POST.dispose();blitMat.dispose();copyMat.dispose();for(const sc of[blitScene,copyScene])sc.children[0].geometry.dispose()};
+  S.dispose=function(){ro.disconnect();clearTimeout(rt);baked=false;slip();POST.dispose();for(const sc of[blitScene,copyScene])sc.children[0].geometry.dispose()};
   return S}
 
 /* ============ figurer af papir med led: heksen (udkast A), hendes tøj og byens folk ============
@@ -1200,7 +1217,8 @@ let UD='hel',UDKLAR=false;const UDSNIT={hat:{x:FX,y:27.6,H:21,W:18},haar:{x:FX,y
 /* panelet er bredere end før: billederne af valgene skal kunne ses */
 const panelB=(w,h)=>h<=520?Math.min(.42*w,400):Math.min(.34*w,390);
 const ST=makeStage({scene,live,cam,CD,fit:(c,w,h)=>{const Z=UDSNIT[UD];if(Z){const asp=w/h,wide=asp>1.25,pf=wide?(panelB(w,h)+24)/w:0,pb=wide?0:.4,HH=Math.max(Z.H/(1-pb),Z.W/(1-pf)/asp);c.fov=2*Math.atan(HH/2/CD)*180/Math.PI;c.position.set(Z.x,Z.y+1+CD*Math.sin(.1),CD*Math.cos(.1));c.lookAt(Z.x,Z.y,0);c.setViewOffset(w,h,pf*w/2,pb*h/2,w,h);return}
-  const wide=w/h>1.25,asp=w/h,panel=wide?panelB(w,h)/w+24/w:0,needH=wide?47:66,needW=wide?54/(1-panel):40;const H=Math.max(needH,needW/asp);c.fov=2*Math.atan(H/2/CD)*180/Math.PI;const cx=wide?-12.5+H*asp*panel/2:FX,cy=wide?19:9;c.position.set(cx,cy+1+CD*Math.sin(.1),CD*Math.cos(.1));c.lookAt(cx,cy,0)},P_:{aoR:.45,dof:[.05,.14],haze:[2,3,0],bloom:1.1,bg:'#120e1a'}});
+  const wide=w/h>1.25,asp=w/h,panel=wide?panelB(w,h)/w+24/w:0,needH=wide?47:66,needW=wide?54/(1-panel):40;const H=Math.max(needH,needW/asp);c.fov=2*Math.atan(H/2/CD)*180/Math.PI;const cx=wide?-12.5+H*asp*panel/2:FX,cy=wide?19:9;c.position.set(cx,cy+1+CD*Math.sin(.1),CD*Math.cos(.1));c.lookAt(cx,cy,0)},P_:{aoR:.45,dof:[.05,.14],haze:[2,3,0],bloom:1.1,bg:'#120e1a'},gem:()=>UD,gemId:'garderobe'});/* hvert udsnit (hel, hat, hår, ansigt, fod, dyr) bages kun første gang, man ser det (Kasper 30. nov.: Garderoben hakker) */
+if(typeof ctx!=='undefined'&&ctx.efter)ctx.efter.push(()=>{if(typeof bagGlem!=='undefined')bagGlem('garderobe')});
 (async()=>{try{try{await Promise.race([Promise.all(['Alegreya SC'].map(f=>document.fonts.load(`700 40px "${f}"`).catch(()=>{}))),new Promise(r=>setTimeout(r,2500))])}catch(_){}
   for(const b of BUILD){await new Promise(r=>setTimeout(r,0));if((typeof ctx!=='undefined')&&!ctx.alive)return;b()}
   FIG=makeFigure((typeof ctx!=='undefined')&&ctx.look?Object.assign({},ctx.look):{});UI.draw();FIG.shadow=true;FIG.G.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});FIG.G.position.set(FX,.35,1.5);live.add(FIG.G);setPet();
@@ -1234,7 +1252,11 @@ const PALET={tøj:TOEJ,hat:TOEJ,kappe:TOEJ,støvler:[...new Set([...TOEJ,'#2e283
 /* ---- billeder af valgene (Kasper 23. nov.: "Genovervej layout og design af menuen") ----
    Hvert valg vises som et lille billede af den rigtige ting i pap. En lille figur nr. to med heksens udseende (eller et kæledyr) fotograferes med
    valget på sit eget lærred. Billederne laves ét ad gangen for den side, man kigger på, og laves om, når heksen eller dyret skifter farve. */
-const BILLED=(()=>{const N=150;let r=null,sc=null,fig=null,kø=[],tid=0;const cam=new THREE.PerspectiveCamera(10,1,1,900);
+const BILLED=(()=>{const N=150;let r=null,sc=null,fig=null,kø=[],tid=0;
+  /* billeder, der er taget én gang, gemmes (også til næste besøg), så de ikke skal fotograferes igen */
+  const LAGER=(typeof window!=='undefined')?(window.__gardBilleder=window.__gardBilleder||new Map()):new Map(),LMAX=(typeof KVAL!=='undefined'&&KVAL.lav)?90:160;
+  const husk=(h,cv)=>{const c=document.createElement('canvas');c.width=c.height=cv.width;c.getContext('2d').drawImage(cv,0,0);LAGER.delete(h);LAGER.set(h,c);while(LAGER.size>LMAX)LAGER.delete(LAGER.keys().next().value)};
+  const fraLager=j=>{const c=LAGER.get(j.h);if(!c)return false;LAGER.delete(j.h);LAGER.set(j.h,c);const g=j.cv.getContext('2d');g.clearRect(0,0,j.cv.width,j.cv.height);g.drawImage(c,0,0);j.cv.dataset.h=j.h;j.cv.parentNode.classList.add('har');return true};const cam=new THREE.PerspectiveCamera(10,1,1,900);
   /* hvor billedet tages for hver side: midten (y), højden og x, og hvad der tages af (ingen hat, så man kan se håret og panden) */
   const ZONE={Hat:[29,17,0,{stav:false}],'Hår':[18.5,27,0,{hat:'ingen',stav:false}],Pande:[24.4,8.5,0,{hat:'ingen',stav:false}],Ansigt:[22.3,8.6,0,{hat:'ingen',stav:false}],'Øjne':[22.4,4.4,0,{hat:'ingen',stav:false}],Mund:[20.6,4.4,0,{hat:'ingen',stav:false}],
     'Tøj':[12,21,0,{stav:false}],Kappe:[14.5,31,0,{stav:false}],'Støvler':[2.4,7,0,{stav:false}],Ekstra:[17,30,1]};
@@ -1248,8 +1270,8 @@ const BILLED=(()=>{const N=150;let r=null,sc=null,fig=null,kø=[],tid=0;const ca
   function skyd(side,L,cv){stil(L);const[y,h,x]=ZONE[side];cam.fov=2*Math.atan(h/2/300)*180/Math.PI;cam.position.set(x,y,300);cam.lookAt(x,y,0);cam.updateProjectionMatrix();r.render(sc,cam);tegn(cv)}
   function skydDyr(P,cv){const p=makePet(P);sc.add(p.G);if(fig)fig.G.visible=false;const b=new THREE.Box3().setFromObject(p.G),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3()),h=Math.max(z.x,z.y)*1.12;
     cam.fov=2*Math.atan(h/2/300)*180/Math.PI;cam.position.set(c.x,c.y,300);cam.lookAt(c.x,c.y,0);cam.updateProjectionMatrix();r.render(sc,cam);tegn(cv);sc.remove(p.G);ryd(p.G);if(fig)fig.G.visible=true}
-  function næste(){tid=0;const j=kø.shift();if(!j)return;try{if(j.cv.isConnected&&init()){j.fn();j.cv.dataset.h=j.h;j.cv.parentNode.classList.add('har')}}catch(e){console.warn('billede',e)}if(kø.length)tid=setTimeout(næste,30)}
-  return{N,ZONE,bestil(jobs){kø=jobs.filter(j=>j.cv.dataset.h!==j.h);clearTimeout(tid);if(kø.length)tid=setTimeout(næste,60)},skyd,skydDyr,
+  function næste(){tid=0;const j=kø.shift();if(!j)return;try{if(j.cv.isConnected&&init()){j.fn();j.cv.dataset.h=j.h;j.cv.parentNode.classList.add('har');husk(j.h,j.cv)}}catch(e){console.warn('billede',e)}if(kø.length)tid=setTimeout(næste,45)}
+  return{N,ZONE,bestil(jobs){kø=jobs.filter(j=>j.cv.dataset.h!==j.h&&!fraLager(j));clearTimeout(tid);/* først når man har holdt en lille pause: hvert billede koster et hak, og de skal ikke komme, mens heksen hopper, eller mens man trykker sig gennem farverne */if(kø.length)tid=setTimeout(næste,kø.some(j=>!j.cv.dataset.h)?60:450)/* en side, man ser for første gang, får sine billeder med det samme */},skyd,skydDyr,
     ryd(){clearTimeout(tid);kø=[];if(fig){ryd(fig.G);fig=null}if(r){r.dispose();r.forceContextLoss();r=null}}}})();
 if(typeof ctx!=='undefined'&&ctx.efter)ctx.efter.push(()=>BILLED.ryd());
 /* ---- panelet: to faner som på en mappe (Heksen og Kæledyret), knapper med små tegninger, valgene som billeder og mange flere farver ---- */
@@ -1262,9 +1284,13 @@ const UI={draw(){}};{const tabs=document.getElementById('tabs'),opts=document.ge
   const laast=(key,v)=>(typeof ctx!=='undefined')&&ctx.owns&&!ctx.owns(typeof DYRK[key]==='string'?DYRK[key]:key,v);const valgt=(key)=>DYRK[key]?(PETL[key]||{kind:'kat',moenster:PETL.kind&&PETL.kind!=='kat'||PETL.a?'ingen':'sokker',pynt:'halsbånd'}[key]):(FIG?FIG.L[key]:LOOK0[key]);
   const farveNu=k=>{if(DYRK[k])return PETL[k];if(!FIG)return null;const L=FIG.L;return k==='hår'?L.hair&&L.hair[0]:k==='hud'?L.skin:k==='øjne'?null:(L.col||{})[k]};
   /* billederne til den side, man kigger på */
-  const billeder=()=>{const n=curTab,F=fliser[n];if(!F||!F.length||!FIG)return;const[key]=VALG[n];
-    if(DYRK[key]){const P=Object.assign({},PETL);delete P[key];const h=JSON.stringify(P);BILLED.bestil(F.map(({cv,v})=>({cv,h:h+v,fn:()=>BILLED.skydDyr(Object.assign({},PETL,{[key]:v,navn:''}),cv)})));return}
-    if(!BILLED.ZONE[n])return;const over=BILLED.ZONE[n][3]||{},L0=Object.assign({},FIG.L,over);delete L0[key];const h=JSON.stringify(L0);
+  /* hvad der ikke kan ses på en sides billeder, og derfor ikke skal få dem lavet om: støvlerne på hoved-billederne, hatten og ansigtet på støvle-billederne, hatten på tøjet */
+  const USET={Hat:['støvler'],Pande:['støvler'],Ansigt:['støvler'],'Øjne':['støvler'],Mund:['støvler'],'Støvler':['hat','pande','pupil','mund'],'Tøj':['hat']},USETFARVE={Hat:['støvler'],Pande:['støvler'],Ansigt:['støvler'],'Øjne':['støvler'],Mund:['støvler'],'Støvler':['hat'],'Tøj':['hat']};
+  const iSyne=cv=>{const a=cv.getBoundingClientRect(),o=opts.getBoundingClientRect();return a.bottom>o.top-60&&a.top<o.bottom+60};
+  {let st=0;opts.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>billeder(),160)},{passive:true})}
+  const billeder=()=>{const n=curTab,F0=fliser[n];if(!F0||!F0.length||!FIG)return;const F=F0.filter(f=>iSyne(f.cv)),[key]=VALG[n];if(!F.length)return;
+    if(DYRK[key]){const P=Object.assign({},PETL);delete P[key];delete P.navn;const h=n+'|'+JSON.stringify(P);BILLED.bestil(F.map(({cv,v})=>({cv,h:h+v,fn:()=>BILLED.skydDyr(Object.assign({},PETL,{[key]:v,navn:''}),cv)})));return}
+    if(!BILLED.ZONE[n])return;const over=BILLED.ZONE[n][3]||{},L0=Object.assign({},FIG.L,over);delete L0[key];for(const k of USET[n]||[])delete L0[k];if(L0.col&&USETFARVE[n]){L0.col=Object.assign({},L0.col);for(const k of USETFARVE[n])delete L0.col[k]}const h=n+'|'+JSON.stringify(L0);
     BILLED.bestil(F.map(({cv,v})=>({cv,h:h+v,fn:()=>BILLED.skyd(n,Object.assign({},FIG.L,over,{[key]:v}),cv)})))};
   UI.draw=()=>{for(const n in VALG){const[key,list]=VALG[n];(fliser[n]||[]).forEach(({b},i)=>{b.setAttribute('aria-pressed',String(valgt(key)===list[i][0]));b.classList.toggle('laas',laast(key,list[i][0]))})}
     for(const{k,row}of rækker){const c=farveNu(k);row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(!!c&&x.dataset.c===String(c).toLowerCase())))}billeder()};

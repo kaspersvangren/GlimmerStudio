@@ -4,6 +4,8 @@ const glowSprite=(col,size)=>{const c=cv(64,64),g=c.getContext('2d'),gr=g.create
 const fitBox=(W,H,cx,cy,{panel=false,tilt=.1,CD=150}={})=>(c,w,h)=>{const asp=w/h,pf=panel&&asp>1.25?(Math.min(.3*w,340)+24)/w:0,HH=Math.max(H,W/(1-pf)/asp);c.fov=2*Math.atan(HH/2/CD)*180/Math.PI;const x=cx+HH*asp*pf/2;c.position.set(x,cy+1+CD*Math.sin(tilt),CD*Math.cos(tilt));c.lookAt(x,cy,0)};
 /* fjerner alt i en gruppe og slipper det, den selv har malet */
 const emptyGroup=g=>{g.traverse(q=>{if(q===g)return;if(q.geometry&&!q.isSprite)q.geometry.dispose();for(const m of(q.material?(Array.isArray(q.material)?q.material:[q.material]):[]))if(m.userData&&m.userData.own){if(m.map)m.map.dispose();if(m.bumpMap)m.bumpMap.dispose();m.dispose()}});g.clear()};
+/* gangene ser ens ud, hver gang man kommer tilbage, så deres bagte baggrund gemmes (se BAGLAGER). Nøglen er det, baggrunden afhænger af */
+const BAGNOEGLE={gang:()=>'',arkade:()=>'',dyrepark:()=>{try{const U=SPIL.data.unger||{};let n=0;for(const k in U)n+=U[k].h||0;return JSON.stringify([SPIL.har.filter(x=>String(x).startsWith('dyr:')),n,SPIL.data.aegMax||0])}catch(_){return null}}};
 function makeRoom(ctx,o){
   const scene=new THREE.Scene(),live=new THREE.Scene(),bg=o.bg||'#120e1a';scene.background=new THREE.Color(bg);
   scene.environment=live.environment=ctx.env;scene.environmentIntensity=.3;live.environmentIntensity=.35;
@@ -11,7 +13,7 @@ function makeRoom(ctx,o){
   let lysL=null;for(const sc of[scene,live]){const k=new THREE.DirectionalLight(K.col,K.i);if(sc===live)lysL=k;k.position.set(...K.pos);k.target.position.set(...K.tgt);sc.add(k,k.target);k.castShadow=true;k.shadow.mapSize.set(2048,2048);Object.assign(k.shadow.camera,{left:K.box[0],right:K.box[1],top:K.box[2],bottom:K.box[3],near:40,far:280});k.shadow.bias=-.0006;k.shadow.normalBias=.05;k.shadow.radius=2.5}
   scene.add(new THREE.HemisphereLight(o.sky||'#b8a8ff',o.ground||'#3a2a20',o.amb||.5));live.add(new THREE.HemisphereLight(o.sky||'#c8b8ff',o.ground||'#4a3628',(o.amb||.5)+.25));{const r=new THREE.DirectionalLight('#9fb6ff',.5);r.position.set(50,40,-40);live.add(r)}
   const CD=150,cam=new THREE.PerspectiveCamera(30,1,20,600);
-  const ST=makeStage({scene,live,cam,CD,fit:o.fit,P_:Object.assign({aoR:.45,dof:[.05,.14],haze:[2,3,0],bloom:1.1,bg},o.P_)});
+  const ST=makeStage({scene,live,cam,CD,fit:o.fit,P_:Object.assign({aoR:.45,dof:[.05,.14],haze:[2,3,0],bloom:1.1,bg},o.P_),gem:BAGNOEGLE[ctx.id]||null,gemId:ctx.id||'rum'});
   const Rm={ctx,scene,live,cam,ST,t:0,glows:[],taps:[],ready:false};ctx.room={scenes:[scene,live],ST,cam};
   /* lysskær der blafrer lidt */
   Rm.glow=(x,y,z,col,size,flick=false,parent=live)=>{const s=glowSprite(col,size);s.position.set(x,y,z);parent.add(s);const g={s,size,flick,ph:R(TAU)};Rm.glows.push(g);return g};
@@ -25,7 +27,7 @@ function makeRoom(ctx,o){
   Rm.rebake=()=>{if(Rm.ready)ST.bake()};
   /* kvaliteten: se KVAL i spil0.js */
   const PR0=renderer.getPixelRatio(),rid=ctx.id||'rum';let niv=typeof KVAL!=='undefined'?Math.min(3,KVAL.niveau(rid)):0,skN=0,skHver=1;
-  const anvend=n=>{const pr=PR0*[1,1,.8,.65][n];skHver=[1,2,3,0][n];const sz=n?1024:2048;if(lysL){lysL.castShadow=n<3;if(lysL.shadow.mapSize.x!==sz){lysL.shadow.mapSize.set(sz,sz);if(lysL.shadow.map){lysL.shadow.map.dispose();lysL.shadow.map=null}}}
+  const anvend=n=>{const pr=PR0*[1,1,.8,.65][n];skHver=[1,2,3,0][n];const sz=n?1024:2048;if(lysL){lysL.castShadow=n<3&&o.skygger!==false;if(lysL.shadow.mapSize.x!==sz){lysL.shadow.mapSize.set(sz,sz);if(lysL.shadow.map){lysL.shadow.map.dispose();lysL.shadow.map=null}}}
     renderer.shadowMap.autoUpdate=skHver===1;const skift=Math.abs(renderer.getPixelRatio()-pr)>.01;if(skift)renderer.setPixelRatio(pr);return skift};
   ST.foerLive=()=>{if(skHver>1)renderer.shadowMap.needsUpdate=(++skN%skHver)===0};
   anvend(niv);Rm.niveau=()=>niv;
@@ -48,7 +50,7 @@ function makeRoom(ctx,o){
   el.addEventListener('pointerdown',onDown);addEventListener('pointermove',onMove);addEventListener('pointerup',onUp);addEventListener('pointercancel',onUp);
   ctx.cleanup=()=>{el.removeEventListener('pointerdown',onDown);removeEventListener('pointermove',onMove);removeEventListener('pointerup',onUp);removeEventListener('pointercancel',onUp)};
   (async()=>{try{await SKRIFTER;const t0=performance.now();for(const s of(o.build(Rm)||[])){await new Promise(r=>setTimeout(r,0));if(!ctx.alive)return;s()}
-    /* hvert stykke papir i det levende lag tegnes i én omgang i stedet for tre, når siderne er samme slags papir */if(!ctx.helFarve&&!window.__udenEnFarve)enFarve(live);Rm.shadows(live);const t1=performance.now();ST.bake();Rm.ready=true;window.__rumRm=Rm;window.__rumtid={malet:Math.round(t1-t0),bagt:Math.round(performance.now()-t1)};ctx.ready();let last=performance.now();maalFra=last+1500;
+    /* hvert stykke papir i det levende lag tegnes i én omgang i stedet for tre, når siderne er samme slags papir */if(!ctx.helFarve&&!window.__udenEnFarve)enFarve(live);Rm.shadows(live);const t1=performance.now();ST.bake();Rm.ready=true;window.__rumRm=Rm;window.__rumtid=Object.assign({malet:Math.round(t1-t0),bagt:Math.round(performance.now()-t1)},ST.dele||{});ctx.ready();let last=performance.now();maalFra=last+1500;
     const loop=now=>{if(!ctx.alive)return;requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.max(0,Math.min(.05,raw));last=now;maalTik(raw,now);Rm.t+=dt;
       for(const g of Rm.glows){const f=g.flick?(.9+.1*Math.sin(Rm.t*9+g.ph)*Math.sin(Rm.t*5.1+g.ph)):(.93+.07*Math.sin(Rm.t*2+g.ph));g.s.scale.set(g.size*f,g.size*f,1)}
       for(const q of sp){q.t+=dt;if(q.t>1){q.s.visible=false;continue}q.s.visible=q.t>0;q.s.position.set(q.x+q.vx*q.t,q.y+q.vy*q.t-5*q.t*q.t,q.z);const zz=(1-q.t)*1.8;q.s.scale.set(zz,zz,1)}

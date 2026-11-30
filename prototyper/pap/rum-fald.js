@@ -69,9 +69,9 @@ ROOMS.fald=function(ctx){
         P.fill(rot(box(x-w/2+2,y-h/2-2,x+w/2+2,y+h/2-2),x,y,ro),'#1e2a18',.35);P.fill(rot(box(x-w/2,y-h/2,x+w/2,y),x,y,ro),hexOf(shade(c,-.18)),1);P.fill(rot(box(x-w/2,y,x+w/2,y+h/2),x,y,ro),c,1)}
       {const x=170,y=310,w=140,h=110;P.fill(box(x+5,-y-h-6+2*y,x+w+5,-y-6+2*y),'#1e2a18',.3);P.fill(box(x,y-h,x+w,y),'#9a94bc',1);P.fill(box(x+14,y-h+14,x+w-14,y-14),'#7a8a64',1);P.fill(box(x+44,y-62,x+96,y-22),'#6a3a88',1);
         for(const[tx,ty]of[[x,y],[x+w,y],[x,y-h],[x+w,y-h]]){P.fill(circ(tx+4,ty-5,17,17,16),'#1e2a18',.3);P.fill(circ(tx,ty,17,17,16),'#6a3a88',1)}}};
-    P2(J,T,{t:.5,s:1,cap:1024,paint:P=>{P.flat('#62904f',T);land(P,srng(7))}},0);
+    P2(J,T,{t:.5,s:1,cap:1024,paint:P=>{P.flat('#62904f',T);land(P,srng(7))}},0).userData.land=true;
     /* det samme land en gang til, fint malet, i området omkring målet, hvor man kommer tæt på */
-    {const N=box(-640,-640,640,640);P2(J,N,{t:.2,s:4,cap:1024,paint:P=>{P.flat('#62904f',N);land(P,srng(7))}},.3)}
+    {const N=box(-640,-640,640,640);P2(J,N,{t:.2,s:4,cap:1024,paint:P=>{P.flat('#62904f',N);land(P,srng(7))}},.3).userData.land=true}
     /* engen om målet */
     const E=circ(0,0,124,108,48);P2(J,E,{t:.3,s:16,cap:1024,paint:P=>{P.wash('#74a462',E,{top:'#80ae6a',edge:.4,clouds:6});P.fill(circ(0,0,92,80,40),'#7fb06c',.8);
       for(let i=0;i<420;i++){const a=r()*TAU,d=24+r()*90;P.fill(circ(Math.cos(a)*d,Math.sin(a)*d*.87,.35+r()*.3,.35+r()*.3,6),['#ffe27a','#ffffff','#ff8fc7','#c79bff'][i%4],.9)}
@@ -300,9 +300,12 @@ ROOMS.fald=function(ctx){
   const kd=e=>{if(!S)return;if(e.key.startsWith('Arrow')){e.preventDefault();S.keys[e.key]=true}if(e.key===' '||e.key==='Enter'){if(S.run==='kort')begynd();else if(S.run==='intro')S.t=Math.max(S.t,T_UP)}},ku=e=>{if(S)S.keys[e.key]=false};
   el.addEventListener('pointerdown',pd);addEventListener('pointermove',pm);addEventListener('pointerup',pu);addEventListener('pointercancel',pu);addEventListener('keydown',kd);addEventListener('keyup',ku);
   /* ---------- rummet ---------- */
-  const OPT={bg:'#bfe0f0',fit:(c,w,h)=>{const asp=w/h,HH=Math.max(50,88/asp);c.fov=2*Math.atan(HH/2/CD)*180/Math.PI;c.position.set(0,0,CD);c.lookAt(0,0,0)},sky:'#ffffff',ground:'#8a9a70',amb:1.05,
+  const JORDLYS=[1.16,1.1,1.16];/* afstemt mod det gamle udseende: det simple lys mangler genskæret fra omgivelserne */
+  const OPT={skygger:false,bg:'#bfe0f0',fit:(c,w,h)=>{const asp=w/h,HH=Math.max(50,88/asp);c.fov=2*Math.atan(HH/2/CD)*180/Math.PI;c.position.set(0,0,CD);c.lookAt(0,0,0)},sky:'#ffffff',ground:'#8a9a70',amb:1.05,
     key:{col:'#fff4e0',i:1.5,pos:[-60,80,200],tgt:[0,0,-100],box:[-80,80,60,-60]},P_:{dof:[0,0],haze:[0,0,0]},
     build:R_=>[()=>{Rm=R_;rod=new THREE.Group();Rm.live.add(rod);jord=new THREE.Group();rod.add(jord);bygJord(jord);
+        /* landet ses fra flere kilometers højde og fylder hele skærmen: det males med simpelt lys og uden papirets struktur, som ikke kan ses derfra (Kasper 30. nov.: Faldskærm hakker på tabletten) */
+        jord.traverse(q=>{if(window.__gammelJord||!q.isMesh||!Array.isArray(q.material)||!q.userData.land)return;q.material=q.material.map(m=>{if(!(m.userData&&m.userData.own&&m.map))return m;if(m.bumpMap)m.bumpMap.dispose();const n=new THREE.MeshLambertMaterial({map:m.map,color:new THREE.Color(...JORDLYS)});n.userData.own=true;return n})});
         skygge=new THREE.Group();{const sk=bygSkaerm();sk.userData.fod.visible=false;sk.traverse(q=>{if(q.isMesh){q.material=new THREE.MeshBasicMaterial({color:'#10200c',transparent:true,opacity:.28,depthWrite:false});q.userData.noShadow=true}});skygge.add(sk)}jord.add(skygge);skygge.visible=false},
       ()=>{bygTmpl();tmpl.strib=new THREE.BoxGeometry(.18,.18,9);tmpl.stribM=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.55});
         dis=new THREE.Mesh(new THREE.PlaneGeometry(2000,1400),new THREE.MeshBasicMaterial({color:'#e6f2fa',transparent:true,opacity:.6,depthWrite:false}));dis.position.z=ZG+25;dis.userData.noShadow=true;rod.add(dis);
