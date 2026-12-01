@@ -1361,7 +1361,7 @@ const C={skin:'#f7d8c4',skinSh:'#e6b29a',hair:'#eab84e',hairLt:'#f8dc8c',hairDk:
 let FRES=1;
 const fp=(parent,shape,o,z=0)=>put(parent,piece(shape,Object.assign({edge:o.mat?undefined:hexOf(shade(hexOf(o.color||o.ed||'#5a4070'),-.55))},o,o.s&&FRES!==1?{s:Math.max(8,o.s*FRES),fladt:true}:null)),0,0,z);/* små figurer på kortet: lavere opløsning og intet relief, så der er halvt så mange billeder at sende til grafikkortet */
 const fps=(shapes,o,parent,z=0)=>shapes.map(s=>fp(parent,s,o,z));
-function wipe(g){for(let i=g.children.length-1;i>=0;i--){const c=g.children[i];c.traverse(m=>{if(m.isMesh){m.geometry.dispose();for(const mt of[].concat(m.material))if(mt.userData&&mt.userData.own){mt.map&&mt.map.dispose();mt.bumpMap&&mt.bumpMap.dispose();mt.dispose()}}});g.remove(c)}}
+function wipe(g){for(let i=g.children.length-1;i>=0;i--){const c=g.children[i];c.traverse(m=>{if(m.isMesh){m.geometry.dispose();for(const mt of[].concat(m.material))if(mt.userData&&mt.userData.own){for(const t of[mt.map,mt.bumpMap])if(t){t.dispose();/* det malede lærred tømmes straks, så det ikke ligger og fylder, til browseren rydder op */const c=t.image;if(t.userData.eng&&c&&c.getContext&&c.width){c.width=0;c.height=0}}mt.dispose()}}});g.remove(c)}}
 /* ---- ansigtet: akvarelhud, kinder og fregner, øjne med iris og lys, øjenbryn, næse og smil ---- */
 function faceShape(cx,cy,w,h){const o=[];for(let i=0;i<=24;i++){const a=Math.PI+i/24*Math.PI,x=Math.cos(a),y=Math.sin(a);o.push([cx+x*w/2*(1-.12*y*y),cy+h*.04+y*h*.54*(1-.08*x*x)])}for(let i=1;i<12;i++){const a=i/12*Math.PI;o.push([cx+Math.cos(a)*w/2,cy+h*.04+Math.sin(a)*h*.46])}return toCCW(o)}
 /* pupillen tegnes direkte på lærredet (y nedad): rund, stjerne, hjerte, måne, diamant, blomst, katteøje, spiral eller stor */
@@ -1953,7 +1953,7 @@ function buildLive(){
   /* byens beboere */
   for(let i=0;i<FOLK.length;i++){const o=makeFolk(i);live.add(o.root);walkers.push({o,sp:o.sp,kind:'npc'})}}
 
-const PAPVER='pap-0.88';
+const PAPVER='pap-0.89';
 /* Det udgivne spil viser sit eget nummer uden "pap" (Kasper 1. dec.); testudgaverne viser PAPVER. Loggen og udgave.txt bruger stadig PAPVER, så tallene kan sammenlignes */
 const UDGAVE='1.0',VISTUDGAVE=(typeof window!=='undefined'&&window.UDGIVET)?UDGAVE:PAPVER;
 /* Kører spillet som installeret app, er det allerede i fuld skærm, og knappen til fuld skærm skal ikke vises (Kasper 1. dec.). Afgøres én gang ved start: en almindelig fane er ikke i fuld skærm, når den åbner */
@@ -2680,7 +2680,12 @@ if(typeof ctx!=='undefined'&&ctx.efter)ctx.efter.push(()=>{if(typeof bagGlem!=='
   window.__gard={ready:true,cam,set:(k,v)=>{choose(k,v);UI.draw()},fig:FIG}}catch(e){msgN.textContent='Fejl: '+e.message;console.error(e)}})();
 /* kæledyret står ved siden af heksen og bygges på ny, når noget ved det ændres */
 let PET=null;const PETL=(typeof ctx!=='undefined'&&ctx.dyr)?Object.assign({},ctx.dyr):{};
-function setPet(k,v){if(k)PETL[k]=v;if(PET){live.remove(PET.G);PET.G.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m&&m.userData&&m.userData.own){if(m.map)m.map.dispose();if(m.bumpMap)m.bumpMap.dispose();m.dispose()}})}
+/* Smider en figur eller et dyr helt ud: former, malede lærreder og deres billeder på grafikkortet.
+   Et papirstykke har tre materialer (forside, bagside, kant). Før så oprydningen kun efter ét, så intet malet papir blev smidt ud:
+   hvert småbillede af et dyr og hver ny lille figur blev liggende på grafikkortet, til man gik ud af Garderoben (Kasper 1. dec.: 41 → 4 billeder i sekundet efter 7 minutter).
+   Selve materialet slippes ikke, så grafikkortet beholder det færdige program */
+function FRIGIV(G){G.traverse(o=>{if(o.geometry)o.geometry.dispose();for(const m of[].concat(o.material||[]))if(m&&m.userData&&m.userData.own)for(const t of[m.map,m.bumpMap])if(t){t.dispose();const c=t.image;try{if(t.userData.eng&&c&&c.getContext&&c.width){c.width=0;c.height=0}}catch(_){}}})}
+function setPet(k,v){if(k)PETL[k]=v;if(PET){live.remove(PET.G);FRIGIV(PET.G)}
   PET=makePet(PETL);PET.G.scale.setScalar(.85);PET.G.scale.x=-.85;PET.G.position.set(FX-15,.35,6);PET.G.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});live.add(PET.G);if(k){if(typeof LYD!=='undefined')LYD.valg();petPop=1;if((typeof ctx!=='undefined')&&ctx.onDyr)ctx.onDyr(k,v)}}
 let petPop=0;
 function choose(k,v){if(typeof LOG!=='undefined')LOG.maerk('valg '+k);if(DYRK[k]){if(PETL[k]!==v&&!(k==='kind'&&!PETL.kind&&v==='kat'))setPet(k,v);return}if(!FIG||FIG.L[k]===v)return;if(typeof LYD!=='undefined')LYD.valg();FIG.set(k,v);if((typeof ctx!=='undefined')&&ctx.onLook)ctx.onLook(k,v);pop=1;for(const sp of sparks){sp.t=R(0,.3);sp.x=FX+R(-6,6);sp.y=R(6,30);sp.vx=R(-4,4);sp.vy=R(2,8)}}
@@ -2731,7 +2736,7 @@ const BILLED=(()=>{const N=150;let r=null,sc=null,fig=null,kø=[],tid=0;
       if(!laes)R.readRenderTargetPixels(r,0,0,N,N,px)}
     finally{R.setRenderTarget(foer);R.autoClear=ac;R.toneMapping=tm;R.toneMappingExposure=ex;R.setClearColor(farve0,a0)}
     return laes?laes.catch(()=>{const f=R.getRenderTarget();try{R.readRenderTargetPixels(r,0,0,N,N,px)}finally{R.setRenderTarget(f)}}):Promise.resolve()}
-  const ryd=g=>g.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m&&m.userData&&m.userData.own){if(m.map)m.map.dispose();if(m.bumpMap)m.bumpMap.dispose();m.dispose()}});
+  const ryd=FRIGIV;
   const FARVE=L=>JSON.stringify([L.col,L.skin,L.hair,L.iris]);
   /* Hvor skarpt den lille figur males. Et småbillede er 150 punkter højt; på de sider, hvor hele kroppen ses (Tøj, Kappe, Hår, Ekstra), er det nok med en fjerdedel af fuld skarphed (før det halve),
      og det er ca. en fjerdedel så meget papir at male (Kasper 1. dec.: grafikkortet brugte ca. 0,24 s på malingen for hvert småbillede). Ansigtet og støvlerne ses tæt på og males som før */
@@ -6669,7 +6674,7 @@ const stack=[],paaHeks=Object.assign({},SPIL.farver);let busy=false,dyrNyt=false
 SPIL.skiftPlads=n=>{if(!SPIL.slettet)SPIL.save();try{localStorage.setItem('magiske-mig-pap.plads',String(n))}catch(_){}PLADS=n;SPIL.slettet=false;SPIL.laes(n);SPIL.rumStd();
   const lf=SPIL.lookFuld(),L=HEKS.L;for(const k of SLOTS)L[k]=SPIL.look[k]!==undefined?SPIL.look[k]:LOOK0[k];L.col=Object.assign({},LOOK0.col,lf.col);L.skin=lf.skin||LOOK0.skin;L.skinSh=lf.skinSh||LOOK0.skinSh;L.iris=lf.iris||LOOK0.iris;
   HEKS.setCol('hår',(lf.hair||LOOK0.hair)[0]);HEKS.build();for(const k in paaHeks)delete paaHeks[k];Object.assign(paaHeks,SPIL.farver);SPIL.nyKat();visStj();visBil();LOG.row('plads',{n,navn:SPIL.navn||''})};
-function openRoom(id){LOG.maerk('ind i '+id);RUMNR++;RUMGEO=[];RUMTEX=[];const t0=performance.now(),ctx={id,alive:true,efter:[],look:{},room:null,env:scene.environment,mats:new Set(MATS.keys())};
+function openRoom(id){LOG.maerk('ind i '+id);RUMNR++;RUMGEO=new Set();RUMTEX=new Set();const t0=performance.now(),ctx={id,alive:true,efter:[],look:{},room:null,env:scene.environment,mats:new Set(MATS.keys())};
   for(const k of SLOTS)ctx.look[k]=HEKS.L[k];Object.assign(ctx.look,SPIL.lookFuld());
   ctx.onLook=(k,v)=>{SPIL.look[k]=v;SPIL.save()};ctx.onCol=(k,v)=>{SPIL.farver[k]=v;SPIL.save()};ctx.dyr=Object.assign({},SPIL.dyr);ctx.onDyr=(k,v)=>{SPIL.dyr[k]=v;SPIL.save();dyrNyt=true};ctx.go=enter;ctx.say=toast;ctx.vent=vent;ctx.en=enGang;ctx.back=back;ctx.owns=SPIL.ejer;
   ctx.ready=()=>{SPIL.roomMs=Math.round(performance.now()-t0);LOG.skaerm(id);LOG.row('rum',Object.assign({id,ms:SPIL.roomMs},window.__rumtid||{}),id);LOG.flush();busy=false;doorEl.classList.add('gone');hjemEl.hidden=false};
@@ -6678,7 +6683,9 @@ function openRoom(id){LOG.maerk('ind i '+id);RUMNR++;RUMGEO=[];RUMTEX=[];const t
   SPIL.room={id,ctx};document.body.dataset.rum=id;bilEl.hidden=!RUM[id].bil;clearTimeout(kortMusT);if(RUM[id].mus!==null)LYD.musik(rumSang(id)||OMRSANG.byen);LYD.inde(!!rumOmr(id));LYD.stemning(RUM[id].stem||null);LYD.forhent(RUM[id].lyde||[]);rumEl.innerHTML=RUM[id].html||'';/* første gang man har lavet sin heks, hedder knappen Færdig (Kasper 23. nov.) */const faerdig=id==='garderobe'&&!!SPIL.data.nyHeks;hjemEl.classList.toggle('faerdig',faerdig);hjemT.textContent=faerdig?'Færdig':stack.length>1?RUM[stack[stack.length-2]].navn:'Byen';
   setTimeout(()=>{try{ROOMS[id](ctx)}catch(e){console.error(e);ctx.fail('Fejl: '+e.message,e)}},40)}
 /* oprydning (Kasper 30. nov., autotesten gik ned): alt, et rum har tegnet, huskes, og det, der ikke hører til byen, frigives, når man går ud. Så bliver der ikke grafik liggende i hukommelsen, som rummets egen oprydning har overset (fx Kosteflyvnings bane) */
-let RUMGEO=null,RUMTEX=null,RUMNR=0;const TK=['map','bumpMap','normalMap','roughnessMap','metalnessMap','alphaMap','emissiveMap','aoMap','lightMap','displacementMap','envMap','matcap','gradientMap','specularMap'];{const ob=THREE.Object3D.prototype.onBeforeRender;THREE.Object3D.prototype.onBeforeRender=function(r,s,c,g,m){if(RUMGEO&&g&&g.isBufferGeometry&&g.__rg!==RUMNR){g.__rg=RUMNR;RUMGEO.push(g)}/* en scene kaldes også her, med det billede der tegnes til som fjerde led: det er ikke en form */if(RUMTEX&&m&&m.__rt!==RUMNR){m.__rt=RUMNR;for(const k of TK){const t=m[k];if(t&&t.isTexture&&!t.isRenderTargetTexture&&!t.userData.gemt&&t.__rt!==RUMNR){t.__rt=RUMNR;RUMTEX.push(t)}}if(m.uniforms)for(const k in m.uniforms){const t=m.uniforms[k]&&m.uniforms[k].value;if(t&&t.isTexture&&!t.isRenderTargetTexture&&!t.userData.gemt&&t.__rt!==RUMNR){t.__rt=RUMNR;RUMTEX.push(t)}}}}}
+/* Det, et rum smider ud, mens man er derinde (fx Garderobens småbilleder og tøj, der skiftes), slippes med det samme: før blev alle lærrederne holdt fast, til man gik ud (Kasper 1. dec.: Garderoben blev langsommere og langsommere) */
+const rumSlip=e=>{const x=e.target;if(!x)return;x.__rt=0;x.__rg=0;if(RUMTEX)RUMTEX.delete(x);if(RUMGEO)RUMGEO.delete(x)};
+let RUMGEO=null,RUMTEX=null,RUMNR=0;const TK=['map','bumpMap','normalMap','roughnessMap','metalnessMap','alphaMap','emissiveMap','aoMap','lightMap','displacementMap','envMap','matcap','gradientMap','specularMap'];{const ob=THREE.Object3D.prototype.onBeforeRender;THREE.Object3D.prototype.onBeforeRender=function(r,s,c,g,m){if(RUMGEO&&g&&g.isBufferGeometry&&g.__rg!==RUMNR){g.__rg=RUMNR;RUMGEO.add(g);g.addEventListener('dispose',rumSlip)}/* en scene kaldes også her, med det billede der tegnes til som fjerde led: det er ikke en form */if(RUMTEX&&m&&m.__rt!==RUMNR){m.__rt=RUMNR;for(const k of TK){const t=m[k];if(t&&t.isTexture&&!t.isRenderTargetTexture&&!t.userData.gemt&&t.__rt!==RUMNR){t.__rt=RUMNR;RUMTEX.add(t);t.addEventListener('dispose',rumSlip)}}if(m.uniforms)for(const k in m.uniforms){const t=m.uniforms[k]&&m.uniforms[k].value;if(t&&t.isTexture&&!t.isRenderTargetTexture&&!t.userData.gemt&&t.__rt!==RUMNR){t.__rt=RUMNR;RUMTEX.add(t);t.addEventListener('dispose',rumSlip)}}}}}
 const rydRumGeo=()=>{if(!RUMGEO)return;const by=new Set();for(const sc of[scene,typeof live!=='undefined'?live:null])if(sc)sc.traverse(o=>{if(o.geometry)by.add(o.geometry)});for(const g of RUMGEO)if(!by.has(g))try{g.dispose()}catch(_){}RUMGEO=null;if(RUMTEX){const bt=new Set();for(const sc of[scene,typeof live!=='undefined'?live:null])if(sc){if(sc.environment)bt.add(sc.environment);if(sc.background&&sc.background.isTexture)bt.add(sc.background);sc.traverse(o=>{for(const m of[].concat(o.material||[])){if(!m)continue;for(const k of TK)if(m[k])bt.add(m[k]);if(m.uniforms)for(const k in m.uniforms){const v=m.uniforms[k]&&m.uniforms[k].value;if(v&&v.isTexture)bt.add(v)}}})}for(const t of RUMTEX)if(!bt.has(t)&&!t.userData.gemt)try{t.dispose();if(t.userData.eng)ENGRYD.push(t)}catch(_){}RUMTEX=null;
     /* de malede lærreder fra rummet tømmes med det samme. Ellers ligger de i hukommelsen (15-50 MB for et rum), til browseren selv rydder op, og det kan vare længe på en tablet */
     for(const t of ENGRYD)if(!bt.has(t)&&!t.userData.gemt){const c=t.image;try{if(c&&c.getContext&&c.width){c.width=0;c.height=0}}catch(_){}}}ENGRYD.length=0};
@@ -6882,7 +6889,15 @@ fsBtn.addEventListener('click',async()=>{try{if(document.fullscreenElement){awai
   const TRIN=[
     ['Kortet → Værelset',async()=>{const g=await gaaTil('kollegie','vaerelse');await sleep(1500);klik(-29,8,-5);await sleep(1500);for(let k=1;k<=4;k++){const b=document.querySelectorAll('#opts section.on .grid button')[k];if(b){b.click();await sleep(700)}}
       klik(21,6,8);await sleep(1200);const fn=$('#tabs button.hvem');if(fn)fn.click();await sleep(1500);return{gaa_ms:g}}],
-    ['Garderoben',async()=>{const ms=await ind('garderobe',()=>klik(34,14,-3));for(const b of[...document.querySelectorAll('#tabs button')]){b.click();await sleep(900);const o=[...document.querySelectorAll('#opts button:not(.laas)')];for(const x of o.slice(0,3)){x.click();await sleep(500)}}await hjem();await until(()=>inde('vaerelse'));await hjem();await until(ude);return{ind_ms:ms}}],
+    ['Garderoben',async()=>{const ms=await ind('garderobe',()=>klik(34,14,-3));for(const b of[...document.querySelectorAll('#tabs button')]){b.click();await sleep(900);const o=[...document.querySelectorAll('#opts button:not(.laas)')];for(const x of o.slice(0,3)){x.click();await sleep(500)}}slutTrin({ind_ms:ms});
+      /* To minutter derinde, som et barn bruger den: faner, valg, farver og kæledyret. Vokser grafikhukommelsen, eller falder farten, mens man bliver derinde?
+         (Kasper 1. dec.: i 1.0 blev Garderoben langsommere og langsommere og endte på 1 billede i sekundet; den gamle test var derinde under et minut og så det ikke) */
+      begyndTrin('Garderoben i to minutter');const g0=gl(),t0=performance.now();let fro=7,i30=-1,i90=-1;const tilf=n=>{fro=(fro*1103515245+12345)&0x7fffffff;return fro%n},fart=f=>{const s=f.reduce((a,b)=>a+b,0);return f.length>2?+(f.length*1000/s).toFixed(1):null};
+      while(performance.now()-t0<120000&&!stop){const a=tilf(1000),b=tilf(1000),c=tilf(1000),hv=[...document.querySelectorAll('#tabs button.hvem')],fa=[...document.querySelectorAll('#tabs .kat button')].filter(x=>!x.hidden),sec=$('#opts section.on');
+        if(a%6===0&&hv.length)hv[b%hv.length].click();else if(a%3===0&&fa.length)fa[b%fa.length].click();else if(sec){const fl=[...sec.querySelectorAll('.flise:not(.laas)')],sw=[...sec.querySelectorAll('.sw button')];if(a%3===1&&sw.length)sw[c%sw.length].click();else if(fl.length)fl[c%fl.length].click()}
+        await sleep(1700);const e=performance.now()-t0;if(i30<0&&e>30000)i30=fr.length;if(i90<0&&e>90000)i90=fr.length}
+      const g1=gl(),laenge={tex_foer:g0&&g0.tex,tex_efter:g1&&g1.tex,tex_stigning:g0&&g1?g1.tex-g0.tex:null,geo_stigning:g0&&g1?g1.geo-g0.geo:null,fps_start:i30>0?fart(fr.slice(0,i30)):null,fps_slut:i90>0?fart(fr.slice(i90)):null};
+      await hjem();await until(()=>inde('vaerelse'));await hjem();await until(ude);return laenge}],
     ['Skolen og Eliksirtimen',async()=>{const g=await gaaTil('skole','gang');await sleep(1500);const ms=await ind('eliksir',()=>klik(-33,10,-8));await sleep(4500);
       for(let k=0;k<12;k++){const t=T();if(!t)break;const s=t.step();if(!s||t.pot().i>=t.pot().steps.length)break;if(s.kind==='ing'){const j=['blad','draabe','stjerne','svamp','fjer','krystal'].indexOf(s.id);for(let q=s.got;q<s.n;q++){klik([-38.5,-28.5][j%2],[6.6,17.6,28.6][j>>1]+4.4,-4.4);await sleep(450)}await sleep(1300)}else{t.stir();t.heat();await sleep(900)}}
       try{await until(()=>$('#toast').classList.contains('vent'),30000)}catch(_){}await sleep(2500);videre();await sleep(1500);

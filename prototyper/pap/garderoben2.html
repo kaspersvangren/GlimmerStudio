@@ -606,7 +606,7 @@ const C={skin:'#f7d8c4',skinSh:'#e6b29a',hair:'#eab84e',hairLt:'#f8dc8c',hairDk:
 let FRES=1;
 const fp=(parent,shape,o,z=0)=>put(parent,piece(shape,Object.assign({edge:o.mat?undefined:hexOf(shade(hexOf(o.color||o.ed||'#5a4070'),-.55))},o,o.s&&FRES!==1?{s:Math.max(8,o.s*FRES),fladt:true}:null)),0,0,z);/* små figurer på kortet: lavere opløsning og intet relief, så der er halvt så mange billeder at sende til grafikkortet */
 const fps=(shapes,o,parent,z=0)=>shapes.map(s=>fp(parent,s,o,z));
-function wipe(g){for(let i=g.children.length-1;i>=0;i--){const c=g.children[i];c.traverse(m=>{if(m.isMesh){m.geometry.dispose();for(const mt of[].concat(m.material))if(mt.userData&&mt.userData.own){mt.map&&mt.map.dispose();mt.bumpMap&&mt.bumpMap.dispose();mt.dispose()}}});g.remove(c)}}
+function wipe(g){for(let i=g.children.length-1;i>=0;i--){const c=g.children[i];c.traverse(m=>{if(m.isMesh){m.geometry.dispose();for(const mt of[].concat(m.material))if(mt.userData&&mt.userData.own){for(const t of[mt.map,mt.bumpMap])if(t){t.dispose();/* det malede lærred tømmes straks, så det ikke ligger og fylder, til browseren rydder op */const c=t.image;if(t.userData.eng&&c&&c.getContext&&c.width){c.width=0;c.height=0}}mt.dispose()}}});g.remove(c)}}
 /* ---- ansigtet: akvarelhud, kinder og fregner, øjne med iris og lys, øjenbryn, næse og smil ---- */
 function faceShape(cx,cy,w,h){const o=[];for(let i=0;i<=24;i++){const a=Math.PI+i/24*Math.PI,x=Math.cos(a),y=Math.sin(a);o.push([cx+x*w/2*(1-.12*y*y),cy+h*.04+y*h*.54*(1-.08*x*x)])}for(let i=1;i<12;i++){const a=i/12*Math.PI;o.push([cx+Math.cos(a)*w/2,cy+h*.04+Math.sin(a)*h*.46])}return toCCW(o)}
 /* pupillen tegnes direkte på lærredet (y nedad): rund, stjerne, hjerte, måne, diamant, blomst, katteøje, spiral eller stor */
@@ -1238,7 +1238,12 @@ if(typeof ctx!=='undefined'&&ctx.efter)ctx.efter.push(()=>{if(typeof bagGlem!=='
   window.__gard={ready:true,cam,set:(k,v)=>{choose(k,v);UI.draw()},fig:FIG}}catch(e){msgN.textContent='Fejl: '+e.message;console.error(e)}})();
 /* kæledyret står ved siden af heksen og bygges på ny, når noget ved det ændres */
 let PET=null;const PETL=(typeof ctx!=='undefined'&&ctx.dyr)?Object.assign({},ctx.dyr):{};
-function setPet(k,v){if(k)PETL[k]=v;if(PET){live.remove(PET.G);PET.G.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m&&m.userData&&m.userData.own){if(m.map)m.map.dispose();if(m.bumpMap)m.bumpMap.dispose();m.dispose()}})}
+/* Smider en figur eller et dyr helt ud: former, malede lærreder og deres billeder på grafikkortet.
+   Et papirstykke har tre materialer (forside, bagside, kant). Før så oprydningen kun efter ét, så intet malet papir blev smidt ud:
+   hvert småbillede af et dyr og hver ny lille figur blev liggende på grafikkortet, til man gik ud af Garderoben (Kasper 1. dec.: 41 → 4 billeder i sekundet efter 7 minutter).
+   Selve materialet slippes ikke, så grafikkortet beholder det færdige program */
+function FRIGIV(G){G.traverse(o=>{if(o.geometry)o.geometry.dispose();for(const m of[].concat(o.material||[]))if(m&&m.userData&&m.userData.own)for(const t of[m.map,m.bumpMap])if(t){t.dispose();const c=t.image;try{if(t.userData.eng&&c&&c.getContext&&c.width){c.width=0;c.height=0}}catch(_){}}})}
+function setPet(k,v){if(k)PETL[k]=v;if(PET){live.remove(PET.G);FRIGIV(PET.G)}
   PET=makePet(PETL);PET.G.scale.setScalar(.85);PET.G.scale.x=-.85;PET.G.position.set(FX-15,.35,6);PET.G.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});live.add(PET.G);if(k){if(typeof LYD!=='undefined')LYD.valg();petPop=1;if((typeof ctx!=='undefined')&&ctx.onDyr)ctx.onDyr(k,v)}}
 let petPop=0;
 function choose(k,v){if(typeof LOG!=='undefined')LOG.maerk('valg '+k);if(DYRK[k]){if(PETL[k]!==v&&!(k==='kind'&&!PETL.kind&&v==='kat'))setPet(k,v);return}if(!FIG||FIG.L[k]===v)return;if(typeof LYD!=='undefined')LYD.valg();FIG.set(k,v);if((typeof ctx!=='undefined')&&ctx.onLook)ctx.onLook(k,v);pop=1;for(const sp of sparks){sp.t=R(0,.3);sp.x=FX+R(-6,6);sp.y=R(6,30);sp.vx=R(-4,4);sp.vy=R(2,8)}}
@@ -1289,7 +1294,7 @@ const BILLED=(()=>{const N=150;let r=null,sc=null,fig=null,kø=[],tid=0;
       if(!laes)R.readRenderTargetPixels(r,0,0,N,N,px)}
     finally{R.setRenderTarget(foer);R.autoClear=ac;R.toneMapping=tm;R.toneMappingExposure=ex;R.setClearColor(farve0,a0)}
     return laes?laes.catch(()=>{const f=R.getRenderTarget();try{R.readRenderTargetPixels(r,0,0,N,N,px)}finally{R.setRenderTarget(f)}}):Promise.resolve()}
-  const ryd=g=>g.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m&&m.userData&&m.userData.own){if(m.map)m.map.dispose();if(m.bumpMap)m.bumpMap.dispose();m.dispose()}});
+  const ryd=FRIGIV;
   const FARVE=L=>JSON.stringify([L.col,L.skin,L.hair,L.iris]);
   /* Hvor skarpt den lille figur males. Et småbillede er 150 punkter højt; på de sider, hvor hele kroppen ses (Tøj, Kappe, Hår, Ekstra), er det nok med en fjerdedel af fuld skarphed (før det halve),
      og det er ca. en fjerdedel så meget papir at male (Kasper 1. dec.: grafikkortet brugte ca. 0,24 s på malingen for hvert småbillede). Ansigtet og støvlerne ses tæt på og males som før */

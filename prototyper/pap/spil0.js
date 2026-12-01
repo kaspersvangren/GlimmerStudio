@@ -1,4 +1,4 @@
-const PAPVER='pap-0.88';
+const PAPVER='pap-0.89';
 /* Det udgivne spil viser sit eget nummer uden "pap" (Kasper 1. dec.); testudgaverne viser PAPVER. Loggen og udgave.txt bruger stadig PAPVER, så tallene kan sammenlignes */
 const UDGAVE='1.0',VISTUDGAVE=(typeof window!=='undefined'&&window.UDGIVET)?UDGAVE:PAPVER;
 /* Kører spillet som installeret app, er det allerede i fuld skærm, og knappen til fuld skærm skal ikke vises (Kasper 1. dec.). Afgøres én gang ved start: en almindelig fane er ikke i fuld skærm, når den åbner */
