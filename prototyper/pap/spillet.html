@@ -693,11 +693,6 @@ class Painter2 extends Painter{
 const ENG=t=>{t.userData.eng=true;return t};
 /* Garderobens småbilleder bygger deres figur uden papirets struktur (den kan ikke ses i den størrelse): så er der kun halvt så meget at sende til grafikkortet */
 let ALT_FLADT=false;
-/* Forsøg (0.85, Kasper 30. nov.): browseren maler ikke et lærred med det samme; den gemmer malingen som en opskrift og lader grafikkortet tegne den, når billedet skal bruges.
-   Mens CPU_LAERRED er slået til, bliver nye lærreder i stedet malet af processoren med det samme (willReadFrequently). Bruges kun til Garderobens lille figur, indtil vi har tal fra tabletten */
-let CPU_LAERRED=false;
-if(typeof HTMLCanvasElement!=='undefined'&&!HTMLCanvasElement.prototype.__cpuLaerred){const gc0=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.__cpuLaerred=true;
-  HTMLCanvasElement.prototype.getContext=function(type,o){if(CPU_LAERRED&&type==='2d'){window.__cpuLaerreder=(window.__cpuLaerreder||0)+1;return gc0.call(this,type,Object.assign({willReadFrequently:true},o||{}))}return gc0.call(this,type,o)}}
 function piece(shape,{color='#ffffff',kind='card',t=.2,edge,paint,s=24,cap=1024,base,front,both=false,mat,fladt=false}={}){
   const outer=shape.outer||shape,holes=shape.holes||[];let fm,uv;
   if(paint){const P=new Painter2(outer,s,{cap,base:base||kind});paint(P);fm=new THREE.MeshStandardMaterial((fladt||ALT_FLADT)?{map:ENG(tx(P.c,true)),roughness:.9}:{map:ENG(tx(P.c,true)),bumpMap:ENG(tx(P.b,false)),bumpScale:PAPER[base||kind].bs,roughness:.9});fm.userData.own=true;uv=(x,y)=>[(x-P.minx)/P.W,(y-P.miny)/P.H]}
@@ -1956,7 +1951,7 @@ function buildLive(){
   /* byens beboere */
   for(let i=0;i<FOLK.length;i++){const o=makeFolk(i);live.add(o.root);walkers.push({o,sp:o.sp,kind:'npc'})}}
 
-const PAPVER='pap-0.85';
+const PAPVER='pap-0.86';
 /* ---------- kvaliteten (Kasper 23. nov.: tabletten kører for langsomt) ----------
    En enhed med lidt hukommelse (tabletten har 4 GB) tegner kortet og rummene i almindelig skarphed (1 punkt pr. punkt) i stedet for 1,5.
    Hvert rum måler sig selv og går et niveau ned, hvis det kører langsommere end ca. 36 billeder i sekundet. Niveauet huskes pr. rum på enheden,
@@ -2030,6 +2025,13 @@ const LOG=(()=>{const ADR='https://kargzxpaaganyfnpyvmb.supabase.co/rest/v1/spil
   if(on){row('start',{ua:navigator.userAgent,skaerm:`${innerWidth}x${innerHeight}`,dpr:devicePixelRatio,kerner:navigator.hardwareConcurrency||null,hukommelseGB:navigator.deviceMemory||null,net:navigator.connection?navigator.connection.effectiveType:null,sted:location.hostname});
     addEventListener('error',e=>row('fejl',{besked:String(e.message).slice(0,300),hvor:`${String(e.filename||'').split('/').pop()}:${e.lineno}`}));addEventListener('unhandledrejection',e=>row('fejl',{besked:String(e.reason&&e.reason.message||e.reason).slice(0,300)}));
     addEventListener('visibilitychange',()=>{if(document.hidden){sample();flush(true)}});addEventListener('pagehide',()=>{sample();flush(true)});requestAnimationFrame(loop)}
+  /* Chromes egen måling af lange billeder (long-animation-frame): for hvert frys over 0,1 s skrives, hvor tiden gik (Kasper 1. dec.: vi gættede på Garderobens hak og tog fejl).
+     kode = spillets egne funktioner (de tre længste nævnes, med hvornår de startede), tvunget = opstilling midt i koden, opstil = sidens opstilling og maling til sidst,
+     tegnEfter = hvor længe der gik, før billedet overhovedet blev påbegyndt. Det, der ikke er kode eller opstilling, er ventetid */
+  try{let frysN=0;const kort=s=>String(s||'').replace(/^.*\//,'').slice(0,40);
+    new PerformanceObserver(L=>{for(const e of L.getEntries()){if(e.duration<100||frysN>=500||mk.l==='start')continue;frysN++;const S=(e.scripts||[]).slice().sort((a,b)=>b.duration-a.duration);let kode=0,tvunget=0;for(const s of S){kode+=s.duration;tvunget+=s.forcedStyleAndLayoutDuration||0}
+      row('frys',{ms:Math.round(e.duration),blok:Math.round(e.blockingDuration||0),kode:Math.round(kode),tvunget:Math.round(tvunget),tegnEfter:e.renderStart?Math.round(e.renderStart-e.startTime):null,opstil:e.styleAndLayoutStart?Math.round(e.startTime+e.duration-e.styleAndLayoutStart):null,
+        top:S.slice(0,3).map(s=>({n:kort(s.sourceFunctionName)||kort(s.invoker),t:s.invokerType,ms:Math.round(s.duration),fra:Math.round(s.executionStart-e.startTime)})),sidst:mk.l,siden:Math.round(e.startTime-mk.t)})}}).observe({type:'long-animation-frame',buffered:false})}catch(_){}
   return{on,row,flush,session,maerk,skaerm(s){if(s===screen)return;sample();row('skaerm',{fra:screen,til:s},s);screen=s},nu(){sample();flush()}}})();
 
 /* ============ lyd ============
@@ -2714,14 +2716,14 @@ const BILLED=(()=>{const N=150;let r=null,sc=null,fig=null,kø=[],tid=0;
     return laes?laes.catch(()=>{const f=R.getRenderTarget();try{R.readRenderTargetPixels(r,0,0,N,N,px)}finally{R.setRenderTarget(f)}}):Promise.resolve()}
   const ryd=g=>g.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m&&m.userData&&m.userData.own){if(m.map)m.map.dispose();if(m.bumpMap)m.bumpMap.dispose();m.dispose()}});
   const FARVE=L=>JSON.stringify([L.col,L.skin,L.hair,L.iris]);
-  function stil(L){ALT_FLADT=CPU_LAERRED=true;try{if(!fig||FARVE(fig.L)!==FARVE(L)){if(fig){sc.remove(fig.G);ryd(fig.G)}fig=makeFigure(Object.assign({},L,{col:Object.assign({},L.col),res:.5}));fig.tick(2.2,{ph:0,amp:0});sc.add(fig.G);return}
-    for(const k of['hat','hår','pande','tøj','kappe','mærke','pupil','mund','støvler','tilbehør','stav'])if(fig.L[k]!==L[k])fig.set(k,L[k])}finally{ALT_FLADT=CPU_LAERRED=false}}
+  function stil(L){ALT_FLADT=true;try{if(!fig||FARVE(fig.L)!==FARVE(L)){if(fig){sc.remove(fig.G);ryd(fig.G)}fig=makeFigure(Object.assign({},L,{col:Object.assign({},L.col),res:.5}));fig.tick(2.2,{ph:0,amp:0});sc.add(fig.G);return}
+    for(const k of['hat','hår','pande','tøj','kappe','mærke','pupil','mund','støvler','tilbehør','stav'])if(fig.L[k]!==L[k])fig.set(k,L[k])}finally{ALT_FLADT=false}}
   /* det læste billede står på hovedet og har farven ganget med gennemsigtigheden i kanterne: det vendes og rettes */
   function tegn(cv){const d=id.data;for(let y=0;y<N;y++){let i=(N-1-y)*N*4,o=y*N*4;for(let x=0;x<N;x++,i+=4,o+=4){const a=px[i+3];if(a===255){d[o]=px[i];d[o+1]=px[i+1];d[o+2]=px[i+2];d[o+3]=255}else if(a===0){d[o]=d[o+1]=d[o+2]=d[o+3]=0}else{const k=255/a;d[o]=Math.min(255,px[i]*k);d[o+1]=Math.min(255,px[i+1]*k);d[o+2]=Math.min(255,px[i+2]*k);d[o+3]=a}}}
     const g=cv.getContext('2d');if(cv.width===N&&cv.height===N){g.putImageData(id,0,0);return}const m=tegn.m||(tegn.m=document.createElement('canvas'));m.width=m.height=N;m.getContext('2d').putImageData(id,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(m,0,0,N,N,0,0,cv.width,cv.height)}
   function skyd(side,L,cv){const t0=performance.now();stil(L);const t1=performance.now(),[y,h,x]=ZONE[side];cam.fov=2*Math.atan(h/2/300)*180/Math.PI;cam.position.set(x,y,300);cam.lookAt(x,y,0);cam.updateProjectionMatrix();const P=tag(),t2=performance.now();return P.then(()=>{const t3=performance.now();tegn(cv);const t4=performance.now();
-    /* måling til autotesten: hvad et småbillede koster. byg, tegn og flyt står spillet stille i; vent er tiden, grafikkortet arbejder i baggrunden */if(typeof window!=='undefined'){const M=window.__billedTid=window.__billedTid||{n:0,byg:0,tegn:0,flyt:0,vent:0,maks:0};M.n++;M.byg=Math.round(M.byg+t1-t0);M.tegn=Math.round(M.tegn+t2-t1);M.flyt=Math.round(M.flyt+t4-t3);M.vent=Math.round(M.vent+t3-t2);M.maks=Math.max(M.maks,Math.round(t2-t0));M.cpu=window.__cpuLaerreder||0}})}
-  function skydDyr(P,cv){ALT_FLADT=CPU_LAERRED=true;let p;try{p=makePet(P)}finally{ALT_FLADT=CPU_LAERRED=false}sc.add(p.G);if(fig)fig.G.visible=false;const b=new THREE.Box3().setFromObject(p.G),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3()),h=Math.max(z.x,z.y)*1.12;
+    /* måling til autotesten: hvad et småbillede koster. byg, tegn og flyt står spillet stille i; vent er tiden, grafikkortet arbejder i baggrunden */if(typeof window!=='undefined'){const M=window.__billedTid=window.__billedTid||{n:0,byg:0,tegn:0,flyt:0,vent:0,maks:0};M.n++;M.byg=Math.round(M.byg+t1-t0);M.tegn=Math.round(M.tegn+t2-t1);M.flyt=Math.round(M.flyt+t4-t3);M.vent=Math.round(M.vent+t3-t2);M.maks=Math.max(M.maks,Math.round(t2-t0))}})}
+  function skydDyr(P,cv){ALT_FLADT=true;let p;try{p=makePet(P)}finally{ALT_FLADT=false}sc.add(p.G);if(fig)fig.G.visible=false;const b=new THREE.Box3().setFromObject(p.G),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3()),h=Math.max(z.x,z.y)*1.12;
     cam.fov=2*Math.atan(h/2/300)*180/Math.PI;cam.position.set(c.x,c.y,300);cam.lookAt(c.x,c.y,0);cam.updateProjectionMatrix();const Q=tag();sc.remove(p.G);ryd(p.G);if(fig)fig.G.visible=true;return Q.then(()=>tegn(cv))}
   let nede=0;const ned=()=>{nede++},op=()=>{nede=Math.max(0,nede-1)};addEventListener('pointerdown',ned,true);addEventListener('pointerup',op,true);addEventListener('pointercancel',op,true);
   const travlt=()=>nede>0||(typeof pop!=='undefined'&&pop>.02)||(typeof petPop!=='undefined'&&petPop>.02);

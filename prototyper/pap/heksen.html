@@ -390,11 +390,6 @@ class Painter2 extends Painter{
 const ENG=t=>{t.userData.eng=true;return t};
 /* Garderobens småbilleder bygger deres figur uden papirets struktur (den kan ikke ses i den størrelse): så er der kun halvt så meget at sende til grafikkortet */
 let ALT_FLADT=false;
-/* Forsøg (0.85, Kasper 30. nov.): browseren maler ikke et lærred med det samme; den gemmer malingen som en opskrift og lader grafikkortet tegne den, når billedet skal bruges.
-   Mens CPU_LAERRED er slået til, bliver nye lærreder i stedet malet af processoren med det samme (willReadFrequently). Bruges kun til Garderobens lille figur, indtil vi har tal fra tabletten */
-let CPU_LAERRED=false;
-if(typeof HTMLCanvasElement!=='undefined'&&!HTMLCanvasElement.prototype.__cpuLaerred){const gc0=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.__cpuLaerred=true;
-  HTMLCanvasElement.prototype.getContext=function(type,o){if(CPU_LAERRED&&type==='2d'){window.__cpuLaerreder=(window.__cpuLaerreder||0)+1;return gc0.call(this,type,Object.assign({willReadFrequently:true},o||{}))}return gc0.call(this,type,o)}}
 function piece(shape,{color='#ffffff',kind='card',t=.2,edge,paint,s=24,cap=1024,base,front,both=false,mat,fladt=false}={}){
   const outer=shape.outer||shape,holes=shape.holes||[];let fm,uv;
   if(paint){const P=new Painter2(outer,s,{cap,base:base||kind});paint(P);fm=new THREE.MeshStandardMaterial((fladt||ALT_FLADT)?{map:ENG(tx(P.c,true)),roughness:.9}:{map:ENG(tx(P.c,true)),bumpMap:ENG(tx(P.b,false)),bumpScale:PAPER[base||kind].bs,roughness:.9});fm.userData.own=true;uv=(x,y)=>[(x-P.minx)/P.W,(y-P.miny)/P.H]}
