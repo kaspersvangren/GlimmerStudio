@@ -103,7 +103,17 @@ const PALET={tøj:TOEJ,hat:TOEJ,kappe:TOEJ,støvler:[...new Set([...TOEJ,'#2e283
 const BILLED=(()=>{const N=150;let r=null,sc=null,fig=null,kø=[],tid=0;
   /* billeder, der er taget én gang, gemmes (også til næste besøg), så de ikke skal fotograferes igen */
   const LAGER=(typeof window!=='undefined')?(window.__gardBilleder=window.__gardBilleder||new Map()):new Map(),LMAX=(typeof KVAL!=='undefined'&&KVAL.lav)?90:160;
-  const husk=(h,cv)=>{const c=document.createElement('canvas');c.width=c.height=cv.width;c.getContext('2d').drawImage(cv,0,0);LAGER.delete(h);LAGER.set(h,c);while(LAGER.size>LMAX)LAGER.delete(LAGER.keys().next().value)};
+  /* ... og de gemmes på enheden for altid (IndexedDB), så et småbillede kun koster første gang nogensinde, man ser den kombination (Kasper 1. dec.).
+     Når spillet får en ny udgave, ryddes de, for tegningerne kan være ændret. Højst ca. 2500 billeder (10-20 KB hver); de ældste ryger ud */
+  const DB=(()=>{let klar=null;const VER=typeof PAPVER!=='undefined'?PAPVER:'løs',MAKS=2500;
+    const noegle=t=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
+    const aaben=()=>klar||(klar=new Promise(ok=>{try{const q=indexedDB.open('mm-garderobe',1);q.onupgradeneeded=()=>{q.result.createObjectStore('billeder').createIndex('t','t')};q.onerror=q.onblocked=()=>ok(null);
+      q.onsuccess=()=>{const db=q.result;try{const tx=db.transaction('billeder','readwrite'),st=tx.objectStore('billeder'),v=st.get('__udgave');
+          v.onsuccess=()=>{if(!v.result||v.result.v!==VER){st.clear();st.put({v:VER,t:Infinity},'__udgave')}else{const n=st.count();n.onsuccess=()=>{let slet=n.result-MAKS;if(slet>0){slet+=300;st.index('t').openCursor().onsuccess=e=>{const c=e.target.result;if(c&&slet-->0){c.delete();c.continue()}}}}}};
+          tx.oncomplete=()=>ok(db);tx.onerror=tx.onabort=()=>ok(null)}catch(_){ok(null)}}}catch(_){ok(null)}}));
+    return{hent:hs=>aaben().then(db=>new Promise(ok=>{const ud=new Map();if(!db||!hs.length)return ok(ud);try{const tx=db.transaction('billeder'),st=tx.objectStore('billeder');for(const h of hs){const q=st.get(noegle(h));q.onsuccess=()=>{if(q.result&&q.result.b)ud.set(h,q.result.b)}}tx.oncomplete=()=>ok(ud);tx.onerror=tx.onabort=()=>ok(ud)}catch(_){ok(ud)}})),
+      gem:(h,b)=>{if(b)aaben().then(db=>{if(db)try{db.transaction('billeder','readwrite').objectStore('billeder').put({b,t:Date.now()},noegle(h))}catch(_){}})}}})();
+  const husk=(h,cv,gem=true)=>{const c=document.createElement('canvas');c.width=c.height=cv.width;c.getContext('2d').drawImage(cv,0,0);LAGER.delete(h);LAGER.set(h,c);while(LAGER.size>LMAX)LAGER.delete(LAGER.keys().next().value);if(gem)try{c.toBlob(b=>DB.gem(h,b),'image/png')}catch(_){}};
   const fraLager=j=>{const c=LAGER.get(j.h);if(!c)return false;LAGER.delete(j.h);LAGER.set(j.h,c);const g=j.cv.getContext('2d');g.clearRect(0,0,j.cv.width,j.cv.height);g.drawImage(c,0,0);j.cv.dataset.h=j.h;j.cv.parentNode.classList.add('har');return true};const cam=new THREE.PerspectiveCamera(10,1,1,900);
   /* hvor billedet tages for hver side: midten (y), højden og x, og hvad der tages af (ingen hat, så man kan se håret og panden) */
   const ZONE={Hat:[29,17,0,{stav:false}],'Hår':[18.5,27,0,{hat:'ingen',stav:false}],Pande:[24.4,8.5,0,{hat:'ingen',stav:false}],Ansigt:[22.3,8.6,0,{hat:'ingen',stav:false}],'Øjne':[22.4,4.4,0,{hat:'ingen',stav:false}],Mund:[20.6,4.4,0,{hat:'ingen',stav:false}],
@@ -125,12 +135,15 @@ const BILLED=(()=>{const N=150;let r=null,sc=null,fig=null,kø=[],tid=0;
     return laes?laes.catch(()=>{const f=R.getRenderTarget();try{R.readRenderTargetPixels(r,0,0,N,N,px)}finally{R.setRenderTarget(f)}}):Promise.resolve()}
   const ryd=g=>g.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m&&m.userData&&m.userData.own){if(m.map)m.map.dispose();if(m.bumpMap)m.bumpMap.dispose();m.dispose()}});
   const FARVE=L=>JSON.stringify([L.col,L.skin,L.hair,L.iris]);
-  function stil(L){ALT_FLADT=true;try{if(!fig||FARVE(fig.L)!==FARVE(L)){if(fig){sc.remove(fig.G);ryd(fig.G)}fig=makeFigure(Object.assign({},L,{col:Object.assign({},L.col),res:.5}));fig.tick(2.2,{ph:0,amp:0});sc.add(fig.G);return}
+  /* Hvor skarpt den lille figur males. Et småbillede er 150 punkter højt; på de sider, hvor hele kroppen ses (Tøj, Kappe, Hår, Ekstra), er det nok med en fjerdedel af fuld skarphed (før det halve),
+     og det er ca. en fjerdedel så meget papir at male (Kasper 1. dec.: grafikkortet brugte ca. 0,24 s på malingen for hvert småbillede). Ansigtet og støvlerne ses tæt på og males som før */
+  const SKARP=side=>{const z=ZONE[side];return z&&z[1]>=20?.25:.5};
+  function stil(L,res=.5){ALT_FLADT=true;try{if(!fig||FARVE(fig.L)!==FARVE(L)||fig.L.res!==res){if(fig){sc.remove(fig.G);ryd(fig.G)}fig=makeFigure(Object.assign({},L,{col:Object.assign({},L.col),res}));fig.tick(2.2,{ph:0,amp:0});sc.add(fig.G);return}
     for(const k of['hat','hår','pande','tøj','kappe','mærke','pupil','mund','støvler','tilbehør','stav'])if(fig.L[k]!==L[k])fig.set(k,L[k])}finally{ALT_FLADT=false}}
   /* det læste billede står på hovedet og har farven ganget med gennemsigtigheden i kanterne: det vendes og rettes */
   function tegn(cv){const d=id.data;for(let y=0;y<N;y++){let i=(N-1-y)*N*4,o=y*N*4;for(let x=0;x<N;x++,i+=4,o+=4){const a=px[i+3];if(a===255){d[o]=px[i];d[o+1]=px[i+1];d[o+2]=px[i+2];d[o+3]=255}else if(a===0){d[o]=d[o+1]=d[o+2]=d[o+3]=0}else{const k=255/a;d[o]=Math.min(255,px[i]*k);d[o+1]=Math.min(255,px[i+1]*k);d[o+2]=Math.min(255,px[i+2]*k);d[o+3]=a}}}
     const g=cv.getContext('2d');if(cv.width===N&&cv.height===N){g.putImageData(id,0,0);return}const m=tegn.m||(tegn.m=document.createElement('canvas'));m.width=m.height=N;m.getContext('2d').putImageData(id,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(m,0,0,N,N,0,0,cv.width,cv.height)}
-  function skyd(side,L,cv){const t0=performance.now();stil(L);const t1=performance.now(),[y,h,x]=ZONE[side];cam.fov=2*Math.atan(h/2/300)*180/Math.PI;cam.position.set(x,y,300);cam.lookAt(x,y,0);cam.updateProjectionMatrix();const P=tag(),t2=performance.now();return P.then(()=>{const t3=performance.now();tegn(cv);const t4=performance.now();
+  function skyd(side,L,cv){const t0=performance.now();stil(L,SKARP(side));const t1=performance.now(),[y,h,x]=ZONE[side];cam.fov=2*Math.atan(h/2/300)*180/Math.PI;cam.position.set(x,y,300);cam.lookAt(x,y,0);cam.updateProjectionMatrix();const P=tag(),t2=performance.now();return P.then(()=>{const t3=performance.now();tegn(cv);const t4=performance.now();
     /* måling til autotesten: hvad et småbillede koster. byg, tegn og flyt står spillet stille i; vent er tiden, grafikkortet arbejder i baggrunden */if(typeof window!=='undefined'){const M=window.__billedTid=window.__billedTid||{n:0,byg:0,tegn:0,flyt:0,vent:0,maks:0};M.n++;M.byg=Math.round(M.byg+t1-t0);M.tegn=Math.round(M.tegn+t2-t1);M.flyt=Math.round(M.flyt+t4-t3);M.vent=Math.round(M.vent+t3-t2);M.maks=Math.max(M.maks,Math.round(t2-t0))}})}
   function skydDyr(P,cv){ALT_FLADT=true;let p;try{p=makePet(P)}finally{ALT_FLADT=false}sc.add(p.G);if(fig)fig.G.visible=false;const b=new THREE.Box3().setFromObject(p.G),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3()),h=Math.max(z.x,z.y)*1.12;
     cam.fov=2*Math.atan(h/2/300)*180/Math.PI;cam.position.set(c.x,c.y,300);cam.lookAt(c.x,c.y,0);cam.updateProjectionMatrix();const Q=tag();sc.remove(p.G);ryd(p.G);if(fig)fig.G.visible=true;return Q.then(()=>tegn(cv))}
@@ -139,7 +152,16 @@ const BILLED=(()=>{const N=150;let r=null,sc=null,fig=null,kø=[],tid=0;
   let iGang=false,levende=true;const luft=()=>(typeof window!=='undefined'&&window.__billedLuft!=null)?window.__billedLuft:140;
   function næste(){tid=0;if(!kø.length||!levende)return;if(iGang||travlt()){tid=setTimeout(næste,120);return}const j=kø.shift(),videre=()=>{iGang=false;if(levende&&kø.length&&!tid)tid=setTimeout(næste,luft())};
     try{if(j.cv.isConnected&&init()){if(typeof LOG!=='undefined')LOG.maerk('småbillede');iGang=true;Promise.resolve(j.fn()).then(()=>{if(levende&&j.cv.isConnected){j.cv.dataset.h=j.h;j.cv.parentNode.classList.add('har');husk(j.h,j.cv)}}).catch(e=>console.warn('billede',e)).then(videre);return}}catch(e){console.warn('billede',e)}videre()}
-  return{N,ZONE,bestil(jobs){kø=jobs.filter(j=>j.cv.dataset.h!==j.h&&!fraLager(j));clearTimeout(tid);tid=0;/* først når man har holdt en lille pause: hvert billede koster et hak, og de skal ikke komme, mens heksen hopper, eller mens man trykker sig gennem farverne */if(kø.length)tid=setTimeout(næste,kø.some(j=>!j.cv.dataset.h)?60:450)/* en side, man ser for første gang, får sine billeder med det samme */},skyd,skydDyr,
+  let GEN=0;window.__billedLager=window.__billedLager||{fraEnhed:0,nye:0};
+  return{N,ZONE,bestil(jobs){const gen=++GEN,rest=jobs.filter(j=>j.cv.dataset.h!==j.h&&!fraLager(j));kø=[];clearTimeout(tid);tid=0;if(!rest.length)return;
+      /* først ses der efter på enheden; kun dem, der ikke er der, skal fotograferes */
+      DB.hent(rest.map(j=>j.h)).then(M=>{if(gen!==GEN||!levende)return;const mangler=[];
+        for(const j of rest){const b=M.get(j.h);if(!b){mangler.push(j);continue}
+          createImageBitmap(b).then(bm=>{if(j.cv.isConnected){const g=j.cv.getContext('2d');g.clearRect(0,0,j.cv.width,j.cv.height);g.drawImage(bm,0,0,j.cv.width,j.cv.height);j.cv.dataset.h=j.h;j.cv.parentNode.classList.add('har');husk(j.h,j.cv,false);window.__billedLager.fraEnhed++}if(bm.close)bm.close()})
+            .catch(()=>{if(gen===GEN&&levende){kø.push(j);if(!tid)tid=setTimeout(næste,60)}})}
+        kø=mangler;window.__billedLager.nye+=mangler.length;
+        /* først når man har holdt en lille pause: hvert billede koster et hak, og de skal ikke komme, mens heksen hopper, eller mens man trykker sig gennem farverne */
+        if(kø.length)tid=setTimeout(næste,kø.some(j=>!j.cv.dataset.h)?60:450)/* en side, man ser for første gang, får sine billeder med det samme */})},skyd,skydDyr,
     ryd(){levende=false;clearTimeout(tid);kø=[];if(fig){ryd(fig.G);fig=null}if(r){const gl=r;r=null;setTimeout(()=>gl.dispose(),400)/* en tilbagelæsning kan være på vej */}removeEventListener('pointerdown',ned,true);removeEventListener('pointerup',op,true);removeEventListener('pointercancel',op,true)}}})();
 if(typeof ctx!=='undefined'&&ctx.efter)ctx.efter.push(()=>BILLED.ryd());
 /* ---- panelet: to faner som på en mappe (Heksen og Kæledyret), knapper med små tegninger, valgene som billeder og mange flere farver ---- */

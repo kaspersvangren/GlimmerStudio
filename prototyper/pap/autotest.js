@@ -42,7 +42,7 @@
   const ude=()=>!S().room&&$('#door').classList.contains('gone');
   let trin=null,trinT0=0,trinNr=0,runde=0,faerdige=0;const fejlTrin=[];
   const begyndTrin=navn=>{trin=navn;trinT0=performance.now();trinNr++;fr=[];vis(`Runde ${runde}${A.runder?'/'+A.runder:''} · ${navn}`)};
-  const slutTrin=(ekstra={})=>{LOGr(Object.assign({trin,runde,nr:trinNr,varede:+((performance.now()-trinT0)/1000).toFixed(1)},opsummer(),{gl:gl(),heapMB:heap(),proeve:proeve(),lyd:lydtal()},window.__billedTid&&window.__billedTid.n?{billeder:window.__billedTid}:{},ekstra));try{window.__billedTid=null}catch(_){}try{window.__log.nu()}catch(_){}};
+  const slutTrin=(ekstra={})=>{LOGr(Object.assign({trin,runde,nr:trinNr,varede:+((performance.now()-trinT0)/1000).toFixed(1)},opsummer(),{gl:gl(),heapMB:heap(),proeve:proeve(),lyd:lydtal()},(window.__billedTid&&window.__billedTid.n)||(window.__billedLager&&window.__billedLager.fraEnhed)?{billeder:Object.assign({},window.__billedTid,window.__billedLager)}:{},ekstra));try{window.__billedTid=null}catch(_){}try{window.__log.nu()}catch(_){}};
   /* gå ind et sted og mål, hvor lang tid det tager at åbne */
   const ind=async(id,fn,ms=90000)=>{const t0=performance.now();fn();await until(()=>inde(id),ms);return Math.round(performance.now()-t0)};
   const hjem=async()=>{knap('#hjem');await sleep(400)};
