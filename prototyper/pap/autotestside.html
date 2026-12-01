@@ -124,6 +124,8 @@ body[data-rum=garderobe] #opts .sw button[aria-pressed=true]{box-shadow:0 0 0 3p
 @media (max-width:620px){.valg{flex-wrap:wrap;width:auto}}
 /* spillet: knappen tilbage til byen, døren man går igennem, og en lille besked når et hus ikke er åbent endnu */
 [hidden]{display:none!important}
+.som-app #fs,.som-app .fs-fuld{display:none!important}
+.som-app #bar{left:max(14px,env(safe-area-inset-left,0px))!important}/* linjen rykker ind, hvor knappen stod */
 body[data-rum] #hint,body[data-rum] #meter{display:none}
 #bar{position:fixed;z-index:9;top:calc(12px + env(safe-area-inset-top,0px));left:calc(max(14px,env(safe-area-inset-left,0px)) + 58px);display:flex;gap:10px;align-items:center;pointer-events:none}
 #bar>*{pointer-events:auto}
@@ -1951,7 +1953,12 @@ function buildLive(){
   /* byens beboere */
   for(let i=0;i<FOLK.length;i++){const o=makeFolk(i);live.add(o.root);walkers.push({o,sp:o.sp,kind:'npc'})}}
 
-const PAPVER='pap-0.87';
+const PAPVER='pap-0.88';
+/* Det udgivne spil viser sit eget nummer uden "pap" (Kasper 1. dec.); testudgaverne viser PAPVER. Loggen og udgave.txt bruger stadig PAPVER, så tallene kan sammenlignes */
+const UDGAVE='1.0',VISTUDGAVE=(typeof window!=='undefined'&&window.UDGIVET)?UDGAVE:PAPVER;
+/* Kører spillet som installeret app, er det allerede i fuld skærm, og knappen til fuld skærm skal ikke vises (Kasper 1. dec.). Afgøres én gang ved start: en almindelig fane er ikke i fuld skærm, når den åbner */
+const SOM_APP=(()=>{try{return!!(window.matchMedia('(display-mode: fullscreen),(display-mode: standalone),(display-mode: minimal-ui)').matches||navigator.standalone)}catch(_){return false}})();
+if(SOM_APP)try{document.documentElement.classList.add('som-app')}catch(_){}
 /* ---------- kvaliteten (Kasper 23. nov.: tabletten kører for langsomt) ----------
    En enhed med lidt hukommelse (tabletten har 4 GB) tegner kortet og rummene i almindelig skarphed (1 punkt pr. punkt) i stedet for 1,5.
    Hvert rum måler sig selv og går et niveau ned, hvis det kører langsommere end ca. 36 billeder i sekundet. Niveauet huskes pr. rum på enheden,
@@ -6714,7 +6721,7 @@ function himmel(){const W=innerWidth,H=innerHeight,el=document.createElement('di
 const leave=back;hjemEl.addEventListener('click',back);
 /* lyden kan slås fra og til */
 /* udgaven står med lille skrift på indlæsningen, så man kan se, om det er den nye (Kasper 22. nov.) */
-{const v=document.getElementById('msgV');if(v)v.textContent='Udgave '+PAPVER}
+{const v=document.getElementById('msgV');if(v)v.textContent='Udgave '+VISTUDGAVE}
 /* ny udgave: browseren gemmer gerne en gammel side. Ved start hentes udgave.txt uden om det gemte; er den nyere end den side, der kører, kommer der en knap, som henter den nye */
 if(LOG.on){const tal=v=>{const m=/^pap-(\d+)\.(\d+)$/.exec(String(v).trim());return m?+m[1]*1000+ +m[2]:0},kn=document.getElementById('nyudg');
   fetch('udgave.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const ny=String(t).trim();if(tal(ny)>tal(PAPVER)){kn.hidden=false;kn.addEventListener('click',()=>{location.replace(location.pathname+'?v='+encodeURIComponent(ny))});LOG.row('udgave',{har:PAPVER,findes:ny})}}).catch(()=>{})}
@@ -6770,7 +6777,7 @@ const FORSIDE=(()=>{
   function forside(){const play=h('button',{class:'fs-play',type:'button','aria-label':'Spil',html:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',on:{click:()=>{lyd('valg');pladser()}}});
     /* fuld skærm-knappen skal også kunne bruges her (Kasper 23. nov.): den samme knap som i spillet, flyttet op over forsiden */
     const fs=h('button',{class:'fs-fuld kraft',type:'button','aria-label':'Fuld skærm',html:document.getElementById('fs')?document.getElementById('fs').innerHTML:'⛶',on:{click:()=>{const b=document.getElementById('fs');if(b)b.click()}}});
-    const s=h('div',{class:'fs-titel','data-navn':'forside'},[fs,h('div',{class:'fs-skilt'},[h('div',{class:'fs-navn'},'Magiske Mig')]),play,h('div',{class:'fs-udg'},'Udgave '+PAPVER)]);vis(s)}
+    const s=h('div',{class:'fs-titel','data-navn':'forside'},[fs,h('div',{class:'fs-skilt'},[h('div',{class:'fs-navn'},'Magiske Mig')]),play,h('div',{class:'fs-udg'},'Udgave '+VISTUDGAVE)]);vis(s)}
   /* ---------- hylden med tre bøger ---------- */
   const FARVE=[['#5B2E91','#3A1A63'],['#1F6E6A','#10433F'],['#8E2A3F','#5A1426']];
   const HATSVG=c=>`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="76" rx="40" ry="10" fill="${c}" stroke="#2a1440" stroke-width="3"/><path d="M22 74 C30 52 36 34 44 22 C50 12 62 8 72 12 C64 16 60 24 60 34 C60 50 66 64 76 74 Q50 82 22 74Z" fill="${c}" stroke="#2a1440" stroke-width="3" stroke-linejoin="round"/><path d="M26 68 Q50 76 72 68 L74 74 Q50 82 24 74Z" fill="#e8c66a" stroke="#2a1440" stroke-width="2"/><path d="M42 40l3 6 6 1-4 4 1 6-6-3-5 3 1-6-4-4 6-1z" fill="#ffe27a"/></svg>`;

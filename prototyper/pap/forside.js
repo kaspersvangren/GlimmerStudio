@@ -18,7 +18,7 @@ const FORSIDE=(()=>{
   function forside(){const play=h('button',{class:'fs-play',type:'button','aria-label':'Spil',html:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',on:{click:()=>{lyd('valg');pladser()}}});
     /* fuld skærm-knappen skal også kunne bruges her (Kasper 23. nov.): den samme knap som i spillet, flyttet op over forsiden */
     const fs=h('button',{class:'fs-fuld kraft',type:'button','aria-label':'Fuld skærm',html:document.getElementById('fs')?document.getElementById('fs').innerHTML:'⛶',on:{click:()=>{const b=document.getElementById('fs');if(b)b.click()}}});
-    const s=h('div',{class:'fs-titel','data-navn':'forside'},[fs,h('div',{class:'fs-skilt'},[h('div',{class:'fs-navn'},'Magiske Mig')]),play,h('div',{class:'fs-udg'},'Udgave '+PAPVER)]);vis(s)}
+    const s=h('div',{class:'fs-titel','data-navn':'forside'},[fs,h('div',{class:'fs-skilt'},[h('div',{class:'fs-navn'},'Magiske Mig')]),play,h('div',{class:'fs-udg'},'Udgave '+VISTUDGAVE)]);vis(s)}
   /* ---------- hylden med tre bøger ---------- */
   const FARVE=[['#5B2E91','#3A1A63'],['#1F6E6A','#10433F'],['#8E2A3F','#5A1426']];
   const HATSVG=c=>`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="76" rx="40" ry="10" fill="${c}" stroke="#2a1440" stroke-width="3"/><path d="M22 74 C30 52 36 34 44 22 C50 12 62 8 72 12 C64 16 60 24 60 34 C60 50 66 64 76 74 Q50 82 22 74Z" fill="${c}" stroke="#2a1440" stroke-width="3" stroke-linejoin="round"/><path d="M26 68 Q50 76 72 68 L74 74 Q50 82 24 74Z" fill="#e8c66a" stroke="#2a1440" stroke-width="2"/><path d="M42 40l3 6 6 1-4 4 1 6-6-3-5 3 1-6-4-4 6-1z" fill="#ffe27a"/></svg>`;

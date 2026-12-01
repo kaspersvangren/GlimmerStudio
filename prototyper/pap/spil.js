@@ -109,7 +109,7 @@ function himmel(){const W=innerWidth,H=innerHeight,el=document.createElement('di
 const leave=back;hjemEl.addEventListener('click',back);
 /* lyden kan slås fra og til */
 /* udgaven står med lille skrift på indlæsningen, så man kan se, om det er den nye (Kasper 22. nov.) */
-{const v=document.getElementById('msgV');if(v)v.textContent='Udgave '+PAPVER}
+{const v=document.getElementById('msgV');if(v)v.textContent='Udgave '+VISTUDGAVE}
 /* ny udgave: browseren gemmer gerne en gammel side. Ved start hentes udgave.txt uden om det gemte; er den nyere end den side, der kører, kommer der en knap, som henter den nye */
 if(LOG.on){const tal=v=>{const m=/^pap-(\d+)\.(\d+)$/.exec(String(v).trim());return m?+m[1]*1000+ +m[2]:0},kn=document.getElementById('nyudg');
   fetch('udgave.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const ny=String(t).trim();if(tal(ny)>tal(PAPVER)){kn.hidden=false;kn.addEventListener('click',()=>{location.replace(location.pathname+'?v='+encodeURIComponent(ny))});LOG.row('udgave',{har:PAPVER,findes:ny})}}).catch(()=>{})}

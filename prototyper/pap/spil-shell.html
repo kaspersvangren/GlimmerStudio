@@ -124,6 +124,8 @@ body[data-rum=garderobe] #opts .sw button[aria-pressed=true]{box-shadow:0 0 0 3p
 @media (max-width:620px){.valg{flex-wrap:wrap;width:auto}}
 /* spillet: knappen tilbage til byen, døren man går igennem, og en lille besked når et hus ikke er åbent endnu */
 [hidden]{display:none!important}
+.som-app #fs,.som-app .fs-fuld{display:none!important}
+.som-app #bar{left:max(14px,env(safe-area-inset-left,0px))!important}/* linjen rykker ind, hvor knappen stod */
 body[data-rum] #hint,body[data-rum] #meter{display:none}
 #bar{position:fixed;z-index:9;top:calc(12px + env(safe-area-inset-top,0px));left:calc(max(14px,env(safe-area-inset-left,0px)) + 58px);display:flex;gap:10px;align-items:center;pointer-events:none}
 #bar>*{pointer-events:auto}
