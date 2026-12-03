@@ -390,12 +390,57 @@ class Painter2 extends Painter{
 const ENG=t=>{t.userData.eng=true;return t};
 /* Garderobens småbilleder bygger deres figur uden papirets struktur (den kan ikke ses i den størrelse): så er der kun halvt så meget at sende til grafikkortet */
 let ALT_FLADT=false;
+/* ---- genbrug af malet papir (Kasper 3. dec.: "kan man ikke bruge teksturer fremfor at tegne det forfra hele tiden?") ----
+   I Garderoben males de samme stykker igen og igen: hvert småbillede bygger figuren om, og hvert stykke blev malet forfra og sendt til grafikkortet (ca. 0,18 s stilstand pr. småbillede på tabletten).
+   Mens lageret er åbent, males et stykke kun første gang. Malerens opskrift (alle kald og tal) køres først "tørt" uden lærred og giver en nøgle; findes nøglen, bruges det billede, der allerede ligger på grafikkortet.
+   Tilfældighederne (stjerner, prikker, skyer i akvarellen) starter samme sted for samme stykke, så opskriften er den samme hver gang. */
+let PAPIRLAGER=null,PAPIRUR=0,PAPIRLEDIG=0,PAPIRLEDIGE=0,PAPIRLOFT=24;const PAPIRTAL={hit:0,nye:0,ude:0,fejl:0,forskel:0,toerMs:0,maleMs:0};
+const papirHash=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)};
+const toerSer=v=>{const t=typeof v;return t==='function'?'f':t==='object'&&v!==null?JSON.stringify(v,(k,x)=>typeof x==='function'?'f':x):String(v)};
+/* et lærred uden lærred: husker alt, der bliver bedt om, og tegner ingenting */
+function toerOptager(log,navn){const boern=new Map();return new Proxy(function(){},{
+  get(_,k){if(k===Symbol.toPrimitive||k==='valueOf')return()=>0;if(k==='toString')return()=>navn;if(typeof k==='symbol')return undefined;let b=boern.get(k);if(!b){b=toerOptager(log,navn+'.'+k);boern.set(k,b)}return b},
+  set(_,k,v){log.push(navn+'.'+String(k)+'=',toerSer(v));return true},
+  apply(_,th,a){log.push(navn+'(',a.length?toerSer(a):'');let b=boern.get('()');if(!b){b=toerOptager(log,navn+'()');boern.set('()',b)}return b}})}
+/* en maler uden pensel: samme mål som den rigtige, men hvert kald skrives bare ned */
+function toerMaler(pts,s,cap,log){let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;for(const[x,y]of pts){minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,y);maxy=Math.max(maxy,y)}
+  const W=maxx-minx,H=maxy-miny;s=Math.min(s,(cap||1536)/Math.max(W,H));const w=Math.max(2,Math.round(W*s)),h=Math.max(2,Math.round(H*s));
+  const T={minx,miny,maxx,maxy,W,H,s,w,h,noBump:false,X:x=>(x-minx)*s,Y:y=>(maxy-y)*s,g:toerOptager(log,'g'),hc:toerOptager(log,'h')};
+  return new Proxy(T,{get(t,k){if(k in t)return t[k];if(typeof k==='symbol')return undefined;return(...a)=>{log.push(k,toerSer(a))}}})}
+const papirUd=E=>{for(const t of[E.map,E.bump])if(t){delete t.dispose;t.dispose();const c=t.image;try{if(c&&c.getContext&&c.width){c.width=0;c.height=0}}catch(_){}}for(const g of E.geo.values()){delete g.dispose;g.dispose()}E.geo.clear();if(PAPIRLAGER)PAPIRLAGER.delete(E.key);PAPIRTAL.ude++};
+/* de stykker, ingen bruger lige nu, må fylde op til loftet; derefter ryger de ældste ud */
+const PAPIRMAKS=300;const papirTrim=()=>{if(!PAPIRLAGER||(PAPIRLEDIG<=PAPIRLOFT&&PAPIRLEDIGE<=PAPIRMAKS))return;const ledige=[...PAPIRLAGER.values()].filter(E=>!E.brugere.size).sort((a,b)=>a.t-b.t);for(const E of ledige){if(PAPIRLEDIG<=PAPIRLOFT*.7&&PAPIRLEDIGE<=PAPIRMAKS*.7)break;PAPIRLEDIG-=E.mb;PAPIRLEDIGE--;papirUd(E)}};
+/* et materiale er færdigt med sit papir (figurens oprydning kalder den; den tåler at blive kaldt flere gange for det samme materiale) */
+function papirSlip(m){const E=m&&m.userData&&m.userData.papir;if(!E)return;m.userData.papir=null;if(!PAPIRLAGER||PAPIRLAGER.get(E.key)!==E)return;if(E.brugere.delete(m)&&!E.brugere.size){PAPIRLEDIG+=E.mb;PAPIRLEDIGE++;papirTrim()}}
+const papirMatUd=e=>papirSlip(e.target);
+const papirILager=m=>{const E=m&&m.userData&&m.userData.papir;return!!(E&&PAPIRLAGER&&PAPIRLAGER.get(E.key)===E)};
+function papirLagerTil(){if(PAPIRLAGER)papirLagerFra();PAPIRLAGER=new Map();PAPIRLEDIG=0;PAPIRLEDIGE=0;PAPIRLOFT=(typeof KVAL!=='undefined'&&KVAL.lav)?12:24;for(const k in PAPIRTAL)PAPIRTAL[k]=0}
+/* lageret lukkes, når man går ud: det ledige smides ud med det samme; det, figuren stadig har på, ryddes af rummets almindelige oprydning lige efter */
+function papirLagerFra(){if(!PAPIRLAGER)return;const L=PAPIRLAGER;PAPIRLAGER=null;for(const E of L.values()){if(!E.brugere.size){for(const t of[E.map,E.bump])if(t){delete t.dispose;t.dispose();const c=t.image;try{if(c&&c.getContext&&c.width){c.width=0;c.height=0}}catch(_){}}for(const g of E.geo.values()){delete g.dispose;g.dispose()}}else{for(const t of[E.map,E.bump])if(t){delete t.dispose;t.userData.eng=true}for(const g of E.geo.values())delete g.dispose}}PAPIRLEDIG=0;PAPIRLEDIGE=0}
+if(typeof window!=='undefined')window.__papirTal=()=>{if(!PAPIRLAGER)return null;let brugt=0,mb=0;for(const E of PAPIRLAGER.values()){mb+=E.mb;if(E.brugere.size)brugt++}return{hit:PAPIRTAL.hit,nye:PAPIRTAL.nye,ude:PAPIRTAL.ude,fejl:PAPIRTAL.fejl,forskel:PAPIRTAL.forskel,antal:PAPIRLAGER.size,iBrug:brugt,mb:Math.round(mb),ledigMb:Math.round(PAPIRLEDIG),toerMs:Math.round(PAPIRTAL.toerMs),maleMs:Math.round(PAPIRTAL.maleMs)}};
+/* en fast start for tilfældighederne, mens noget bygges (kun når lageret er åbent): så bliver figurens former de samme, hver gang den samme del bygges */
+const fastFroe=(n,f)=>function(){if(!PAPIRLAGER)return f.apply(this,arguments);const gl=rnd;rnd=rng(n);try{return f.apply(this,arguments)}finally{rnd=gl}};
+function papirStykke(outer,paint,s,cap,bs,fl){const gl=rnd;try{const t0=performance.now(),froe=papirHash(JSON.stringify(outer)+bs)%2147483647,log=[];rnd=rng(froe);const D=toerMaler(outer,s,cap,log);paint(D);
+    const key=froe+'|'+s+'|'+cap+'|'+bs+'|'+(fl?1:0)+'|'+papirHash(log.join('\u0001'));let E=PAPIRLAGER.get(key);const t1=performance.now();PAPIRTAL.toerMs+=t1-t0;
+    if(E){PAPIRTAL.hit++;if(!E.brugere.size){PAPIRLEDIG-=E.mb;PAPIRLEDIGE--}
+      /* kontrol til test (window.__papirKontrol): mal stykket alligevel og se, at det er punkt for punkt det samme som det gemte */
+      if(typeof window!=='undefined'&&window.__papirKontrol){rnd=rng(froe);const P=new Painter2(outer,s,{cap,base:bs});paint(P);const c=E.map.image;let n=-1;if(P.w===c.width&&P.h===c.height){n=0;const a=P.g.getImageData(0,0,P.w,P.h).data,b=c.getContext('2d').getImageData(0,0,P.w,P.h).data;for(let i=0;i<a.length;i++)if(a[i]!==b[i])n++}if(n){PAPIRTAL.forskel++;if(PAPIRTAL.forskel<6)console.warn('papir forskel',key,n,P.w,P.h,c.width,c.height)}}}
+    else{rnd=rng(froe);const P=new Painter2(outer,s,{cap,base:bs});paint(P);if(fl&&P.b){P.b.width=0;P.b.height=0}
+      E={key,map:tx(P.c,true),bump:fl?null:tx(P.b,false),geo:new Map(),brugere:new Set(),t:0,mb:P.w*P.h*4*1.34*(fl?1:2)/1048576,minx:P.minx,miny:P.miny,W:P.W,H:P.H};
+      /* et delt billede må ikke smides ud, fordi ét stykke er færdigt med det: det er lageret, der bestemmer */
+      for(const t of[E.map,E.bump])if(t){t.userData.delt=true;t.dispose=function(){}}
+      PAPIRLAGER.set(key,E);PAPIRTAL.nye++;PAPIRTAL.maleMs+=performance.now()-t1}
+    E.t=++PAPIRUR;return E}catch(e){PAPIRTAL.fejl++;if(PAPIRTAL.fejl<4)console.warn('papirlager',e);return null}finally{rnd=gl}}
 function piece(shape,{color='#ffffff',kind='card',t=.2,edge,paint,s=24,cap=1024,base,front,both=false,mat,fladt=false}={}){
-  const outer=shape.outer||shape,holes=shape.holes||[];let fm,uv;
-  if(paint){const P=new Painter2(outer,s,{cap,base:base||kind});paint(P);fm=new THREE.MeshStandardMaterial((fladt||ALT_FLADT)?{map:ENG(tx(P.c,true)),roughness:.9}:{map:ENG(tx(P.c,true)),bumpMap:ENG(tx(P.b,false)),bumpScale:PAPER[base||kind].bs,roughness:.9});fm.userData.own=true;uv=(x,y)=>[(x-P.minx)/P.W,(y-P.miny)/P.H]}
+  const outer=shape.outer||shape,holes=shape.holes||[];let fm,uv,geo=null;
+  if(paint){const fl=fladt||ALT_FLADT,bs=base||kind,E=PAPIRLAGER?papirStykke(outer,paint,s,cap,bs,fl):null;
+    if(E){fm=new THREE.MeshStandardMaterial(fl?{map:E.map,roughness:.9}:{map:E.map,bumpMap:E.bump,bumpScale:PAPER[bs].bs,roughness:.9});fm.userData.own=true;fm.userData.papir=E;E.brugere.add(fm);fm.addEventListener('dispose',papirMatUd);uv=(x,y)=>[(x-E.minx)/E.W,(y-E.miny)/E.H];
+      /* den udskårne form deles også: samme stykke papir har samme form, så den skal ikke regnes ud og sendes til grafikkortet igen */
+      const gk=t+'|'+(holes.length?JSON.stringify(holes):'');geo=E.geo.get(gk);if(!geo){geo=slabGeo(outer,holes,t,uv);geo.dispose=function(){};E.geo.set(gk,geo)}}
+    else{const P=new Painter2(outer,s,{cap,base:bs});paint(P);fm=new THREE.MeshStandardMaterial(fl?{map:ENG(tx(P.c,true)),roughness:.9}:{map:ENG(tx(P.c,true)),bumpMap:ENG(tx(P.b,false)),bumpScale:PAPER[bs].bs,roughness:.9});fm.userData.own=true;uv=(x,y)=>[(x-P.minx)/P.W,(y-P.miny)/P.H]}}
   else{makePapers();fm=mat||paperMat(color,kind);const k=PAPER[kind].k;uv=(x,y)=>[x*k,y*k]}
   const bm=both?fm:paperMat(paint?'#f2ece0':color,paint?'water':kind),em=paperMat(edge||coreOf(paint?'#f2ece0':color,paint?'water':kind),'card');
-  const m=new THREE.Mesh(slabGeo(outer,holes,t,uv),[fm,bm,em]);m.castShadow=m.receiveShadow=true;return m}
+  const m=new THREE.Mesh(geo||slabGeo(outer,holes,t,uv),[fm,bm,em]);m.castShadow=m.receiveShadow=true;return m}
 /* lægger flere stykker fra en clip-operation */
 function pieces(shapes,o,parent,x=0,y=0,z=0){return shapes.map(s=>put(parent,piece(s,o),x,y,z))}
 /* en firkantet balsapind */
