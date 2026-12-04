@@ -2002,7 +2002,7 @@ function buildLive(){
 
 const PAPVER='pap-0.90';
 /* Det udgivne spil viser sit eget nummer uden "pap" (Kasper 1. dec.); testudgaverne viser PAPVER. Loggen og udgave.txt bruger stadig PAPVER, så tallene kan sammenlignes */
-const UDGAVE='1.0',VISTUDGAVE=(typeof window!=='undefined'&&window.UDGIVET)?UDGAVE:PAPVER;
+const UDGAVE='1.1',VISTUDGAVE=(typeof window!=='undefined'&&window.UDGIVET)?UDGAVE:PAPVER;
 /* Kører spillet som installeret app, er det allerede i fuld skærm, og knappen til fuld skærm skal ikke vises (Kasper 1. dec.). Afgøres én gang ved start: en almindelig fane er ikke i fuld skærm, når den åbner */
 const SOM_APP=(()=>{try{return!!(window.matchMedia('(display-mode: fullscreen),(display-mode: standalone),(display-mode: minimal-ui)').matches||navigator.standalone)}catch(_){return false}})();
 if(SOM_APP)try{document.documentElement.classList.add('som-app')}catch(_){}
